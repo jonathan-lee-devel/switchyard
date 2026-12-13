@@ -35,7 +35,7 @@ describe('GameScreen', () => {
     expect(text(fixture, '.rollout__meter [aria-live]')).toBe('0%');
     expect(litAliens(fixture)).toBe(0);
     expect(killSwitch.getAttribute('aria-pressed')).toBe('true');
-    expect(killSwitch.textContent).toContain('RESUME ROLLOUT');
+    expect(killSwitch.textContent?.trim()).toBe('RESUME');
   });
 
   it('restores the rollout when it is resumed', async () => {

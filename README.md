@@ -1,5 +1,55 @@
 # Switchyard
 
+![The Switchyard landing page: "Ship it. Wave by wave." next to an arcade screen where rows of pixel aliens show a feature rolling out to staff, beta users and 40% of everyone](docs/images/landing-desktop.png)
+
+**Free, open-source, self-hosted release control.** Switchyard covers feature flags, gradual rollouts and A/B tests. Its Angular SDK gives you each flag as a signal and keeps it current over server-sent events (SSE), so flipping a kill switch updates every open tab instantly. There are no paid plans: you run it on your own infrastructure, under the [MIT License](LICENSE).
+
+> **Status: early development.** So far the repository contains the web app's landing page and the API's health check. The flag service, the SSE stream and the Angular SDK described below are being built.
+
+## What it's for
+
+- **Feature flags.** Merge unfinished work behind a flag and turn it on when it's ready, targeting by user, team or region.
+- **Gradual rollouts.** Release in waves from 1% to 10%, 25% and up. Sticky bucketing keeps each user in the same wave as the rollout widens.
+- **A/B testing.** Split traffic between variants, read the variant as a signal, and ship the winner to everyone.
+- **Kill switch.** Turn a flag off and the change streams over SSE to every connected client, with no polling, reload or redeploy.
+
+The arcade screen on the landing page is a working demo of the kill switch. Press it and every audience drops to 0%; press **Resume** to bring the rollout back.
+
+<p align="center">
+  <img src="docs/images/kill-switch-live.png" width="420" alt="The rollout live: staff and beta at 100% and everyone at 40%, with a red Kill switch button" />
+  &nbsp;
+  <img src="docs/images/kill-switch-killed.png" width="420" alt="After the kill switch: every audience at 0%, the status reads Killed and the button reads Resume" />
+</p>
+
+### Flags as signals (planned API)
+
+The landing page shows the Angular SDK as it's intended to work. `flag()` and `variant()` return read-only signals that the SDK updates from the server's SSE stream:
+
+```ts
+export class CheckoutComponent {
+  private readonly sy = inject(Switchyard);
+
+  // Signal<boolean>, updated live over SSE
+  readonly newCheckout = this.sy.flag('new-checkout-flow');
+
+  // Signal<'a' | 'b'>, the A/B variant for this user
+  readonly cta = this.sy.variant('cta-copy');
+  readonly ctaLabel = computed(() => (this.cta() === 'b' ? 'Ship it' : 'Continue'));
+}
+```
+
+### On a phone
+
+The web app uses one dark, retro arcade theme throughout. On small screens the navigation becomes a full-screen "select stage" menu, which you can move through with the arrow keys and close with Esc.
+
+<p align="center">
+  <img src="docs/images/landing-mobile.png" width="260" alt="The landing page on a phone: the headline, introduction and Free play button stacked in one column" />
+  &nbsp;
+  <img src="docs/images/landing-mobile-menu.png" width="260" alt="The mobile menu: Features, Self-host, Docs, Changelog and GitHub as stages, with a pixel cursor on Features" />
+</p>
+
+## Repository layout
+
 Turborepo monorepo managed with pnpm workspaces.
 
 | Path              | Package              | What it is                                                       |

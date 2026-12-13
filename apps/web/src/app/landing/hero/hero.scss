@@ -19,6 +19,11 @@
   position: absolute;
   opacity: 0.45;
   background-color: var(--color-text);
+
+  // Positioned for the two-column layout; once the hero stacks they would land on the text.
+  @media (max-width: 1099px) {
+    display: none;
+  }
 }
 
 .star--accent {
