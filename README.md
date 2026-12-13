@@ -126,6 +126,36 @@ Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Pretti
 
 `GET /api/health` is the worked example: `HealthResponseDto` is defined in common, returned by `apps/api/src/health`, and rendered by `apps/web/src/app/api-status` in the web app's footer.
 
+## Deploying with Docker
+
+Each app has its own image, built with the repository root as the context so it can include `@switchyard/common`:
+
+```sh
+docker build -f apps/api/Dockerfile -t switchyard-api .
+docker build -f apps/web/Dockerfile -t switchyard-web .
+```
+
+- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check.
+- **Web** (`apps/web/Dockerfile`): the production Angular build served by nginx on `PORT` (default `8080`). Like the dev server, nginx proxies `/api/*` to the API, so the app keeps calling relative URLs and needs no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
+
+To try them together locally:
+
+```sh
+docker network create switchyard
+docker run -d --network switchyard --network-alias api switchyard-api
+docker run -d --network switchyard -p 8080:8080 switchyard-web
+# open http://localhost:8080
+```
+
+### Railway
+
+Deploy the two apps as two services from this repository, in one Railway project:
+
+1. Create a service from the repo for the API. In **Settings**, set **Config-as-code file path** to `/apps/api/railway.json` and leave **Root Directory** empty: the build needs the whole repo. Add the variable `PORT=3000`. It needs no public domain, since only the web service calls it.
+2. Create a second service from the repo for the web app, with the config file `/apps/web/railway.json`. Add the variable `API_URL=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` (replace `api` with the API service's name if it differs), then generate a public domain for it.
+
+The `railway.json` files choose the Dockerfile, set the health checks, and set watch paths so that a push rebuilds only the services it affects. A change to `packages/common` or the lockfile rebuilds both.
+
 ## License
 
 Switchyard is free and open source under the [MIT License](LICENSE).

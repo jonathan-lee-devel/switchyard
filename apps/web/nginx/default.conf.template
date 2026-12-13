@@ -1,0 +1,58 @@
+# Rendered by the nginx image's entrypoint (envsubst) into
+# /etc/nginx/conf.d/default.conf. Only variables set in the environment are
+# substituted, so nginx's own $variables pass through untouched.
+
+# Railway's edge terminates TLS and sets X-Forwarded-Proto; keep it for the API.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}
+
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Resolve the API host per request rather than once at startup, so nginx
+    # starts before the API does and follows it when its address changes.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location /api/ {
+        set $api_upstream ${API_URL};
+        proxy_pass $api_upstream;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $proxy_host;
+        proxy_set_header Connection "";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_set_header X-Forwarded-Host $host;
+
+        # Server-sent events: pass each event through as it is written, and
+        # keep idle streams open.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    # Angular names its output main-TKFMDFZX.js and so on: a file with a hash
+    # in its name never changes. Files from public/ (favicons) aren't hashed
+    # and fall through to the default below.
+    location ~ "-[A-Z0-9]{8}\.(?:js|css)$" {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # Client-side routes fall back to the app shell, which is never cached.
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}

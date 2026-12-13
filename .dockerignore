@@ -1,0 +1,21 @@
+# Both Dockerfiles build with the repository root as their context.
+# Keep it to sources and manifests: dependencies and build output are
+# produced inside the image.
+**/node_modules
+**/dist
+**/out-tsc
+**/coverage
+**/.angular
+**/.turbo
+**/*.tsbuildinfo
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+
+.git
+.idea
+.vscode
+.history
+docs
+**/.DS_Store
