@@ -149,12 +149,23 @@ docker run -d --network switchyard -p 8080:8080 switchyard-web
 
 ### Railway
 
-Deploy the two apps as two services from this repository, in one Railway project:
+Deploy the two apps as two services from this repository, in one Railway project. Leave **Root Directory** empty on both, because each build needs the whole repo. Set these on each service:
 
-1. Create a service from the repo for the API. In **Settings**, set **Config-as-code file path** to `/apps/api/railway.json` and leave **Root Directory** empty: the build needs the whole repo. Add the variable `PORT=3000`. It needs no public domain, since only the web service calls it.
-2. Create a second service from the repo for the web app, with the config file `/apps/web/railway.json`. Add the variable `API_URL=http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}` (replace `api` with the API service's name if it differs), then generate a public domain for it.
+| Setting                      | API                                                            | Web                                                            |
+| ---------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`                                          | `apps/web/Dockerfile`                                          |
+| Other variables              | `PORT=3000`                                                    | `API_URL` (below)                                              |
+| Custom build / start command | none                                                           | none                                                           |
+| Healthcheck path             | `/api/health`                                                  | `/`                                                            |
+| Watch paths                  | `/apps/api/**`, `/packages/common/**` and the root files below | `/apps/web/**`, `/packages/common/**` and the root files below |
+| Public domain                | not needed                                                     | generate one                                                   |
 
-The `railway.json` files choose the Dockerfile, set the health checks, and set watch paths so that a push rebuilds only the services it affects. A change to `packages/common` or the lockfile rebuilds both.
+- **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
+- **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web image runs nginx, not pnpm.
+- **`API_URL`.** Set it on the web service to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:3000`.
+- **Watch paths.** Besides the folders in the table, add `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore` to both services. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds both.
+
+The API needs no public domain, since only the web service calls it.
 
 ## License
 
