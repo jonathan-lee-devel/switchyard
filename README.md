@@ -4,7 +4,7 @@
 
 **Free, open-source, self-hosted release control.** Switchyard covers feature flags, gradual rollouts and A/B tests. Its Angular SDK gives you each flag as a signal and keeps it current over server-sent events (SSE), so flipping a kill switch updates every open tab instantly. There are no paid plans: you run it on your own infrastructure, under the [MIT License](LICENSE).
 
-> **Status: early development.** So far the repository contains the web app's landing page and the API's health check. The flag service, the SSE stream and the Angular SDK described below are being built.
+> **Status: early development.** So far the repository contains the docs site's landing page, the shell of the admin portal and the API's health check. The flag service, the SSE stream and the Angular SDK described below are being built.
 
 ## What it's for
 
@@ -40,7 +40,7 @@ export class CheckoutComponent {
 
 ### On a phone
 
-The web app uses one dark, retro arcade theme throughout. On small screens the navigation becomes a full-screen "select stage" menu, which you can move through with the arrow keys and close with Esc.
+The docs site uses one dark, retro arcade theme throughout. On small screens the navigation becomes a full-screen "select stage" menu, which you can move through with the arrow keys and close with Esc.
 
 <p align="center">
   <img src="docs/images/landing-mobile.png" width="260" alt="The landing page on a phone: the headline, introduction and Free play button stacked in one column" />
@@ -54,9 +54,10 @@ Turborepo monorepo managed with pnpm workspaces.
 
 | Path              | Package              | What it is                                                       |
 | ----------------- | -------------------- | ---------------------------------------------------------------- |
-| `apps/web`        | `@switchyard/web`    | Angular 22 SPA (port 4200)                                       |
+| `apps/web`        | `@switchyard/web`    | Angular 22 admin portal for a self-hosted instance (port 4200)   |
+| `apps/docs`       | `@switchyard/docs`   | Angular 22 docs site, with the landing page at `/` (port 4300)   |
 | `apps/api`        | `@switchyard/api`    | NestJS 12 HTTP API (port 3000, all routes under `/api`)          |
-| `packages/common` | `@switchyard/common` | Shared request/response DTOs and domain types, used by both apps |
+| `packages/common` | `@switchyard/common` | Shared request/response DTOs and domain types, used by every app |
 
 ## Requirements
 
@@ -74,9 +75,10 @@ pnpm dev
 
 - `tsc --watch` for `packages/common`
 - `nest start --watch` for the API on http://localhost:3000
-- `ng serve` for the web app on http://localhost:4200
+- `ng serve` for the admin portal on http://localhost:4200
+- `ng serve` for the docs site on http://localhost:4300
 
-The Angular dev server proxies `/api/*` to the API (`apps/web/proxy.conf.json`), so the web app calls relative URLs such as `/api/health` and needs no CORS setup in development.
+Both Angular dev servers proxy `/api/*` to the API (each app's `proxy.conf.json`), so the apps call relative URLs such as `/api/health` and need no CORS setup in development.
 
 ## Commands
 
@@ -99,18 +101,25 @@ To target one package: `pnpm turbo run build --filter=@switchyard/api`, or `pnpm
 
 ## Project standards
 
-- **Testing: Vitest**, in every package, with globals on. The web app runs it through Angular's `ng test` builder; the Node packages use a `vitest.config.ts`. No Jest or Karma: lint rejects Jest imports.
+- **Testing: Vitest**, in every package, with globals on. The two Angular apps run it through Angular's `ng test` builder; the Node packages use a `vitest.config.ts`. No Jest or Karma: lint rejects Jest imports.
 - **Linting: oxlint**, type-aware, in every package. Shared rules are in the root `.oxlintrc.json`, and each package's `.oxlintrc.json` extends it. Warnings fail the build. No ESLint.
 - **Formatting: Prettier**, from the root config.
 - **One version per tool**, pinned in the `catalog:` block of `pnpm-workspace.yaml`.
 
 [`AGENTS.md`](./AGENTS.md) has the full rules, including what a new package needs.
 
+## The admin portal
+
+`apps/web` is where you manage a self-hosted instance. So far it is the shell: a sidebar with Overview, Flags, Environments, SDK keys and Settings, breadcrumbs, and the instance's API status, polled every 30 seconds. The overview reads out the API's status and uptime and links to the setup steps. The other sections show empty states whose actions stay disabled until the API can create flags, environments and keys.
+
+It uses the docs site's tokens and fonts more quietly: the pixel font only for the wordmark and page titles. Below 900px the sidebar becomes a drawer behind a menu button. The design is the "Admin Portal" page of the Switchyard design file.
+
 ## Adding dependencies
 
 ```sh
 pnpm --filter @switchyard/api add @nestjs/config
-pnpm --filter @switchyard/web add some-lib
+pnpm --filter @switchyard/web add some-lib   # admin portal
+pnpm --filter @switchyard/docs add some-lib  # docs site
 ```
 
 Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Prettier and others) are pinned once in the `catalog:` block of `pnpm-workspace.yaml`; reference them as `"catalog:"` in a package's `package.json`.
@@ -122,9 +131,9 @@ Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Pretti
 - It is compiled to ESM in `packages/common/dist` and consumed through its `exports` map; Turborepo builds it before any task that depends on it.
 - Add a new DTO in a feature folder (e.g. `src/orders/create-order-request.dto.ts`) and re-export it from `src/index.ts`.
 - Imports inside the package end in `.js` (Node ESM resolution).
-- Keep it free of Angular, NestJS and decorator-based libraries. For request validation, a Standard Schema library (e.g. Zod) defined here can drive both NestJS's `StandardSchemaValidationPipe` and the web app's forms, with the DTO type inferred from the schema.
+- Keep it free of Angular, NestJS and decorator-based libraries. For request validation, a Standard Schema library (e.g. Zod) defined here can drive both NestJS's `StandardSchemaValidationPipe` and the admin portal's forms, with the DTO type inferred from the schema.
 
-`GET /api/health` is the worked example: `HealthResponseDto` is defined in common, returned by `apps/api/src/health`, and rendered by `apps/web/src/app/api-status` in the web app's footer.
+`GET /api/health` is the worked example: `HealthResponseDto` is defined in common, returned by `apps/api/src/health`, and rendered by both Angular apps: in the docs site's footer (`apps/docs/src/app/api-status`) and in the admin portal's sidebar and overview (`apps/web/src/app/health`).
 
 ## Deploying with Docker
 
@@ -133,10 +142,11 @@ Each app has its own image, built with the repository root as the context so it 
 ```sh
 docker build -f apps/api/Dockerfile -t switchyard-api .
 docker build -f apps/web/Dockerfile -t switchyard-web .
+docker build -f apps/docs/Dockerfile -t switchyard-docs .
 ```
 
 - **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check.
-- **Web** (`apps/web/Dockerfile`): the production Angular build served by nginx on `PORT` (default `8080`). Like the dev server, nginx proxies `/api/*` to the API, so the app keeps calling relative URLs and needs no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
+- **Web** (`apps/web/Dockerfile`) and **Docs** (`apps/docs/Dockerfile`): each app's production Angular build served by nginx on `PORT` (default `8080`). Like the dev servers, nginx proxies `/api/*` to the API, so the apps keep calling relative URLs and need no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
 
 To try them together locally:
 
@@ -144,28 +154,30 @@ To try them together locally:
 docker network create switchyard
 docker run -d --network switchyard --network-alias api switchyard-api
 docker run -d --network switchyard -p 8080:8080 switchyard-web
-# open http://localhost:8080
+docker run -d --network switchyard -p 8081:8080 switchyard-docs
+# admin portal: http://localhost:8080, docs site: http://localhost:8081
 ```
 
 ### Railway
 
-Deploy the two apps as two services from this repository, in one Railway project. Leave **Root Directory** empty on both, because each build needs the whole repo. Set these on each service:
+Deploy the three apps as three services from this repository, in one Railway project. Leave **Root Directory** empty on each, because each build needs the whole repo. Set these on each service:
 
-| Setting                      | API                                                            | Web                                                            |
-| ---------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
-| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`                                          | `apps/web/Dockerfile`                                          |
-| Other variables              | `PORT=3000`                                                    | `API_URL` (below)                                              |
-| Custom build / start command | none                                                           | none                                                           |
-| Healthcheck path             | `/api/health`                                                  | `/`                                                            |
-| Watch paths                  | `/apps/api/**`, `/packages/common/**` and the root files below | `/apps/web/**`, `/packages/common/**` and the root files below |
-| Public domain                | not needed                                                     | generate one                                                   |
+| Setting                      | API                             | Web (admin portal)              | Docs                             |
+| ---------------------------- | ------------------------------- | ------------------------------- | -------------------------------- |
+| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`           | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
+| Other variables              | `PORT=3000`                     | `API_URL` (below)               | `API_URL` (below)                |
+| Custom build / start command | none                            | none                            | none                             |
+| Healthcheck path             | `/api/health`                   | `/`                             | `/`                              |
+| Watch paths                  | `/apps/api/**`, plus the shared | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
+| Public domain                | not needed                      | generate one, and restrict it   | generate one                     |
 
 - **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
-- **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web image runs nginx, not pnpm.
-- **`API_URL`.** Set it on the web service to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:3000`.
-- **Watch paths.** Besides the folders in the table, add `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore` to both services. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds both.
+- **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web and docs images run nginx, not pnpm.
+- **`API_URL`.** Set it on the web and docs services to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:3000`.
+- **Watch paths.** Besides each app's folder, add the shared paths to every service: `/packages/common/**`, `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore`. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds all three.
+- **The admin portal has no sign-in yet.** Anyone who can reach it can use it, so don't expose it publicly until it does: keep it on a private network or put access control in front of it.
 
-The API needs no public domain, since only the web service calls it.
+The API needs no public domain, since only the web and docs services call it.
 
 ## License
 

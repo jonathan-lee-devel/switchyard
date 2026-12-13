@@ -15,6 +15,7 @@ FROM base AS build
 # Manifests first, so the dependency layer is reused until one of them changes.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
+COPY apps/docs/package.json apps/docs/
 COPY apps/web/package.json apps/web/
 COPY packages/common/package.json packages/common/
 RUN pnpm install --frozen-lockfile --filter "@switchyard/api..."

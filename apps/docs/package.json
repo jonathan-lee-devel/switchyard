@@ -1,0 +1,41 @@
+{
+  "name": "@switchyard/docs",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test --watch",
+    "test:cov": "ng test --watch=false --coverage",
+    "clean": "rm -rf dist .angular .turbo coverage"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@switchyard/common": "workspace:*",
+    "rxjs": "catalog:",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "^31.0.0",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

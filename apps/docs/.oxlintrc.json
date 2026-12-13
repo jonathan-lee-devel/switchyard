@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "env": { "browser": true },
+  "rules": {
+    // Angular components are decorated classes, and a component whose behaviour lives entirely
+    // in its template (such as the root App) is legitimately empty.
+    "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }]
+  }
+}

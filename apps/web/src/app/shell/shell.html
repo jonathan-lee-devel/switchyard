@@ -1,0 +1,73 @@
+<div class="shell" [class.shell--nav-open]="navOpen()">
+  <aside id="admin-nav" class="sidebar" aria-label="Admin">
+    <div class="brand">
+      <a class="brand__logo" routerLink="/overview" aria-label="Switchyard admin, overview">
+        <app-pixel-alien class="text-primary" />
+        <span class="brand__word">SWITCHYARD</span>
+      </a>
+      <p class="brand__instance">
+        <span class="label text-accent">ADMIN</span>
+        <span class="text-muted">· self-hosted</span>
+      </p>
+    </div>
+
+    <nav class="nav" aria-label="Sections">
+      @for (group of groups; track group.label) {
+        <h2 class="label nav__group">{{ group.label }}</h2>
+        <ul class="nav__list">
+          @for (item of group.items; track item.path) {
+            <li>
+              <a
+                class="nav__item"
+                [routerLink]="['/', item.path]"
+                routerLinkActive="nav__item--active"
+                ariaCurrentWhenActive="page"
+              >
+                <span class="nav__marker" aria-hidden="true"></span>
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <app-instance-status class="sidebar__status" />
+  </aside>
+
+  @if (navOpen()) {
+    <div class="backdrop" aria-hidden="true" (click)="closeNav()"></div>
+  }
+
+  <div class="main">
+    <header class="topbar">
+      <button
+        type="button"
+        class="menu-button"
+        aria-controls="admin-nav"
+        [attr.aria-expanded]="navOpen()"
+        (click)="toggleNav()"
+      >
+        <span class="visually-hidden">Menu</span>
+        <span class="menu-button__bar"></span>
+        <span class="menu-button__bar"></span>
+        <span class="menu-button__bar"></span>
+      </button>
+
+      <nav class="crumbs" aria-label="Breadcrumb">
+        @if (location(); as here) {
+          <ol class="crumbs__list">
+            <li class="label text-muted">{{ here.group.label }}</li>
+            <li class="label crumbs__current" aria-current="page">{{ here.item.label }}</li>
+          </ol>
+        }
+      </nav>
+
+      <a class="label topbar__docs" [href]="docsUrl" target="_blank" rel="noopener">DOCS ↗</a>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

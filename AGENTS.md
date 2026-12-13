@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Switchyard is a Turborepo + pnpm monorepo: `apps/web` (Angular 22 SPA), `apps/api` (NestJS 12 API) and `packages/common` (`@switchyard/common`, the request/response DTOs and domain types both apps share). `apps/api/AGENTS.md` has NestJS-specific notes.
+Switchyard is a Turborepo + pnpm monorepo: `apps/web` (Angular 22 admin portal for a self-hosted instance), `apps/docs` (Angular 22 docs site, landing page at `/`), `apps/api` (NestJS 12 API) and `packages/common` (`@switchyard/common`, the request/response DTOs and domain types all three apps share). `apps/api/AGENTS.md` has NestJS-specific notes.
 
 ## Project standards
 
@@ -11,7 +11,7 @@ These apply to every workspace package, including new ones.
 - Every package tests with **Vitest**. Do not add Jest, Karma, Jasmine, Mocha or `node:test`; oxlint rejects imports from `jest`, `@jest/globals` and `node:test`.
 - Vitest globals are on everywhere (`describe`, `it`, `expect`, `vi`), so test files don't import them. Mocks are `vi.fn()` / `vi.spyOn()`.
 - Unit tests sit next to the code as `*.spec.ts`. API end-to-end tests live in `apps/api/test/*.e2e-spec.ts`.
-- `apps/web` runs Vitest through Angular's `@angular/build:unit-test` builder (`ng test`), so there is no `vitest.config.ts` there; configure it in `angular.json`. Node packages have a `vitest.config.ts`.
+- `apps/web` and `apps/docs` run Vitest through Angular's `@angular/build:unit-test` builder (`ng test`), so there is no `vitest.config.ts` there; configure it in `angular.json`. Node packages have a `vitest.config.ts`.
 - Coverage uses `@vitest/coverage-v8` (`pnpm test:cov`).
 - Never commit `it.only` / `describe.only` or skipped tests: lint fails on both.
 

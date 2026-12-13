@@ -1,0 +1,47 @@
+<app-page-header
+  heading="Overview"
+  description="The state of this Switchyard instance. Flags, environments and SDK keys you create here stream to connected apps over SSE."
+/>
+
+<dl class="readouts" aria-label="Instance readouts">
+  @for (readout of readouts(); track readout.label) {
+    <div class="readout">
+      <dt class="label readout__label">{{ readout.label }}</dt>
+      <dd class="readout__value" [class]="readout.tone ? 'text-' + readout.tone : ''">
+        @if (readout.dot) {
+          <span class="status-dot status-dot--glow readout__dot"></span>
+        }
+        @if (readout.spoken) {
+          <span aria-hidden="true">{{ readout.value }}</span>
+          <span class="visually-hidden">{{ readout.spoken }}</span>
+        } @else {
+          {{ readout.value }}
+        }
+      </dd>
+    </div>
+  }
+</dl>
+
+<section class="setup" aria-labelledby="setup-title">
+  <header class="setup__header">
+    <h2 id="setup-title" class="setup__title">Get started</h2>
+    <span class="setup__count">{{ steps.length }} steps</span>
+  </header>
+
+  <ol class="setup__steps">
+    @for (step of steps; track step.path; let i = $index) {
+      <li class="step">
+        <span class="step__number" aria-hidden="true">0{{ i + 1 }}</span>
+        <div class="step__text">
+          <h3 class="step__title">{{ step.title }}</h3>
+          <p class="step__description">{{ step.description }}</p>
+        </div>
+        <div class="step__action">
+          <a class="btn" [class.btn--primary]="i === 0" [routerLink]="step.path">
+            {{ step.action }}
+          </a>
+        </div>
+      </li>
+    }
+  </ol>
+</section>
