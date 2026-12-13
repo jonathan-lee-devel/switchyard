@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+out-tsc/
+tmp/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Angular
+.angular/
+
+# Test output
+coverage/
+__screenshots__/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.history/
+*.sublime-workspace
+.DS_Store
+Thumbs.db

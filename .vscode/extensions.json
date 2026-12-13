@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "oxc.oxc-vscode",
+    "vitest.explorer",
+    "esbenp.prettier-vscode",
+    "angular.ng-template"
+  ],
+  "unwantedRecommendations": ["dbaeumer.vscode-eslint"]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "env": { "node": true },
+  "rules": {
+    // Nest resolves constructor dependencies from emitted decorator metadata, which needs the
+    // class imported as a value. `import type` (this rule's autofix) silently breaks DI.
+    "typescript/consistent-type-imports": "off",
+    // Empty classes decorated with @Module() are idiomatic Nest.
+    "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }]
+  }
+}

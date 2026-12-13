@@ -1,0 +1,22 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Versions shared by more than one workspace package. Reference with "catalog:".
+# Tooling standards (testing: Vitest, linting: oxlint) are pinned here so every
+# package runs the same versions.
+catalog:
+  '@vitest/coverage-v8': ^5.1.2
+  oxlint: ^1.97.0
+  oxlint-tsgolint: ^7.0.2009
+  prettier: ^3.10.2
+  rxjs: ~7.8.0
+  typescript: ~6.0.2
+  vite: ^8.4.2
+  vitest: ^5.1.2
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
