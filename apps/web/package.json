@@ -2,6 +2,7 @@
   "name": "@switchyard/web",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "ng": "ng",
     "dev": "ng serve",

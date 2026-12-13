@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Shared request/response DTOs and domain types for Switchyard apps.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {

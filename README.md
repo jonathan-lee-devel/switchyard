@@ -74,4 +74,8 @@ Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Pretti
 - Imports inside the package end in `.js` (Node ESM resolution).
 - Keep it free of Angular, NestJS and decorator-based libraries. For request validation, a Standard Schema library (e.g. Zod) defined here can drive both NestJS's `StandardSchemaValidationPipe` and the web app's forms, with the DTO type inferred from the schema.
 
-`GET /api/health` is the worked example: `HealthResponseDto` is defined in common, returned by `apps/api/src/health`, and rendered by `apps/web/src/app`.
+`GET /api/health` is the worked example: `HealthResponseDto` is defined in common, returned by `apps/api/src/health`, and rendered by `apps/web/src/app/api-status` in the web app's footer.
+
+## License
+
+Switchyard is free and open source under the [MIT License](LICENSE).
