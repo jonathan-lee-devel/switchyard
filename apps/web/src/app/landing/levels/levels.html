@@ -1,0 +1,80 @@
+<section class="levels container" [id]="sectionId" aria-labelledby="levels-title">
+  <div class="levels__header">
+    <div class="levels__heading">
+      <p class="eyebrow">SELECT YOUR LEVEL</p>
+      <h2 id="levels-title" class="display levels__title">THREE WAYS TO<br />DEFEND PRODUCTION</h2>
+    </div>
+    <p class="body-muted levels__intro">
+      Start with a single on/off switch. Level up to staged rollouts and experiments when your team
+      is ready. It's the same SDK and the same dashboard all the way through.
+    </p>
+  </div>
+
+  <ol class="levels__cards">
+    <li class="panel card">
+      <span class="label card__level">LEVEL 01</span>
+      <div class="card__visual card__visual--stack" aria-hidden="true">
+        @for (toggle of toggles; track toggle.flag) {
+          <div class="toggle-row">
+            <span class="toggle-row__flag">{{ toggle.flag }}</span>
+            <span class="toggle" [class.toggle--on]="toggle.on"
+              ><span class="toggle__knob"></span
+            ></span>
+          </div>
+        }
+      </div>
+      <h3 class="display card__title">FEATURE FLAGS</h3>
+      <p class="body-muted">
+        Merge unfinished work behind a flag and turn it on when it's ready. Target by user, team or
+        region. The kill switch streams to every connected client over SSE, so it takes effect
+        immediately.
+      </p>
+    </li>
+
+    <li class="panel card">
+      <span class="label card__level">LEVEL 02</span>
+      <div class="card__visual card__visual--waves" aria-hidden="true">
+        @for (wave of waves; track wave.percent) {
+          <div class="wave">
+            <span
+              class="wave__bar"
+              [class]="'wave__bar--' + wave.state"
+              [style.height.px]="wave.height"
+            ></span>
+            <span class="wave__label" [class.wave__label--current]="wave.state === 'current'">
+              {{ wave.percent }}%
+            </span>
+          </div>
+        }
+      </div>
+      <h3 class="display card__title">GRADUAL ROLLOUTS</h3>
+      <p class="body-muted">
+        Release in waves from 1% to 10%, 25% and up. Sticky bucketing keeps each user in the same
+        wave as you widen the rollout, and you can pull back at any stage without redeploying.
+      </p>
+    </li>
+
+    <li class="panel card">
+      <span class="label card__level">LEVEL 03</span>
+      <div class="card__visual card__visual--stack" aria-hidden="true">
+        @for (variant of variants; track variant.name) {
+          <div class="variant" [class.variant--winner]="variant.winner">
+            <span class="variant__name">{{ variant.name }}</span>
+            <span class="variant__bar" [style.width.px]="variant.width"></span>
+            <span class="variant__value">
+              {{ variant.conversion }}
+              @if (variant.winner) {
+                ★
+              }
+            </span>
+          </div>
+        }
+      </div>
+      <h3 class="display card__title">A/B TESTING</h3>
+      <p class="body-muted">
+        Split traffic between variants and track conversions on the same flags you already use. Read
+        the variant as a signal, and when the winner is clear, ship it to everyone with one click.
+      </p>
+    </li>
+  </ol>
+</section>

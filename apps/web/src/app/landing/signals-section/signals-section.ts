@@ -1,0 +1,72 @@
+import { Component } from '@angular/core';
+import { SECTION_IDS } from '../site-links';
+import { highlight } from './highlight';
+
+// Illustrative usage of the Angular SDK: flags and variants are read-only signals
+// that the SDK keeps current from the server's SSE stream.
+const WIDE_SAMPLE = `import { Component, computed, inject } from '@angular/core';
+import { Switchyard } from '@switchyard/angular';
+
+@Component({
+  selector: 'app-checkout',
+  template: \`
+    @if (newCheckout()) { <app-checkout-v2 /> }
+    @else { <app-checkout-legacy /> }
+    <button>{{ ctaLabel() }}</button>
+  \`,
+})
+export class CheckoutComponent {
+  private readonly sy = inject(Switchyard);
+
+  // Signal<boolean>, updated live over SSE
+  readonly newCheckout = this.sy.flag('new-checkout-flow');
+
+  // Signal<'a' | 'b'>, the A/B variant for this user
+  readonly cta = this.sy.variant('cta-copy');
+  readonly ctaLabel = computed(() =>
+    this.cta() === 'b' ? 'Ship it' : 'Continue');
+}`;
+
+// The same sample re-wrapped to fit a phone screen without horizontal scrolling.
+const COMPACT_SAMPLE = `import { Switchyard }
+  from '@switchyard/angular';
+
+@Component({
+  template: \`
+    @if (newCheckout()) {
+      <app-checkout-v2 />
+    }
+    <button>{{ ctaLabel() }}</button>\`,
+})
+export class CheckoutComponent {
+  sy = inject(Switchyard);
+
+  // Signal<boolean>, live over SSE
+  newCheckout =
+    this.sy.flag('new-checkout-flow');
+
+  // Signal<'a' | 'b'>
+  cta = this.sy.variant('cta-copy');
+  ctaLabel = computed(() =>
+    this.cta() === 'b'
+      ? 'Ship it' : 'Continue');
+}`;
+
+@Component({
+  selector: 'app-signals-section',
+  templateUrl: './signals-section.html',
+  styleUrl: './signals-section.scss',
+})
+export class SignalsSection {
+  protected readonly sectionId = SECTION_IDS.signals;
+  protected readonly wideLines = highlight(WIDE_SAMPLE);
+  protected readonly compactLines = highlight(COMPACT_SAMPLE);
+  protected readonly chips = ['ANGULAR', 'SIGNALS', 'SSE', 'TYPESCRIPT'];
+
+  protected readonly sseEvent = {
+    event: 'flag.updated',
+    data: '{"key":"new-checkout-flow","enabled":',
+    value: 'false',
+    end: '}',
+  };
+}

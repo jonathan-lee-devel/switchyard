@@ -2,20 +2,20 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
-import { App } from './app';
+import { ApiStatus } from './api-status';
 
 function render() {
-  const fixture = TestBed.createComponent(App);
+  const fixture = TestBed.createComponent(ApiStatus);
   fixture.detectChanges();
   return fixture;
 }
 
-describe('App', () => {
+describe('ApiStatus', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
+      imports: [ApiStatus],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 

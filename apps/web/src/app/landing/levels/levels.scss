@@ -1,0 +1,197 @@
+:host {
+  display: block;
+}
+
+.levels {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding-block: var(--section-space);
+
+  @media (max-width: 767px) {
+    gap: 32px;
+  }
+}
+
+.levels__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+
+  @media (max-width: 899px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+.levels__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (max-width: 767px) {
+    gap: 16px;
+  }
+}
+
+.levels__title {
+  font-size: 32px;
+  line-height: 48px;
+
+  @media (max-width: 767px) {
+    font-size: 22px;
+    line-height: 34px;
+  }
+}
+
+.levels__intro {
+  max-width: 400px;
+}
+
+.levels__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+
+  @media (max-width: 767px) {
+    gap: 24px;
+    padding: 24px;
+  }
+}
+
+.card__level {
+  color: var(--color-muted);
+  letter-spacing: var(--tracking-wider);
+}
+
+.card__title {
+  margin-bottom: -14px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.card__visual {
+  display: flex;
+  height: 108px;
+  padding: 20px;
+  border: 2px solid var(--color-line);
+  background-color: var(--color-bg);
+}
+
+.card__visual--stack {
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.card__visual--waves {
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.toggle {
+  display: flex;
+  width: 44px;
+  height: 20px;
+  padding: 3px;
+  background-color: var(--color-danger);
+}
+
+.toggle--on {
+  justify-content: flex-end;
+  background-color: var(--color-primary);
+}
+
+.toggle__knob {
+  width: 14px;
+  height: 14px;
+  background-color: var(--color-bg);
+}
+
+.wave {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wave__bar {
+  width: 40px;
+}
+
+.wave__bar--done,
+.wave__bar--current {
+  background-color: var(--color-primary);
+}
+
+.wave__bar--next {
+  border: 2px dashed var(--color-line);
+}
+
+.wave__label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.wave__label--current {
+  color: var(--color-text);
+}
+
+.variant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-label);
+  font-size: 14px;
+  color: var(--color-accent);
+}
+
+.variant--winner {
+  color: var(--color-primary);
+}
+
+.variant__name {
+  flex-shrink: 0;
+  width: 20px;
+}
+
+.variant__bar {
+  min-width: 0;
+  height: 14px;
+  background-color: currentColor;
+}
+
+.variant__value {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--color-muted);
+
+  .variant--winner & {
+    color: var(--color-text);
+  }
+}

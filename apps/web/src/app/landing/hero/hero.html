@@ -1,0 +1,45 @@
+<section class="hero container" aria-labelledby="hero-title">
+  @for (star of stars; track $index) {
+    <span
+      class="star"
+      aria-hidden="true"
+      [class]="'star--' + star.tone"
+      [style.left.%]="star.x"
+      [style.top.%]="star.y"
+      [style.width.px]="star.size"
+      [style.height.px]="star.size"
+    ></span>
+  }
+
+  <div class="hud label" aria-hidden="true">
+    <span>1UP <span class="hud__value">004200</span></span>
+    <span class="hud__hiscore">HI-SCORE <span class="text-accent">999,999 DEPLOYS</span></span>
+    <span>CREDIT <span class="text-primary">FREE PLAY</span></span>
+  </div>
+
+  <div class="hero__body">
+    <div class="hero__copy">
+      <p class="eyebrow hero__eyebrow">
+        <span class="pixel-dot"></span>
+        FREE &amp; OPEN SOURCE · SELF-HOSTED
+      </p>
+      <h1 id="hero-title" class="display hero__title">
+        SHIP IT.<br />WAVE BY<br /><span class="text-primary">WAVE.</span>
+      </h1>
+      <p class="lead hero__lead">
+        Switchyard is open-source release control that you run on your own infrastructure. In
+        Angular, feature flags, gradual rollouts and A/B tests are signals, and server-sent events
+        push every change to them live. Flip the kill switch and every open tab updates instantly.
+      </p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" [href]="links.docs">
+          <span class="btn__display">FREE PLAY</span>
+          <span class="btn__aside">· SELF-HOST</span>
+        </a>
+        <a class="btn" [href]="links.github">VIEW ON GITHUB →</a>
+      </div>
+    </div>
+
+    <app-game-screen class="hero__screen" />
+  </div>
+</section>

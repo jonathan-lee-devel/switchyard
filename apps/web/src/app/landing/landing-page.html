@@ -1,0 +1,45 @@
+<app-site-header />
+
+<main>
+  <app-hero />
+
+  <section class="stats" aria-label="Switchyard at a glance">
+    <ul class="container stats__list">
+      @for (stat of stats; track stat.value) {
+        <li class="stat">
+          <span class="display stat__value" [class.text-accent]="stat.highlight">
+            {{ stat.value }}
+          </span>
+          <span class="label stat__caption">{{ stat.caption }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <app-levels />
+
+  <app-signals-section />
+
+  <section class="final" [id]="selfHostId" aria-labelledby="final-title">
+    <div class="container final__inner">
+      <div class="final__aliens" aria-hidden="true">
+        <app-pixel-sprite name="drone" class="text-accent" />
+        <app-pixel-sprite name="scout" class="text-primary" />
+        <app-pixel-sprite name="jelly" class="text-danger" />
+      </div>
+      <h2 id="final-title" class="display final__title">CONTINUE?</h2>
+      <p class="lead final__lead">
+        Switchyard is free and open source, and it stays that way. Run it on your own infrastructure
+        with no paid plans, no seat limits and no evaluation caps.
+      </p>
+      <div class="final__ctas">
+        <a class="btn btn--primary" [href]="links.docs">
+          <span class="btn__display">SELF-HOST IT</span>
+        </a>
+        <a class="label final__star" [href]="links.github">★ STAR ON GITHUB →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-site-footer />

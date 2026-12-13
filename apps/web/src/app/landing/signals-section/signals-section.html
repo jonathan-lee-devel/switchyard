@@ -1,0 +1,67 @@
+<section class="signals container" [id]="sectionId" aria-labelledby="signals-title">
+  <div class="signals__copy">
+    <p class="eyebrow">PLAYER 2 HAS JOINED</p>
+    <h2 id="signals-title" class="display signals__title">FLAGS ARE<br />SIGNALS</h2>
+    <p class="body-muted">
+      The Angular SDK gives you each flag as a read-only signal. One server-sent events stream from
+      your own Switchyard server keeps every signal current. Templates, computed() and effect()
+      react the moment a flag flips. There's no polling, no reload and no redeploy.
+    </p>
+    <ul class="signals__chips">
+      @for (chip of chips; track chip) {
+        <li class="chip">{{ chip }}</li>
+      }
+    </ul>
+  </div>
+
+  <figure class="code-panel">
+    <figcaption class="code-panel__bar">
+      <span class="code-panel__lights" aria-hidden="true">
+        <span class="text-danger pixel-dot"></span>
+        <span class="text-accent pixel-dot"></span>
+        <span class="text-primary pixel-dot"></span>
+      </span>
+      <span class="code-panel__file">checkout.component.ts</span>
+    </figcaption>
+
+    <code class="code code--wide">
+      @for (line of wideLines; track $index) {
+        <span class="code__line">
+          @for (token of line; track $index) {
+            <span [class]="'tok tok--' + token.kind">{{ token.text }}</span>
+          }
+        </span>
+      }
+    </code>
+    <code class="code code--compact">
+      @for (line of compactLines; track $index) {
+        <span class="code__line">
+          @for (token of line; track $index) {
+            <span [class]="'tok tok--' + token.kind">{{ token.text }}</span>
+          }
+        </span>
+      }
+    </code>
+
+    <div class="stream">
+      <div class="stream__header">
+        <span class="label stream__title text-primary">
+          <span class="pixel-dot pixel-dot--glow"></span>
+          SSE STREAM
+        </span>
+        <span class="stream__endpoint">GET /api/flags/stream · text/event-stream</span>
+      </div>
+      <code class="stream__event">
+        <span class="code__line">
+          <span class="tok tok--comment">event: </span>{{ sseEvent.event }}
+        </span>
+        <span class="code__line">
+          <span class="tok tok--comment">data: </span>{{ sseEvent.data
+          }}<span class="text-danger">{{ sseEvent.value }}</span
+          >{{ sseEvent.end }}
+        </span>
+        <span class="code__line text-danger stream__note">← kill switch, 38ms</span>
+      </code>
+    </div>
+  </figure>
+</section>
