@@ -21,7 +21,7 @@ Nest has first-party packages for these, so check them before adding another lib
 
 Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
 
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
+This app runs on `NodeAdapter` from `@nestjs/platform-node`, the fastest HTTP adapter, ahead of Fastify. It has no Express or Fastify underneath, so middleware gets raw `req`/`res` without helpers like `res.json()`, and e2e tests send requests with `app.inject()` (https://docs.nestjs.com/http/performance.md).
 
 A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
 
