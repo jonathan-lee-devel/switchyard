@@ -1,6 +1,6 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import type { CreateFlagDto, EnvironmentDto, FlagDto } from '@switchyard/common';
-import { createTestApp } from './test-app.js';
+import { createTestApp, signIn } from './test-app.js';
 
 const darkMode: CreateFlagDto = {
   key: 'dark-mode',
@@ -12,12 +12,14 @@ const darkMode: CreateFlagDto = {
 
 describe('Flags API (e2e)', () => {
   let app: NestNodeApplication;
+  let cookie: string;
 
   const request = (method: 'GET' | 'POST' | 'PATCH', url: string, payload?: object) =>
-    app.inject({ method, url, ...(payload ? { payload } : {}) });
+    app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) });
 
   beforeEach(async () => {
     app = await createTestApp();
+    cookie = await signIn(app);
   });
 
   afterEach(async () => {

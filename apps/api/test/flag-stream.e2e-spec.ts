@@ -1,6 +1,6 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import type { FlagConfigDto, FlagSnapshotDto } from '@switchyard/common';
-import { createTestApp } from './test-app.js';
+import { createTestApp, signIn } from './test-app.js';
 
 interface StreamEvent {
   event: string;
@@ -42,12 +42,16 @@ describe('Flag stream (e2e)', () => {
   let app: NestNodeApplication;
   let base: string;
   let abort: AbortController;
+  let cookie: string;
 
   const send = (method: 'POST' | 'PATCH', url: string, payload: object) =>
-    app.inject({ method, url, payload });
+    app.inject({ method, url, headers: { cookie }, payload });
 
   const open = (environment: string) =>
-    fetch(`${base}/api/environments/${environment}/stream`, { signal: abort.signal });
+    fetch(`${base}/api/environments/${environment}/stream`, {
+      headers: { cookie },
+      signal: abort.signal,
+    });
 
   beforeEach(async () => {
     app = await createTestApp();
@@ -58,6 +62,7 @@ describe('Flag stream (e2e)', () => {
     }
     base = `http://127.0.0.1:${address.port}`;
     abort = new AbortController();
+    cookie = await signIn(app);
     await send('POST', '/api/flags', {
       key: 'dark-mode',
       name: 'Dark mode',
@@ -121,6 +126,12 @@ describe('Flag stream (e2e)', () => {
     });
 
     expect((await next()).data).toMatchObject({ key: 'search-v2', enabled: false });
+  });
+
+  it('answers 401 without a session', async () => {
+    const response = await fetch(`${base}/api/environments/production/stream`);
+
+    expect(response.status).toBe(401);
   });
 
   it('answers 404 for an environment that does not exist', async () => {

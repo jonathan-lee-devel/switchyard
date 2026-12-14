@@ -1,5 +1,16 @@
+import { randomUUID } from 'node:crypto';
+import type { MfaState } from '@nestjs/authentication';
 import type { FlagStrategyDto, FlagType, FlagValue } from '@switchyard/common';
-import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 
 /** Places apps run, such as staging. Seeded by the first migration. */
 export const environments = pgTable('environments', {
@@ -37,4 +48,41 @@ export const flagStates = pgTable(
     strategy: jsonb('strategy').$type<FlagStrategyDto>().notNull(),
   },
   (table) => [primaryKey({ columns: [table.flagKey, table.environmentKey] })],
+);
+
+/** People who can sign in to the admin portal. */
+export const users = pgTable('users', {
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  /** Stored lower-case, so signing in ignores case. */
+  email: text('email').notNull().unique(),
+  /** Self-describing scrypt hash from `PasswordHasher`. */
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * Signed-in browsers, for `@nestjs/authentication`'s session cookies. `user_id` has no
+ * foreign key: the session store is written to the package's contract, which saves
+ * sessions for any user id, and a session whose user is gone simply stops working.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    /** SHA-256 of the cookie's token. The token itself is never stored. */
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    /** Absolute expiry: activity never extends a session past it. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Last activity, for the idle timeout. */
+    lastActiveAt: timestamp('last_active_at', { withTimezone: true }).notNull(),
+    mfa: text('mfa').$type<MfaState>(),
+    metadata: jsonb('metadata').$type<Record<string, unknown>>(),
+  },
+  (table) => [
+    index('sessions_user_id_idx').on(table.userId),
+    index('sessions_expires_at_idx').on(table.expiresAt),
+  ],
 );
