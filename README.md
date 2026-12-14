@@ -181,7 +181,7 @@ Deploy the three apps as three services from this repository, in one Railway pro
 | Setting                      | API                             | Web (admin portal)              | Docs                             |
 | ---------------------------- | ------------------------------- | ------------------------------- | -------------------------------- |
 | `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`           | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
-| Other variables              | `PORT=3000`, `DATABASE_URL`     | `API_URL` (below)               | `API_URL` (below)                |
+| Other variables              | `PORT=8080`, `DATABASE_URL`     | `API_URL` (below)               | `API_URL` (below)                |
 | Custom build / start command | none                            | none                            | none                             |
 | Healthcheck path             | `/api/health`                   | `/`                             | `/`                              |
 | Watch paths                  | `/apps/api/**`, plus the shared | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
@@ -189,7 +189,7 @@ Deploy the three apps as three services from this repository, in one Railway pro
 
 - **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
 - **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web and docs images run nginx, not pnpm.
-- **`API_URL`.** Set it on the web and docs services to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:3000`.
+- **`API_URL`.** Set it on the web and docs services to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:8080`. The port must match the API's `PORT`, or nginx answers every `/api` request with 502.
 - **`DATABASE_URL`.** Set it on the API service to `${{Postgres.DATABASE_URL}}`, replacing `Postgres` with the database service's name. That address uses Railway's private network.
 - **Watch paths.** Besides each app's folder, add the shared paths to every service: `/packages/common/**`, `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore`. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds all three.
 - **The admin portal has no sign-in yet.** Anyone who can reach it can use it, so don't expose it publicly until it does: keep it on a private network or put access control in front of it.
