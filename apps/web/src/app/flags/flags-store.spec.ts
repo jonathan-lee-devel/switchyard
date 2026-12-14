@@ -64,6 +64,7 @@ describe('FlagsStore', () => {
     await settle();
 
     expect(store.status()).toBe('error');
+    expect(store.loadError()).toBe('down');
     expect(store.flags()).toEqual([] satisfies FlagDto[]);
   });
 });

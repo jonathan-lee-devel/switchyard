@@ -139,6 +139,22 @@ describe('FlagsPage', () => {
     });
   });
 
+  it('says why the flags could not load, and retries', async () => {
+    let calls = 0;
+    await render({
+      listFlags: () => {
+        calls++;
+        return throwError(() => new Error('The API is not responding (502).'));
+      },
+    });
+
+    expect(text(host.querySelector('.notice--error'))).toContain(
+      'Could not load flags. The API is not responding (502).',
+    );
+    await act(() => button('Retry').click());
+    expect(calls).toBe(2);
+  });
+
   it('offers to create the first flag when there are none', async () => {
     await render({ listFlags: () => of([] satisfies FlagDto[]) });
     expect(text(host.querySelector('app-empty-state h2'))).toBe('No flags yet');

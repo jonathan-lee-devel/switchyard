@@ -69,16 +69,16 @@ Turborepo monorepo managed with pnpm workspaces.
 
 - Node.js 24+
 - pnpm 12 (`corepack enable` picks up the version pinned in `package.json`)
-- Postgres for the API. `docker-compose.yml` runs one locally.
+- Docker, for the local Postgres that `pnpm dev` starts (or a Postgres of your own)
 
 ## Getting started
 
 ```sh
 pnpm install
-pnpm --filter @switchyard/api db:up    # Postgres in Docker, on localhost:5432
-cp apps/api/.env.example apps/api/.env  # DATABASE_URL for that Postgres
 pnpm dev
 ```
+
+The API needs Postgres. Before it starts, `pnpm dev` runs the one in `docker-compose.yml` (on localhost:5432), so have Docker running. Without `DATABASE_URL` the API uses that database in development. To use another Postgres, copy `apps/api/.env.example` to `apps/api/.env` and change `DATABASE_URL`; `pnpm dev` then leaves Docker alone. In production (`NODE_ENV=production`, as in the API image) `DATABASE_URL` is required.
 
 `pnpm dev` builds `@switchyard/common` once, then runs these side by side:
 

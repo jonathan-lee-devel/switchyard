@@ -15,7 +15,7 @@
   }
   @case ('error') {
     <div class="notice notice--error" role="alert">
-      <span>Could not load flags.</span>
+      <span>Could not load flags. {{ store.loadError() }}</span>
       <button type="button" class="btn btn--sm" (click)="store.reload()">Retry</button>
     </div>
   }

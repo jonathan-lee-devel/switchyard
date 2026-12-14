@@ -35,6 +35,12 @@ export class FlagsStore {
     this.flagsResource.hasValue() ? this.flagsResource.value() : [],
   );
 
+  /** Why the flags or environments could not load, or null. */
+  readonly loadError = computed(() => {
+    const error = this.flagsResource.error() ?? this.environmentsResource.error();
+    return error ? describeError(error) : null;
+  });
+
   readonly status = computed((): LoadStatus => {
     if (this.flagsResource.error() || this.environmentsResource.error()) {
       return 'error';

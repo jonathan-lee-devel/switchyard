@@ -34,6 +34,8 @@ function toApiError(error: unknown): Observable<never> {
   return throwError(() => new Error(apiErrorMessage(error)));
 }
 
+const GATEWAY_ERRORS = new Set([502, 503, 504]);
+
 /**
  * What went wrong, in the API's words. Nest answers `{ message }`, a string or, for a
  * body that fails validation, one string per problem.
@@ -44,6 +46,13 @@ export function apiErrorMessage(error: unknown): string {
   }
   if (error.status === 0) {
     return 'The API could not be reached. Check that it is running.';
+  }
+  // The dev server's proxy, or nginx in the images, answers for an API that is down.
+  if (GATEWAY_ERRORS.has(error.status)) {
+    return (
+      `The API is not responding (${error.status}). Check that it is running and can ` +
+      'reach its database.'
+    );
   }
   const body: unknown = error.error;
   const message =

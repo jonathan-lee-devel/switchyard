@@ -77,6 +77,12 @@ describe('apiErrorMessage', () => {
     );
   });
 
+  it('says the API is down when a proxy answers for it', () => {
+    expect(apiErrorMessage(response(502, '', 'Bad Gateway'))).toBe(
+      'The API is not responding (502). Check that it is running and can reach its database.',
+    );
+  });
+
   it('says when the API cannot be reached', () => {
     expect(apiErrorMessage(response(0, null, ''))).toBe(
       'The API could not be reached. Check that it is running.',
@@ -84,8 +90,8 @@ describe('apiErrorMessage', () => {
   });
 
   it('falls back to the status when the body says nothing', () => {
-    expect(apiErrorMessage(response(502, 'gateway', 'Bad Gateway'))).toBe(
-      'The API answered 502 Bad Gateway.',
+    expect(apiErrorMessage(response(500, 'oops', 'Internal Server Error'))).toBe(
+      'The API answered 500 Internal Server Error.',
     );
     expect(apiErrorMessage(new Error('x'))).toBe('Something went wrong. Try again.');
   });
