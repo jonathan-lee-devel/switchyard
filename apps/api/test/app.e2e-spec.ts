@@ -1,20 +1,12 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
+import type { NestNodeApplication } from '@nestjs/platform-node';
 import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
-import { AppModule } from './../src/app.module.js';
-import { configureApp } from './../src/configure-app.js';
+import { createTestApp } from './test-app.js';
 
 describe('API (e2e)', () => {
   let app: NestNodeApplication;
 
   beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
-    configureApp(app);
-    await app.init();
+    app = await createTestApp();
   });
 
   it('GET /api/health', async () => {

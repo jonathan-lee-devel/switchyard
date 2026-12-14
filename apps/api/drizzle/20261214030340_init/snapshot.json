@@ -1,0 +1,364 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "50a3ad0c-8679-40fb-bf16-eb4b45c4eb4f",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "environments"],
+      "writes": [
+        "s|tbl|public.environments",
+        "n|tbl|public.environments",
+        "e|tbl|public.environments",
+        "n|rel|public.environments",
+        "n|type|public.environments",
+        "n|rel|public.environments_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|tbl|public.flag_states",
+        "n|tbl|public.flag_states",
+        "e|tbl|public.flag_states",
+        "n|rel|public.flag_states",
+        "n|type|public.flag_states",
+        "n|rel|public.flag_states_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "flags"],
+      "writes": [
+        "s|tbl|public.flags",
+        "n|tbl|public.flags",
+        "e|tbl|public.flags",
+        "n|rel|public.flags",
+        "n|type|public.flags",
+        "n|rel|public.flags_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "n|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "e|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "n|con|public.flag_states.flag_states_flag_key_flags_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|tbl|public.flags",
+        "n|sch|public",
+        "n|col|public.flag_states.flag_key",
+        "n|col|public.flags.key",
+        "e|uniqueness|public.flags.key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "n|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "e|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "n|con|public.flag_states.flag_states_environment_key_environments_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|col|public.flag_states.environment_key",
+        "n|col|public.environments.key",
+        "e|uniqueness|public.environments.key"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "environments",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "flag_states",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "flags",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "environments",
+      "name": "key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "environments",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "environments",
+      "name": "production",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "environments",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "flag_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "environment_key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "killed_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "strategy",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "key",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "values",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "flag_states_flag_key_flags_key_fkey",
+      "nameExplicit": false,
+      "columns": ["flag_key"],
+      "schemaTo": "public",
+      "tableTo": "flags",
+      "columnsTo": ["key"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "flag_states_environment_key_environments_key_fkey",
+      "nameExplicit": false,
+      "columns": ["environment_key"],
+      "schemaTo": "public",
+      "tableTo": "environments",
+      "columnsTo": ["key"],
+      "onUpdate": "CASCADE",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "flag_states",
+      "name": "flag_states_pkey",
+      "columns": ["flag_key", "environment_key"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "environments",
+      "name": "environments_pkey",
+      "columns": ["key"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "flags",
+      "name": "flags_pkey",
+      "columns": ["key"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    }
+  ]
+}

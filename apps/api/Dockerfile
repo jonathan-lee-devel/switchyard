@@ -34,6 +34,8 @@ WORKDIR /app
 COPY --from=build --chown=node:node /out/package.json ./
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
 COPY --from=build --chown=node:node /out/dist ./dist
+# SQL migrations, applied by the API on startup. dist/database looks for ../../drizzle.
+COPY --from=build --chown=node:node /repo/apps/api/drizzle ./drizzle
 USER node
 # Railway sets PORT; 3000 is the API's default elsewhere.
 ENV PORT=3000

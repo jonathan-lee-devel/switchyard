@@ -63,11 +63,14 @@ Turborepo monorepo managed with pnpm workspaces.
 
 - Node.js 24+
 - pnpm 12 (`corepack enable` picks up the version pinned in `package.json`)
+- Postgres for the API. `docker-compose.yml` runs one locally.
 
 ## Getting started
 
 ```sh
 pnpm install
+pnpm --filter @switchyard/api db:up    # Postgres in Docker, on localhost:5432
+cp apps/api/.env.example apps/api/.env  # DATABASE_URL for that Postgres
 pnpm dev
 ```
 
@@ -77,6 +80,8 @@ pnpm dev
 - `nest start --watch` for the API on http://localhost:3000
 - `ng serve` for the admin portal on http://localhost:4200
 - `ng serve` for the docs site on http://localhost:4300
+
+The API applies pending database migrations when it starts, so a fresh database needs no setup step. After changing `apps/api/src/database/schema.ts`, run `pnpm --filter @switchyard/api db:generate` to write the migration into `apps/api/drizzle`, and commit it. The unit and e2e tests run against PGlite, an in-process Postgres, so they need no database.
 
 Both Angular dev servers proxy `/api/*` to the API (each app's `proxy.conf.json`), so the apps call relative URLs such as `/api/health` and need no CORS setup in development.
 
@@ -145,14 +150,17 @@ docker build -f apps/web/Dockerfile -t switchyard-web .
 docker build -f apps/docs/Dockerfile -t switchyard-docs .
 ```
 
-- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check.
+- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check. It needs `DATABASE_URL` pointing at Postgres, and migrates that database on startup.
 - **Web** (`apps/web/Dockerfile`) and **Docs** (`apps/docs/Dockerfile`): each app's production Angular build served by nginx on `PORT` (default `8080`). Like the dev servers, nginx proxies `/api/*` to the API, so the apps keep calling relative URLs and need no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
 
 To try them together locally:
 
 ```sh
 docker network create switchyard
-docker run -d --network switchyard --network-alias api switchyard-api
+docker run -d --network switchyard --network-alias postgres -e POSTGRES_USER=switchyard \
+  -e POSTGRES_PASSWORD=switchyard postgres:17
+docker run -d --network switchyard --network-alias api \
+  -e DATABASE_URL=postgres://switchyard:switchyard@postgres:5432/switchyard switchyard-api
 docker run -d --network switchyard -p 8080:8080 switchyard-web
 docker run -d --network switchyard -p 8081:8080 switchyard-docs
 # admin portal: http://localhost:8080, docs site: http://localhost:8081
@@ -160,12 +168,12 @@ docker run -d --network switchyard -p 8081:8080 switchyard-docs
 
 ### Railway
 
-Deploy the three apps as three services from this repository, in one Railway project. Leave **Root Directory** empty on each, because each build needs the whole repo. Set these on each service:
+Deploy the three apps as three services from this repository, in one Railway project, plus a Postgres database (**New → Database → PostgreSQL**). Leave **Root Directory** empty on each, because each build needs the whole repo. Set these on each service:
 
 | Setting                      | API                             | Web (admin portal)              | Docs                             |
 | ---------------------------- | ------------------------------- | ------------------------------- | -------------------------------- |
 | `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`           | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
-| Other variables              | `PORT=3000`                     | `API_URL` (below)               | `API_URL` (below)                |
+| Other variables              | `PORT=3000`, `DATABASE_URL`     | `API_URL` (below)               | `API_URL` (below)                |
 | Custom build / start command | none                            | none                            | none                             |
 | Healthcheck path             | `/api/health`                   | `/`                             | `/`                              |
 | Watch paths                  | `/apps/api/**`, plus the shared | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
@@ -174,6 +182,7 @@ Deploy the three apps as three services from this repository, in one Railway pro
 - **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
 - **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web and docs images run nginx, not pnpm.
 - **`API_URL`.** Set it on the web and docs services to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:3000`.
+- **`DATABASE_URL`.** Set it on the API service to `${{Postgres.DATABASE_URL}}`, replacing `Postgres` with the database service's name. That address uses Railway's private network.
 - **Watch paths.** Besides each app's folder, add the shared paths to every service: `/packages/common/**`, `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore`. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds all three.
 - **The admin portal has no sign-in yet.** Anyone who can reach it can use it, so don't expose it publicly until it does: keep it on a private network or put access control in front of it.
 

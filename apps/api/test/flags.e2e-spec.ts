@@ -1,0 +1,90 @@
+import type { NestNodeApplication } from '@nestjs/platform-node';
+import type { CreateFlagDto, EnvironmentDto, FlagDto } from '@switchyard/common';
+import { createTestApp } from './test-app.js';
+
+const darkMode: CreateFlagDto = {
+  key: 'dark-mode',
+  name: 'Dark mode',
+  description: '',
+  type: 'boolean',
+  enabledIn: ['development'],
+};
+
+describe('Flags API (e2e)', () => {
+  let app: NestNodeApplication;
+
+  const request = (method: 'GET' | 'POST' | 'PATCH', url: string, payload?: object) =>
+    app.inject({ method, url, ...(payload ? { payload } : {}) });
+
+  beforeEach(async () => {
+    app = await createTestApp();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('GET /api/environments lists the seeded environments in order', async () => {
+    const res = await request('GET', '/api/environments');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual([
+      { key: 'development', name: 'Development', production: false },
+      { key: 'staging', name: 'Staging', production: false },
+      { key: 'production', name: 'Production', production: true },
+    ] satisfies EnvironmentDto[]);
+  });
+
+  it('creates, lists, reads and changes a flag', async () => {
+    const created = await request('POST', '/api/flags', darkMode);
+    expect(created.statusCode).toBe(201);
+    expect(created.json<FlagDto>().environments['development']?.enabled).toBe(true);
+
+    expect((await request('GET', '/api/flags')).json<FlagDto[]>().map((f) => f.key)).toEqual([
+      'dark-mode',
+    ]);
+
+    const patched = await request('PATCH', '/api/flags/dark-mode', {
+      environment: 'production',
+      killed: true,
+    });
+    expect(patched.statusCode).toBe(200);
+
+    const read = await request('GET', '/api/flags/dark-mode');
+    expect(read.json<FlagDto>().environments['production']?.killedAt).toEqual(expect.any(String));
+  });
+
+  it('answers 400 with the reasons when a body does not validate', async () => {
+    const res = await request('POST', '/api/flags', { key: 'Dark Mode', type: 'boolean' });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json<{ message: string[] }>().message).toEqual(
+      expect.arrayContaining([
+        'key: Keys use lowercase letters, digits and dashes, starting with a letter.',
+        expect.stringMatching(/^name: /),
+      ]),
+    );
+  });
+
+  it('answers 409 for a taken key and 404 for an unknown one', async () => {
+    await request('POST', '/api/flags', darkMode);
+
+    expect((await request('POST', '/api/flags', darkMode)).statusCode).toBe(409);
+    expect((await request('GET', '/api/flags/nope')).json()).toMatchObject({
+      statusCode: 404,
+      message: 'There is no flag with the key "nope".',
+    });
+  });
+
+  it('answers 400 for a strategy the flag cannot serve', async () => {
+    await request('POST', '/api/flags', darkMode);
+
+    const res = await request('PATCH', '/api/flags/dark-mode', {
+      environment: 'production',
+      strategy: { kind: 'everyone', serve: 'yes' },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json<{ message: string }>().message).toBe('The flag has no value "yes".');
+  });
+});

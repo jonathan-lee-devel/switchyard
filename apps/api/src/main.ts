@@ -1,7 +1,14 @@
+import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
 import { AppModule } from './app.module.js';
 import { configureApp } from './configure-app.js';
+
+// Local development reads DATABASE_URL and friends from .env; deployments set
+// real environment variables, which win over the file.
+if (existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(AppModule, new NodeAdapter());
