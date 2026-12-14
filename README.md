@@ -158,7 +158,7 @@ docker build -f apps/web/Dockerfile -t switchyard-web .
 docker build -f apps/docs/Dockerfile -t switchyard-docs .
 ```
 
-- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check. It needs `DATABASE_URL` pointing at Postgres, and migrates that database on startup.
+- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check. It needs `DATABASE_URL` pointing at Postgres, and migrates that database on startup. Every route but the health check needs a signed-in admin (a session cookie, from `POST /api/auth/sign-in`). On first start, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more) to create the first admin; once an account exists they are ignored.
 - **Web** (`apps/web/Dockerfile`) and **Docs** (`apps/docs/Dockerfile`): each app's production Angular build served by nginx on `PORT` (default `8080`). Like the dev servers, nginx proxies `/api/*` to the API, so the apps keep calling relative URLs and need no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
 
 To try them together locally:
@@ -168,7 +168,8 @@ docker network create switchyard
 docker run -d --network switchyard --network-alias postgres -e POSTGRES_USER=switchyard \
   -e POSTGRES_PASSWORD=switchyard postgres:17
 docker run -d --network switchyard --network-alias api \
-  -e DATABASE_URL=postgres://switchyard:switchyard@postgres:5432/switchyard switchyard-api
+  -e DATABASE_URL=postgres://switchyard:switchyard@postgres:5432/switchyard \
+  -e ADMIN_EMAIL=you@example.com -e ADMIN_PASSWORD='a long password' switchyard-api
 docker run -d --network switchyard -p 8080:8080 switchyard-web
 docker run -d --network switchyard -p 8081:8080 switchyard-docs
 # admin portal: http://localhost:8080, docs site: http://localhost:8081
@@ -178,21 +179,22 @@ docker run -d --network switchyard -p 8081:8080 switchyard-docs
 
 Deploy the three apps as three services from this repository, in one Railway project, plus a Postgres database (**New → Database → PostgreSQL**). Leave **Root Directory** empty on each, because each build needs the whole repo. Set these on each service:
 
-| Setting                      | API                             | Web (admin portal)              | Docs                             |
-| ---------------------------- | ------------------------------- | ------------------------------- | -------------------------------- |
-| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`           | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
-| Other variables              | `PORT=8080`, `DATABASE_URL`     | `API_URL` (below)               | `API_URL` (below)                |
-| Custom build / start command | none                            | none                            | none                             |
-| Healthcheck path             | `/api/health`                   | `/`                             | `/`                              |
-| Watch paths                  | `/apps/api/**`, plus the shared | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
-| Public domain                | not needed                      | generate one, and restrict it   | generate one                     |
+| Setting                      | API                                                          | Web (admin portal)              | Docs                             |
+| ---------------------------- | ------------------------------------------------------------ | ------------------------------- | -------------------------------- |
+| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`                                        | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
+| Other variables              | `PORT=8080`, `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `API_URL` (below)               | `API_URL` (below)                |
+| Custom build / start command | none                                                         | none                            | none                             |
+| Healthcheck path             | `/api/health`                                                | `/`                             | `/`                              |
+| Watch paths                  | `/apps/api/**`, plus the shared                              | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
+| Public domain                | not needed                                                   | generate one, and restrict it   | generate one                     |
 
 - **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
 - **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web and docs images run nginx, not pnpm.
 - **`API_URL`.** Set it on the web and docs services to the API's private address, `http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}`, replacing `api` with the API service's name. If that name contains characters such as `@` or `/`, use the literal hostname from the API service's private networking settings instead, for example `http://switchyardapi.railway.internal:8080`. The port must match the API's `PORT`, or nginx answers every `/api` request with 502.
 - **`DATABASE_URL`.** Set it on the API service to `${{Postgres.DATABASE_URL}}`, replacing `Postgres` with the database service's name. That address uses Railway's private network.
 - **Watch paths.** Besides each app's folder, add the shared paths to every service: `/packages/common/**`, `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore`. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds all three.
-- **The admin portal has no sign-in yet.** Anyone who can reach it can use it, so don't expose it publicly until it does: keep it on a private network or put access control in front of it.
+- **`ADMIN_EMAIL` and `ADMIN_PASSWORD`.** Set them on the API service before its first start with sign-in: they create the first admin, and are ignored once an account exists. You can delete them after that.
+- **Sign-in.** The admin portal opens on `/sign-in` until you sign in with that account. The session is a cookie on the admin's own domain, which nginx forwards to the API, so the API needs no public domain for it.
 
 The API needs no public domain, since only the web and docs services call it.
 

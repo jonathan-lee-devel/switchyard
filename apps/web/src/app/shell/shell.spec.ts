@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthService, provideSession } from '../auth/auth.service';
 import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
 import { routes } from '../app.routes';
 import { provideFakeFlagsApi } from '../flags/fake-flags-api';
@@ -13,6 +14,8 @@ async function openAt(url: string) {
   const host: HTMLElement = harness.fixture.nativeElement;
   return { harness, host };
 }
+
+const ADMIN = { id: 'user-1', email: 'admin@example.com' };
 
 describe('Shell', () => {
   let httpTesting: HttpTestingController;
@@ -25,6 +28,7 @@ describe('Shell', () => {
         provideHttpClientTesting(),
         // The flags page loads flags; these specs are about the shell, not that data.
         provideFakeFlagsApi(),
+        provideSession(ADMIN),
       ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
@@ -36,7 +40,7 @@ describe('Shell', () => {
     const { host } = await openAt('/flags');
     httpTesting.expectOne('/api/health');
 
-    const links = [...host.querySelectorAll<HTMLAnchorElement>('.nav__item')];
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('a.nav__item')];
     const current = host.querySelector('.nav__item[aria-current="page"]');
 
     expect(links.map((link) => link.textContent?.trim())).toEqual([
@@ -107,5 +111,17 @@ describe('Shell', () => {
     await harness.fixture.whenStable();
     await harness.navigateByUrl('/flags');
     expect(shell()?.classList).not.toContain('shell--nav-open');
+  });
+
+  it('signs out from the sidebar, under System', async () => {
+    const { host } = await openAt('/overview');
+    httpTesting.expectOne('/api/health');
+    const signOut = vi.spyOn(TestBed.inject(AuthService), 'signOut').mockResolvedValue();
+
+    const button = host.querySelector<HTMLButtonElement>('.nav__sign-out');
+    button?.click();
+
+    expect(button?.textContent?.trim()).toBe('Sign out');
+    expect(signOut).toHaveBeenCalledOnce();
   });
 });

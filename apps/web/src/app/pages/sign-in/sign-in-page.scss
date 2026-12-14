@@ -1,0 +1,187 @@
+// The "Admin — Sign in" artboard of the Paper file: one panel on the CRT black,
+// the brand above it and the instance's status below.
+
+:host {
+  display: block;
+}
+
+.sign-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  min-height: 100dvh;
+  padding: 40px 20px;
+}
+
+.brand,
+.panel,
+.footer {
+  width: min(440px, 100%);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand__word {
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+}
+
+.brand__instance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.panel {
+  border: 2px solid var(--color-line);
+  background-color: var(--color-surface);
+  box-shadow: 8px 8px 0 0 #000;
+}
+
+.panel__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px 36px 24px;
+  border-bottom: 2px solid var(--color-line);
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+}
+
+.panel__lede {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--color-muted);
+}
+
+.panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px 36px 32px;
+}
+
+// The SHOW toggle sits inside the input's box, but outside its label, so it
+// doesn't become part of the field's accessible name.
+.password-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.password__input {
+  padding-right: 72px;
+}
+
+.password__toggle {
+  position: absolute;
+  top: 24px;
+  right: 2px;
+  height: 44px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-danger);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.actions__submit {
+  width: 100%;
+  padding-block: 14px;
+}
+
+.actions__hint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-muted);
+}
+
+.actions__key {
+  color: var(--color-secondary-text);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+}
+
+.footer__uptime {
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-muted);
+}
+
+.footer__docs {
+  color: var(--color-muted);
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+@media (max-width: 480px) {
+  .panel__header,
+  .panel__body {
+    padding-inline: 20px;
+  }
+}

@@ -28,6 +28,14 @@
               </a>
             </li>
           }
+          @if ($last) {
+            <li>
+              <button type="button" class="nav__item nav__sign-out" (click)="signOut()">
+                <span class="nav__marker" aria-hidden="true"></span>
+                Sign out
+              </button>
+            </li>
+          }
         </ul>
       }
     </nav>
