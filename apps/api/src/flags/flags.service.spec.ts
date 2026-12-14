@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { CreateFlagDto } from '@switchyard/common';
 import { createTestDatabase } from '../../test/test-database.js';
+import { FlagEvents } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
 
 const darkMode: CreateFlagDto = {
@@ -27,7 +28,7 @@ describe('FlagsService', () => {
 
   beforeEach(async () => {
     client = new PGlite();
-    service = new FlagsService(await createTestDatabase(client));
+    service = new FlagsService(await createTestDatabase(client), new FlagEvents());
   });
 
   afterEach(() => client.close());

@@ -17,6 +17,7 @@ import {
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../database/database.js';
 import { environments, flagStates, flags } from '../database/schema.js';
+import { FlagEvents } from './flag-events.js';
 import { strategyProblem } from './flag-rules.js';
 
 type FlagRow = typeof flags.$inferSelect;
@@ -27,7 +28,10 @@ const BOOLEAN_VALUES: FlagValue[] = [false, true];
 
 @Injectable()
 export class FlagsService {
-  constructor(@InjectDrizzle() private readonly db: Database) {}
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly events: FlagEvents,
+  ) {}
 
   /** Every flag, oldest first, with its state in each environment. */
   async list(): Promise<FlagDto[]> {
@@ -42,6 +46,21 @@ export class FlagsService {
 
   /** Creates a flag that is on in `enabledIn` and off in every other environment. */
   async create(body: CreateFlagDto): Promise<FlagDto> {
+    return this.published(await this.insert(body));
+  }
+
+  /** Changes a flag in one environment: on or off, its kill switch, its strategy or its values. */
+  async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
+    return this.published(await this.change(key, body));
+  }
+
+  /** Tells the stream about a change once it is committed, and hands the flag back. */
+  private published(flag: FlagDto): FlagDto {
+    this.events.publish(flag);
+    return flag;
+  }
+
+  private async insert(body: CreateFlagDto): Promise<FlagDto> {
     try {
       return await this.db.transaction(async (tx) => {
         const envs = await tx.select({ key: environments.key }).from(environments);
@@ -90,8 +109,7 @@ export class FlagsService {
     }
   }
 
-  /** Changes a flag in one environment: on or off, its kill switch, its strategy or its values. */
-  async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
+  private change(key: string, body: UpdateFlagDto): Promise<FlagDto> {
     return this.db.transaction(async (tx) => {
       const row = await this.findRow(tx, key, { lock: true });
       const states = await tx.select().from(flagStates).where(eq(flagStates.flagKey, key));

@@ -38,6 +38,12 @@ export class CheckoutComponent {
 }
 ```
 
+The stream the SDK will read exists: `GET /api/environments/:environment/stream` sends server-sent events. It opens with a `snapshot` event holding every flag's config in that environment, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@switchyard/common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone who can read the stream can see them. There is no sign-in or SDK key on it yet.
+
+```sh
+curl -N http://localhost:3000/api/environments/production/stream
+```
+
 ### On a phone
 
 The docs site uses one dark, retro arcade theme throughout. On small screens the navigation becomes a full-screen "select stage" menu, which you can move through with the arrow keys and close with Esc.

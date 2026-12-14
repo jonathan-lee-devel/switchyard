@@ -160,3 +160,56 @@ export function offValue(flag: Pick<FlagDto, 'values'>): FlagValue {
 export function onValue(flag: Pick<FlagDto, 'values'>): FlagValue {
   return flag.values[1] ?? flag.values[0] ?? true;
 }
+
+/**
+ * What an app needs to evaluate one flag in one environment: no names or descriptions,
+ * which only the admin uses. Sent over the flag stream.
+ */
+export interface FlagConfigDto {
+  key: string;
+  type: FlagType;
+  /** As on `FlagDto`: the first value is what the flag serves when off or killed. */
+  values: FlagValue[];
+  enabled: boolean;
+  killed: boolean;
+  strategy: FlagStrategyDto;
+  /** ISO-8601. Lets a client ignore an update older than what it holds. */
+  updatedAt: string;
+}
+
+/**
+ * Event names on `GET /api/environments/:environment/stream`. The stream opens with a
+ * `snapshot` of every flag, then sends a `flag` event each time one changes.
+ */
+export const FlagStreamEvent = {
+  Snapshot: 'snapshot',
+  Flag: 'flag',
+} as const;
+
+export type FlagStreamEvent = (typeof FlagStreamEvent)[keyof typeof FlagStreamEvent];
+
+/** Data of a `snapshot` event: every flag in the environment. */
+export interface FlagSnapshotDto {
+  environment: string;
+  flags: FlagConfigDto[];
+}
+
+/**
+ * A flag's config in one environment, or null when it has no state there. Off and
+ * killed flags keep their strategy, so restoring them needs no other data.
+ */
+export function toFlagConfig(flag: FlagDto, environment: string): FlagConfigDto | null {
+  const state = flag.environments[environment];
+  if (!state) {
+    return null;
+  }
+  return {
+    key: flag.key,
+    type: flag.type,
+    values: flag.values,
+    enabled: state.enabled,
+    killed: state.killedAt !== null,
+    strategy: state.strategy,
+    updatedAt: flag.updatedAt,
+  };
+}

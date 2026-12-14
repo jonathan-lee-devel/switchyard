@@ -5,5 +5,6 @@ import { EnvironmentsService } from './environments.service.js';
 @Module({
   controllers: [EnvironmentsController],
   providers: [EnvironmentsService],
+  exports: [EnvironmentsService],
 })
 export class EnvironmentsModule {}
