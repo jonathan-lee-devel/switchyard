@@ -158,7 +158,7 @@ docker build -f apps/web/Dockerfile -t switchyard-web .
 docker build -f apps/docs/Dockerfile -t switchyard-docs .
 ```
 
-- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check. It needs `DATABASE_URL` pointing at Postgres, and migrates that database on startup. Every route but the health check needs a signed-in admin (a session cookie, from `POST /api/auth/sign-in`). On first start, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more) to create the first admin; once an account exists they are ignored.
+- **API** (`apps/api/Dockerfile`): the compiled NestJS app on `node:26-slim` with production dependencies only, running as the `node` user. It listens on `PORT` (default `3000`); `GET /api/health` is its health check. It needs `DATABASE_URL` pointing at Postgres, and migrates that database on startup. Every route but the health check needs a signed-in admin (a session cookie, from `POST /api/auth/sign-in`). On first start, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12 characters or more) to create the first admin; once an account exists they are ignored. Requests are rate-limited per client address: 120 a minute on each route, and 5 sign-ins a minute, after which that client waits five minutes. Behind proxies, set `TRUST_PROXY` (below) so the API sees each client's address rather than the proxy's.
 - **Web** (`apps/web/Dockerfile`) and **Docs** (`apps/docs/Dockerfile`): each app's production Angular build served by nginx on `PORT` (default `8080`). Like the dev servers, nginx proxies `/api/*` to the API, so the apps keep calling relative URLs and need no CORS. Set `API_URL` to the API's base URL with no trailing slash (default `http://api:3000`). The proxy doesn't buffer, so server-sent events stream through.
 
 To try them together locally:
@@ -179,14 +179,14 @@ docker run -d --network switchyard -p 8081:8080 switchyard-docs
 
 Deploy the three apps as three services from this repository, in one Railway project, plus a Postgres database (**New → Database → PostgreSQL**). Leave **Root Directory** empty on each, because each build needs the whole repo. Set these on each service:
 
-| Setting                      | API                                                          | Web (admin portal)              | Docs                             |
-| ---------------------------- | ------------------------------------------------------------ | ------------------------------- | -------------------------------- |
-| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`                                        | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
-| Other variables              | `PORT=8080`, `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `API_URL` (below)               | `API_URL` (below)                |
-| Custom build / start command | none                                                         | none                            | none                             |
-| Healthcheck path             | `/api/health`                                                | `/`                             | `/`                              |
-| Watch paths                  | `/apps/api/**`, plus the shared                              | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
-| Public domain                | not needed                                                   | generate one, and restrict it   | generate one                     |
+| Setting                      | API                                                                         | Web (admin portal)              | Docs                             |
+| ---------------------------- | --------------------------------------------------------------------------- | ------------------------------- | -------------------------------- |
+| `RAILWAY_DOCKERFILE_PATH`    | `apps/api/Dockerfile`                                                       | `apps/web/Dockerfile`           | `apps/docs/Dockerfile`           |
+| Other variables              | `PORT=8080`, `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `TRUST_PROXY` | `API_URL` (below)               | `API_URL` (below)                |
+| Custom build / start command | none                                                                        | none                            | none                             |
+| Healthcheck path             | `/api/health`                                                               | `/`                             | `/`                              |
+| Watch paths                  | `/apps/api/**`, plus the shared                                             | `/apps/web/**`, plus the shared | `/apps/docs/**`, plus the shared |
+| Public domain                | not needed                                                                  | generate one, and restrict it   | generate one                     |
 
 - **Dockerfile path.** `RAILWAY_DOCKERFILE_PATH` is a service variable. Setting it makes Railway build that Dockerfile instead of using Railpack.
 - **No custom commands.** When Railway imports a monorepo it may fill in pnpm build and start commands for each service. Clear them: a start command replaces the image's own command, and the web and docs images run nginx, not pnpm.
@@ -194,6 +194,7 @@ Deploy the three apps as three services from this repository, in one Railway pro
 - **`DATABASE_URL`.** Set it on the API service to `${{Postgres.DATABASE_URL}}`, replacing `Postgres` with the database service's name. That address uses Railway's private network.
 - **Watch paths.** Besides each app's folder, add the shared paths to every service: `/packages/common/**`, `/package.json`, `/pnpm-lock.yaml`, `/pnpm-workspace.yaml` and `/.dockerignore`. A push then rebuilds only the services it affects, and a change to `packages/common` or the lockfile rebuilds all three.
 - **`ADMIN_EMAIL` and `ADMIN_PASSWORD`.** Set them on the API service before its first start with sign-in: they create the first admin, and are ignored once an account exists. You can delete them after that.
+- **`TRUST_PROXY`.** Set it on the API service to `loopback, linklocal, uniquelocal, 100.64.0.0/10`. Railway's edge reaches services from `100.64.0.0/10` and the private network uses unique-local IPv6, so the API then reads the client's address from `X-Forwarded-For` whether a request comes through the web or docs nginx or straight to the API. Without it, every visitor of the admin counts as nginx, and they share one set of rate limits.
 - **Sign-in.** The admin portal opens on `/sign-in` until you sign in with that account. The session is a cookie on the admin's own domain, which nginx forwards to the API, so the API needs no public domain for it.
 
 The API needs no public domain, since only the web and docs services call it.

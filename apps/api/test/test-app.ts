@@ -1,6 +1,10 @@
 import { PasswordHasher } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
-import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
+import {
+  NodeAdapter,
+  type NestNodeApplication,
+  type NodeAdapterOptions,
+} from '@nestjs/platform-node';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/configure-app.js';
 import { DatabaseConnector } from '../src/database/database.module.js';
@@ -17,7 +21,9 @@ class TestDatabaseConnector extends DatabaseConnector {
  * The whole API, set up as in production but on a fresh in-process Postgres, with
  * `TEST_ADMIN` as its first admin. Passwords hash at a lower cost, to keep tests fast.
  */
-export async function createTestApp(): Promise<NestNodeApplication> {
+export async function createTestApp(
+  adapterOptions: NodeAdapterOptions = {},
+): Promise<NestNodeApplication> {
   const moduleFixture = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(DatabaseConnector)
     .useClass(TestDatabaseConnector)
@@ -25,7 +31,9 @@ export async function createTestApp(): Promise<NestNodeApplication> {
     .useValue(new PasswordHasher({ logN: 10 }))
     .compile();
 
-  const app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
+  const app = moduleFixture.createNestApplication<NestNodeApplication>(
+    new NodeAdapter(adapterOptions),
+  );
   configureApp(app);
   await app.init();
   return app;

@@ -1,6 +1,8 @@
 import { Body, Controller, Get, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
 import type { SignInDto, UserDto } from '@switchyard/common';
+import { Throttle } from '@nestjs/throttler';
+import { SIGN_IN_RATE_LIMIT } from '../rate-limits.js';
 import { signInSchema } from './auth.schemas.js';
 import { UsersService } from './users.service.js';
 
@@ -13,9 +15,11 @@ export class AuthController {
 
   /**
    * `POST /api/auth/sign-in`: checks the password and sets the session cookie. The
-   * package refuses a sign-in posted from another site's page with a 403.
+   * package refuses a sign-in posted from another site's page with a 403, and a
+   * client past its few tries a minute gets a 429 (`SIGN_IN_RATE_LIMIT`).
    */
   @Public()
+  @Throttle({ default: SIGN_IN_RATE_LIMIT })
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInSchema }) body: SignInDto): Promise<UserDto> {
