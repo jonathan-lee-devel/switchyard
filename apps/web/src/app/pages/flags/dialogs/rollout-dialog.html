@@ -1,0 +1,97 @@
+<app-modal
+  heading="Gradual rollout"
+  [width]="680"
+  (dismissed)="closed.emit()"
+  (submitted)="submit()"
+>
+  <app-flag-context modalSubtitle [flag]="flag()" [environment]="environment()" />
+
+  <section class="readout" aria-label="Now serving">
+    <div class="readout__top">
+      <div class="readout__figure">
+        <span class="readout__percentage">{{ progress().percentage }}%</span>
+        <span class="readout__caption">
+          <span class="dialog-section__label">Now serving {{ serves() }}</span>
+          <span class="text-muted">{{ since() }}</span>
+        </span>
+      </div>
+      <span class="dialog-badge" [class]="'text-' + badge().tone">
+        <span class="status-dot"></span>{{ badge().label }}
+      </span>
+    </div>
+    <div class="blocks" role="img" [attr.aria-label]="progress().percentage + '% of users'">
+      @for (block of blocks; track block) {
+        <span class="blocks__cell" [class.blocks__cell--on]="block < filledBlocks()"></span>
+      }
+    </div>
+  </section>
+
+  <section class="dialog-section" aria-labelledby="schedule-label">
+    <div class="dialog-section__head">
+      <span id="schedule-label" class="dialog-section__label">Schedule</span>
+      <button type="button" class="btn btn--link" (click)="addStep()">+ Add step</button>
+    </div>
+    <ol class="dialog-table">
+      @for (step of steps(); track $index; let i = $index) {
+        <li class="dialog-table__row step" [class]="'step--' + stepState(i)">
+          <span class="step__number">{{ stepNumber(i) }}</span>
+          @if (step.startedAt) {
+            <span class="step__percentage step__fixed">{{ step.percentage }}%</span>
+            <span class="step__time step__fixed">{{ formatDateTime(step.startedAt) }}</span>
+          } @else {
+            <span class="step__percentage step__input">
+              <input
+                class="input"
+                type="number"
+                min="1"
+                max="100"
+                [attr.aria-label]="'Step ' + (i + 1) + ' percentage'"
+                [ngModel]="step.percentage"
+                (ngModelChange)="setStep(i, { percentage: $event })"
+              />
+              <span class="dialog-unit">%</span>
+            </span>
+            <input
+              class="input step__time"
+              type="datetime-local"
+              [attr.aria-label]="'Step ' + (i + 1) + ' start'"
+              [ngModel]="step.startsAt"
+              (ngModelChange)="setStep(i, { startsAt: $event })"
+            />
+          }
+          <span class="step__status">{{ status(i) }}</span>
+          <span class="step__remove">
+            @if (!step.startedAt) {
+              <button
+                type="button"
+                class="icon-btn"
+                [attr.aria-label]="'Remove step ' + (i + 1)"
+                (click)="removeStep(i)"
+              >
+                <app-pixel-icon name="close" />
+              </button>
+            }
+          </span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <app-bucket-by-field
+    [(attribute)]="bucketBy"
+    hint="Users keep their answer as the percentage grows."
+  />
+
+  <app-dialog-hint modalHint [problem]="message()">{{ hint() }}</app-dialog-hint>
+  <ng-container modalActions>
+    @if (existing()) {
+      <button type="button" class="btn" [disabled]="saving()" (click)="togglePause()">
+        {{ paused() ? 'Resume' : 'Pause' }}
+      </button>
+    }
+    <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save rollout' }}
+    </button>
+  </ng-container>
+</app-modal>

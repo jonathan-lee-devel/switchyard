@@ -1,0 +1,98 @@
+// The columns (.flags-grid on the host) live in flags-page.scss, shared with the
+// header row. Both sides read the page's "flags" container width.
+
+:host {
+  padding-block: 18px;
+  border-bottom: 2px solid var(--color-line);
+}
+
+.flag {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.flag__name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.flag__name,
+.flag__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flag__meta {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--color-muted);
+}
+
+.flag__key {
+  color: var(--color-secondary-text);
+}
+
+.serving {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.serving__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.serving__label {
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.serving__detail,
+.serving__note {
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Kill and Restore share a slot, so the other buttons hold still between them.
+.actions__last {
+  width: 112px;
+}
+
+.actions__restore {
+  border-color: var(--color-danger);
+  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+// Narrow tables move the buttons onto their own line under the flag.
+@container flags (max-width: 1080px) {
+  .actions {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@container flags (max-width: 640px) {
+  .serving {
+    grid-column: 2 / -1;
+  }
+}

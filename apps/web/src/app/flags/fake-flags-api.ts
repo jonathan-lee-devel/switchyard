@@ -1,0 +1,260 @@
+import { Injectable, InjectionToken, inject } from '@angular/core';
+import {
+  type CreateFlagDto,
+  type EnvironmentDto,
+  FLAG_KEY_PATTERN,
+  type FlagDto,
+  type FlagEnvironmentStateDto,
+  FlagType,
+  type FlagValue,
+  type UpdateFlagDto,
+  onValue,
+} from '@switchyard/common';
+import { type Observable, map, timer } from 'rxjs';
+import { CLOCK } from '../clock';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from './time';
+
+/** How long the fake API takes to answer, so loading and saving states show. */
+export const FAKE_API_LATENCY_MS = new InjectionToken<number>('Fake API latency', {
+  providedIn: 'root',
+  factory: () => 250,
+});
+
+const ENVIRONMENTS: readonly EnvironmentDto[] = [
+  { key: 'development', name: 'Development', production: false },
+  { key: 'staging', name: 'Staging', production: false },
+  { key: 'production', name: 'Production', production: true },
+];
+
+const BOOLEAN_VALUES = [false, true];
+
+/**
+ * A stand-in for the flags API that keeps its data in memory and answers after a short
+ * delay. It applies the same rules the API will: unique keys, known environments, and
+ * values only on variant flags. Data resets on reload.
+ */
+@Injectable({ providedIn: 'root' })
+export class FakeFlagsApi {
+  private readonly now = inject(CLOCK);
+  private readonly latency = inject(FAKE_API_LATENCY_MS);
+  private flags: FlagDto[] = seedFlags(this.now());
+
+  listEnvironments(): Observable<EnvironmentDto[]> {
+    return this.respond(() => [...ENVIRONMENTS]);
+  }
+
+  listFlags(): Observable<FlagDto[]> {
+    return this.respond(() => this.flags);
+  }
+
+  createFlag(body: CreateFlagDto): Observable<FlagDto> {
+    return this.respond(() => {
+      if (!FLAG_KEY_PATTERN.test(body.key)) {
+        throw new Error(`"${body.key}" is not a valid key.`);
+      }
+      if (this.flags.some((flag) => flag.key === body.key)) {
+        throw new Error(`A flag with the key "${body.key}" already exists.`);
+      }
+      const values = body.type === FlagType.Boolean ? BOOLEAN_VALUES : (body.values ?? []);
+      if (body.type === FlagType.Variants && values.length < 2) {
+        throw new Error('A variant flag needs at least two values.');
+      }
+      const stamp = new Date(this.now()).toISOString();
+      const flag: FlagDto = {
+        key: body.key,
+        name: body.name.trim(),
+        description: body.description.trim(),
+        type: body.type,
+        values: [...values],
+        createdAt: stamp,
+        updatedAt: stamp,
+        environments: Object.fromEntries(
+          ENVIRONMENTS.map((env): [string, FlagEnvironmentStateDto] => [
+            env.key,
+            {
+              enabled: body.enabledIn.includes(env.key),
+              killedAt: null,
+              strategy: { kind: 'everyone', serve: onValue({ values }) },
+            },
+          ]),
+        ),
+      };
+      this.flags = [...this.flags, flag];
+      return flag;
+    });
+  }
+
+  updateFlag(key: string, body: UpdateFlagDto): Observable<FlagDto> {
+    return this.respond(() => {
+      const flag = this.flags.find((candidate) => candidate.key === key);
+      if (!flag) {
+        throw new Error(`There is no flag with the key "${key}".`);
+      }
+      const state = flag.environments[body.environment];
+      if (!state) {
+        throw new Error(`There is no environment "${body.environment}".`);
+      }
+      if (body.values && flag.type !== FlagType.Variants) {
+        throw new Error('Only variant flags have editable values.');
+      }
+
+      const now = new Date(this.now()).toISOString();
+      const updated: FlagDto = {
+        ...flag,
+        values: body.values ? [...body.values] : flag.values,
+        updatedAt: now,
+        environments: {
+          ...flag.environments,
+          [body.environment]: {
+            enabled: body.enabled ?? state.enabled,
+            killedAt: body.killed === undefined ? state.killedAt : body.killed ? now : null,
+            strategy: body.strategy ?? state.strategy,
+          },
+        },
+      };
+      this.flags = this.flags.map((candidate) => (candidate.key === key ? updated : candidate));
+      return updated;
+    });
+  }
+
+  /** Runs `handler` after the latency, as a server would, and hands back a copy. */
+  private respond<T>(handler: () => T): Observable<T> {
+    return timer(this.latency).pipe(map(() => structuredClone(handler())));
+  }
+}
+
+/** A seed flag's states: on for everyone in development and staging, `production` as given. */
+function onOutsideProduction(
+  production: FlagEnvironmentStateDto,
+  serve: FlagValue = true,
+): Record<string, FlagEnvironmentStateDto> {
+  return {
+    development: { enabled: true, killedAt: null, strategy: { kind: 'everyone', serve } },
+    staging: { enabled: true, killedAt: null, strategy: { kind: 'everyone', serve } },
+    production,
+  };
+}
+
+/** The example flags from the design, timed relative to `now`. */
+function seedFlags(now: number): FlagDto[] {
+  const at = (offsetMs: number) => new Date(now + offsetMs).toISOString();
+  const flag = (
+    fields: Omit<FlagDto, 'type' | 'values' | 'createdAt'> & Partial<FlagDto>,
+  ): FlagDto => ({
+    type: FlagType.Boolean,
+    values: BOOLEAN_VALUES,
+    createdAt: at(-30 * DAY_MS),
+    ...fields,
+  });
+
+  return [
+    flag({
+      key: 'checkout-v2',
+      name: 'New checkout flow',
+      description: 'The one-page checkout. Remove the old flow once this reaches 100%.',
+      updatedAt: at(-2 * HOUR_MS),
+      environments: onOutsideProduction({
+        enabled: true,
+        killedAt: null,
+        strategy: {
+          kind: 'rollout',
+          serve: true,
+          bucketBy: 'userId',
+          paused: false,
+          steps: [
+            { percentage: 5, startsAt: at(-4 * DAY_MS) },
+            { percentage: 25, startsAt: at(-2 * DAY_MS) },
+            { percentage: 50, startsAt: at(2 * DAY_MS) },
+            { percentage: 100, startsAt: at(4 * DAY_MS) },
+          ],
+        },
+      }),
+    }),
+    flag({
+      key: 'pricing-headline',
+      name: 'Pricing page headline',
+      description: 'Which headline converts best on /pricing.',
+      type: FlagType.Variants,
+      values: [
+        'Feature flags for Angular',
+        'Ship features, not redeploys',
+        'Flags that stream to your app',
+      ],
+      updatedAt: at(-DAY_MS),
+      environments: onOutsideProduction(
+        {
+          enabled: true,
+          killedAt: null,
+          strategy: {
+            kind: 'ab-test',
+            bucketBy: 'userId',
+            startedAt: at(-DAY_MS),
+            variants: [
+              { value: 'Feature flags for Angular', weight: 34 },
+              { value: 'Ship features, not redeploys', weight: 33 },
+              { value: 'Flags that stream to your app', weight: 33 },
+            ],
+          },
+        },
+        'Feature flags for Angular',
+      ),
+    }),
+    flag({
+      key: 'bulk-edit',
+      name: 'Bulk flag editor',
+      description: 'Edit many flags at once. Enterprise and Acme staff only for now.',
+      updatedAt: at(-3 * DAY_MS),
+      environments: onOutsideProduction({
+        enabled: true,
+        killedAt: null,
+        strategy: {
+          kind: 'targeting',
+          fallthrough: false,
+          rules: [
+            {
+              attribute: 'plan',
+              operator: 'is-one-of',
+              values: ['enterprise', 'business'],
+              serve: true,
+            },
+            { attribute: 'email', operator: 'ends-with', values: ['@acme.io'], serve: true },
+          ],
+        },
+      }),
+    }),
+    flag({
+      key: 'search-backend-v2',
+      name: 'Search backend v2',
+      description: 'Routes search to the new index.',
+      updatedAt: at(-14 * DAY_MS),
+      environments: onOutsideProduction({
+        enabled: true,
+        killedAt: null,
+        strategy: { kind: 'everyone', serve: true },
+      }),
+    }),
+    flag({
+      key: 'recs-widget',
+      name: 'Recommendations widget',
+      description: 'Product recommendations on the cart page.',
+      updatedAt: at(-14 * MINUTE_MS),
+      environments: onOutsideProduction({
+        enabled: true,
+        killedAt: at(-14 * MINUTE_MS),
+        strategy: { kind: 'everyone', serve: true },
+      }),
+    }),
+    flag({
+      key: 'onboarding-tour',
+      name: 'Onboarding tour',
+      description: 'Guided tour for first-time admins.',
+      createdAt: at(-5 * MINUTE_MS),
+      updatedAt: at(-5 * MINUTE_MS),
+      environments: onOutsideProduction({
+        enabled: false,
+        killedAt: null,
+        strategy: { kind: 'everyone', serve: true },
+      }),
+    }),
+  ];
+}

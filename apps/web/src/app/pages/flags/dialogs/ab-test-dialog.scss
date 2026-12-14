@@ -1,0 +1,86 @@
+.variant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.variant--head {
+  padding-bottom: 2px;
+}
+
+.variant__swatch {
+  flex-shrink: 0;
+  width: 28px;
+}
+
+.variant__value {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.variant__fixed {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variant__value:has(.variant__control) .input {
+  padding-right: 96px;
+}
+
+.variant__control {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+}
+
+.variant__weight {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  width: 104px;
+
+  .input {
+    padding-inline: 10px;
+  }
+}
+
+.variant__action {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  width: 72px;
+}
+
+@media (max-width: 599px) {
+  .variant__weight {
+    width: 84px;
+  }
+
+  .variant__action {
+    width: auto;
+    min-width: 32px;
+  }
+
+  .variant__control {
+    display: none;
+  }
+
+  .variant__value:has(.variant__control) .input {
+    padding-right: 14px;
+  }
+}
+
+.variant-actions {
+  display: flex;
+  gap: 24px;
+  padding-left: 40px;
+}
+
+.variant-actions__secondary {
+  color: var(--color-text);
+}

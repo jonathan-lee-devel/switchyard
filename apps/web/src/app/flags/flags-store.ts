@@ -1,0 +1,75 @@
+import { Injectable, PendingTasks, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import type { CreateFlagDto, EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import { type Observable, firstValueFrom } from 'rxjs';
+import { FLAGS_API } from './flags-api';
+
+export type LoadStatus = 'loading' | 'ready' | 'error';
+
+/** A message to show for a failed request. */
+export function describeError(error: unknown): string {
+  return error instanceof Error && error.message
+    ? error.message
+    : 'Something went wrong. Try again.';
+}
+
+/**
+ * Flags and environments as signals, shared by every flags screen. Changes go through
+ * the API and replace the flag here with what it answers, so the list stays the API's.
+ */
+@Injectable({ providedIn: 'root' })
+export class FlagsStore {
+  private readonly api = inject(FLAGS_API);
+  private readonly pendingTasks = inject(PendingTasks);
+
+  private readonly environmentsResource = rxResource({
+    stream: () => this.api.listEnvironments(),
+  });
+  private readonly flagsResource = rxResource({ stream: () => this.api.listFlags() });
+
+  // value() throws in the error state, so ask hasValue() first.
+  readonly environments = computed((): readonly EnvironmentDto[] =>
+    this.environmentsResource.hasValue() ? this.environmentsResource.value() : [],
+  );
+  readonly flags = computed((): readonly FlagDto[] =>
+    this.flagsResource.hasValue() ? this.flagsResource.value() : [],
+  );
+
+  readonly status = computed((): LoadStatus => {
+    if (this.flagsResource.error() || this.environmentsResource.error()) {
+      return 'error';
+    }
+    return this.flagsResource.hasValue() && this.environmentsResource.hasValue()
+      ? 'ready'
+      : 'loading';
+  });
+
+  reload(): void {
+    this.environmentsResource.reload();
+    this.flagsResource.reload();
+  }
+
+  async create(body: CreateFlagDto): Promise<FlagDto> {
+    const flag = await this.request(this.api.createFlag(body));
+    this.flagsResource.update((flags) => [...(flags ?? []), flag]);
+    return flag;
+  }
+
+  async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
+    const flag = await this.request(this.api.updateFlag(key, body));
+    this.flagsResource.update((flags) =>
+      (flags ?? []).map((candidate) => (candidate.key === key ? flag : candidate)),
+    );
+    return flag;
+  }
+
+  /** Awaits one answer, holding the app unstable meanwhile so tests and SSR wait for it. */
+  private async request<T>(source: Observable<T>): Promise<T> {
+    const done = this.pendingTasks.add();
+    try {
+      return await firstValueFrom(source);
+    } finally {
+      done();
+    }
+  }
+}

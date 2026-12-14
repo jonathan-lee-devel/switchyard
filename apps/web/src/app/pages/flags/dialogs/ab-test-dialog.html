@@ -1,0 +1,123 @@
+<app-modal heading="A/B test" [width]="680" (dismissed)="closed.emit()" (submitted)="submit()">
+  <app-flag-context modalSubtitle [flag]="flag()" [environment]="environment()" />
+
+  <section class="dialog-section" aria-labelledby="split-label">
+    <div class="dialog-section__head">
+      <span id="split-label" class="dialog-section__label">Traffic split</span>
+      <span class="label" [class]="isRunning() ? 'text-accent' : 'text-muted'">
+        {{ running() }}
+      </span>
+    </div>
+    <app-meter size="lg" [segments]="segments()" [label]="'Split ' + total() + '% of traffic'" />
+  </section>
+
+  <section class="dialog-section" aria-labelledby="variants-label">
+    <div class="variant variant--head">
+      <span class="variant__swatch"></span>
+      <span id="variants-label" class="variant__value dialog-section__label">
+        {{ picking() ? 'Pick the variant to ship' : 'Variant value' }}
+      </span>
+      <span class="variant__weight dialog-section__label">Weight</span>
+      <span class="variant__action"></span>
+    </div>
+    @for (variant of variants(); track $index; let i = $index) {
+      <div class="variant">
+        <span class="dialog-swatch variant__swatch" [style.background-color]="variantColor(i)">
+          {{ letter(i) }}
+        </span>
+        <span class="variant__value">
+          @if (editableValues() && !picking()) {
+            <input
+              class="input"
+              autocomplete="off"
+              [attr.aria-label]="'Variant ' + letter(i) + ' value'"
+              [ngModel]="variant.value"
+              (ngModelChange)="setVariant(i, { value: $event })"
+            />
+          } @else {
+            <span class="input variant__fixed">{{ formatValue(variant.value) }}</span>
+          }
+          @if (i === 0) {
+            <span class="variant__control label text-muted">Control</span>
+          }
+        </span>
+        <span class="variant__weight">
+          <input
+            class="input"
+            type="number"
+            min="0"
+            max="100"
+            [attr.aria-label]="'Variant ' + letter(i) + ' weight'"
+            [disabled]="picking()"
+            [ngModel]="variant.weight"
+            (ngModelChange)="setVariant(i, { weight: $event })"
+          />
+          <span class="dialog-unit">%</span>
+        </span>
+        <span class="variant__action">
+          @if (picking()) {
+            <button
+              type="button"
+              class="btn btn--sm"
+              [disabled]="saving()"
+              (click)="ship(variant.value)"
+            >
+              Ship
+            </button>
+          } @else if (editableValues() && i > 0) {
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Remove variant ' + letter(i)"
+              [disabled]="variants().length <= 2"
+              (click)="removeVariant(i)"
+            >
+              <app-pixel-icon name="close" />
+            </button>
+          }
+        </span>
+      </div>
+    }
+    @if (!picking()) {
+      <div class="variant-actions">
+        @if (editableValues()) {
+          <button type="button" class="btn btn--link" (click)="addVariant()">+ Add variant</button>
+        }
+        <button
+          type="button"
+          class="btn btn--link variant-actions__secondary"
+          (click)="splitEvenly()"
+        >
+          Split evenly
+        </button>
+      </div>
+    }
+  </section>
+
+  <app-bucket-by-field
+    [(attribute)]="bucketBy"
+    hint="Users stay in the same variant for the whole test."
+  />
+
+  <app-dialog-hint modalHint [problem]="message()">
+    @if (replacingNote(); as note) {
+      {{ note }}
+    } @else {
+      <span class="status-dot" [class]="total() === 100 ? 'text-primary' : 'text-accent'"></span>
+      Weights total {{ total() }}%
+    }
+  </app-dialog-hint>
+  <ng-container modalActions>
+    @if (picking()) {
+      <button type="button" class="btn" (click)="picking.set(false)">Back</button>
+    } @else {
+      @if (isRunning()) {
+        <button type="button" class="btn" (click)="picking.set(true)">Pick winner</button>
+      }
+      <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save test' }}
+      </button>
+    }
+  </ng-container>
+</app-modal>

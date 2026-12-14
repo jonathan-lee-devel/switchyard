@@ -1,0 +1,114 @@
+<app-modal heading="New flag" (dismissed)="closed.emit()" (submitted)="create()">
+  <p modalSubtitle>Flags start off everywhere unless you turn them on below.</p>
+
+  <div class="dialog-columns">
+    <label appField="Name">
+      <input
+        class="input"
+        autofocus
+        autocomplete="off"
+        placeholder="Onboarding tour"
+        [(ngModel)]="name"
+        [attr.aria-invalid]="attempted() && !name().trim()"
+      />
+    </label>
+    <label appField="Key" [meta]="keyEdited() ? 'custom' : 'from name'">
+      <input
+        class="input input--code"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="onboarding-tour"
+        [ngModel]="key()"
+        (ngModelChange)="editKey($event)"
+        [attr.aria-invalid]="showKeyProblem()"
+      />
+    </label>
+  </div>
+
+  <label appField="Description" meta="optional">
+    <textarea
+      class="input"
+      rows="2"
+      placeholder="What does this flag gate, and when can it be removed?"
+      [(ngModel)]="description"
+    ></textarea>
+  </label>
+
+  <fieldset appField="Type">
+    <div class="dialog-choices">
+      <label class="dialog-choice">
+        <input type="radio" name="flag-type" value="boolean" [(ngModel)]="type" />
+        <span class="dialog-choice__mark"></span>
+        <span class="dialog-choice__text">
+          <span class="dialog-choice__title">Boolean</span>
+          <span class="dialog-choice__body">On or off. Kill switches and rollouts.</span>
+        </span>
+      </label>
+      <label class="dialog-choice">
+        <input type="radio" name="flag-type" value="variants" [(ngModel)]="type" />
+        <span class="dialog-choice__mark"></span>
+        <span class="dialog-choice__text">
+          <span class="dialog-choice__title">Variants</span>
+          <span class="dialog-choice__body">Two or more string values, for A/B tests.</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
+  @if (type() === FlagType.Variants) {
+    <fieldset appField="Values" hint="The first is the control: what the flag serves when off.">
+      <div class="values">
+        @for (value of values(); track $index; let i = $index) {
+          <div class="value">
+            <input
+              class="input"
+              autocomplete="off"
+              [attr.aria-label]="i === 0 ? 'Control value' : 'Value ' + (i + 1)"
+              [placeholder]="i === 0 ? 'control' : 'variant ' + (i + 1)"
+              [ngModel]="value"
+              (ngModelChange)="setValue(i, $event)"
+            />
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Remove value ' + (i + 1)"
+              [disabled]="values().length <= 2"
+              (click)="removeValue(i)"
+            >
+              <app-pixel-icon name="close" />
+            </button>
+          </div>
+        }
+      </div>
+      <div>
+        <button type="button" class="btn btn--link" (click)="addValue()">+ Add value</button>
+      </div>
+    </fieldset>
+  }
+
+  <fieldset appField="Turn on in" [hint]="offHint()">
+    <div class="dialog-checks">
+      @for (env of environments(); track env.key) {
+        <label class="dialog-check">
+          <input
+            type="checkbox"
+            [checked]="enabledIn().has(env.key)"
+            (change)="toggleEnvironment(env.key)"
+          />
+          <span class="dialog-check__box"><app-pixel-icon name="check" /></span>
+          {{ env.name }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <app-dialog-hint modalHint [problem]="message()">
+    <span class="dialog-key">esc</span> to cancel
+  </app-dialog-hint>
+  <ng-container modalActions>
+    <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+      {{ saving() ? 'Creating…' : 'Create flag' }}
+    </button>
+  </ng-container>
+</app-modal>

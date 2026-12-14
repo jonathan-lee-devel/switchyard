@@ -1,0 +1,128 @@
+<app-modal heading="Targeting" [width]="760" (dismissed)="closed.emit()" (submitted)="submit()">
+  <app-flag-context modalSubtitle [flag]="flag()" [environment]="environment()" />
+
+  <datalist id="targeting-attributes">
+    @for (name of attributes; track name) {
+      <option [value]="name"></option>
+    }
+  </datalist>
+
+  <ol class="rules">
+    @for (rule of rules(); track $index; let i = $index; let first = $first; let last = $last) {
+      <li class="rule">
+        <div class="rule__head">
+          <span class="dialog-section__label">Rule {{ ruleNumber(i) }}</span>
+          <span class="rule__tools">
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Move rule ' + (i + 1) + ' up'"
+              [disabled]="first"
+              (click)="moveRule(i, -1)"
+            >
+              <app-pixel-icon name="up" />
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Move rule ' + (i + 1) + ' down'"
+              [disabled]="last"
+              (click)="moveRule(i, 1)"
+            >
+              <app-pixel-icon name="down" />
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              [attr.aria-label]="'Remove rule ' + (i + 1)"
+              (click)="removeRule(i)"
+            >
+              <app-pixel-icon name="close" />
+            </button>
+          </span>
+        </div>
+        <div class="rule__condition">
+          <span class="rule__keyword">If</span>
+          <input
+            class="input input--code rule__attribute"
+            list="targeting-attributes"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="attribute"
+            [attr.aria-label]="'Rule ' + (i + 1) + ' attribute'"
+            [ngModel]="rule.attribute"
+            (ngModelChange)="setRule(i, { attribute: $event })"
+          />
+          <select
+            class="select rule__operator"
+            [attr.aria-label]="'Rule ' + (i + 1) + ' comparison'"
+            [ngModel]="rule.operator"
+            (ngModelChange)="setRule(i, { operator: $event })"
+          >
+            @for (operator of operators; track operator.value) {
+              <option [value]="operator.value">{{ operator.label }}</option>
+            }
+          </select>
+          <span class="input rule__values">
+            @for (value of rule.values; track value; let j = $index) {
+              <span class="dialog-chip">
+                {{ value }}
+                <button
+                  type="button"
+                  class="dialog-chip__remove"
+                  [attr.aria-label]="'Remove ' + value"
+                  (click)="removeValue(i, j)"
+                >
+                  <app-pixel-icon name="close" [size]="8" />
+                </button>
+              </span>
+            }
+            <input
+              class="rule__draft"
+              autocomplete="off"
+              [placeholder]="rule.values.length ? '' : 'type, then Enter'"
+              [attr.aria-label]="'Rule ' + (i + 1) + ' values'"
+              [ngModel]="rule.draft"
+              (ngModelChange)="setRule(i, { draft: $event })"
+              (keydown)="onValueKeydown(i, $event)"
+            />
+          </span>
+          <span class="rule__arrow" aria-hidden="true">→</span>
+          <select
+            class="select rule__serve"
+            [attr.aria-label]="'Rule ' + (i + 1) + ' serves'"
+            [ngModel]="rule.serve"
+            (ngModelChange)="setRule(i, { serve: $event })"
+          >
+            @for (value of flag().values; track $index) {
+              <option [ngValue]="value">{{ formatValue(value) }}</option>
+            }
+          </select>
+        </div>
+      </li>
+    }
+  </ol>
+
+  <button type="button" class="add-rule" (click)="addRule()">+ Add rule</button>
+
+  <div class="fallthrough">
+    <span class="fallthrough__text">
+      <span class="label">Everyone else</span>
+      <span class="text-muted">No rule matched, or the user has no attributes.</span>
+    </span>
+    <span class="rule__arrow" aria-hidden="true">→</span>
+    <select class="select rule__serve" aria-label="Everyone else gets" [(ngModel)]="fallthrough">
+      @for (value of flag().values; track $index) {
+        <option [ngValue]="value">{{ formatValue(value) }}</option>
+      }
+    </select>
+  </div>
+
+  <app-dialog-hint modalHint [problem]="message()">{{ hint() }}</app-dialog-hint>
+  <ng-container modalActions>
+    <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save rules' }}
+    </button>
+  </ng-container>
+</app-modal>

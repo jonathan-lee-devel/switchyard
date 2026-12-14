@@ -2,6 +2,8 @@
 // a working tool. Values mirror the design tokens in the "Switchyard" Paper file
 // (page "Admin Portal").
 
+@use './app/pages/flags/dialogs/dialog-layout';
+
 :root {
   color-scheme: dark;
 
@@ -15,6 +17,11 @@
   --color-danger: #ff3d5a;
   --color-accent: #ffc23d;
   --color-dim: #2a3644;
+  --color-placeholder: #56646f;
+  --color-secondary-text: #b8c7bd;
+  // A fourth variant colour, for A/B tests with more than three arms.
+  --color-info: #4fa3ff;
+  --color-danger-shadow: #7a1a2a;
 
   --font-display: 'Press Start 2P', ui-monospace, monospace;
   --font-label: 'Silkscreen', ui-monospace, monospace;
@@ -58,12 +65,22 @@ p {
   margin: 0;
 }
 
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;
 }
 
-button {
+button,
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -138,6 +155,7 @@ button {
   font-weight: 400;
   line-height: 16px;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
   color: var(--color-text);
   cursor: pointer;
@@ -172,6 +190,129 @@ button {
     transform: translate(4px, 4px);
     box-shadow: none;
   }
+}
+
+.btn--sm {
+  padding: 8px 12px;
+}
+
+// The strategy a flag runs now, among its row's strategy buttons.
+.btn--accent {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-accent);
+    background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+}
+
+.btn--danger {
+  border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
+  color: var(--color-danger);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger);
+  }
+}
+
+.btn--danger-solid {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger);
+  box-shadow: 4px 4px 0 0 var(--color-danger-shadow);
+  color: var(--color-bg);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--color-danger-shadow);
+  }
+}
+
+// A borderless action inside a form, such as "+ Add step".
+.btn--link {
+  padding: 4px 0;
+  border: none;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+
+  &:hover:not(:disabled) {
+    color: var(--color-text);
+  }
+}
+
+// A square button holding one pixel icon, such as close or remove.
+.icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--color-line);
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-muted);
+    color: var(--color-text);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+// Form controls
+
+.input,
+.select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--color-line);
+  border-radius: 0;
+  background-color: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-text);
+
+  &::placeholder {
+    color: var(--color-placeholder);
+  }
+
+  &:focus {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
+
+.select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z' fill='%238a9aa6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.input--code {
+  color: var(--color-primary);
+}
+
+textarea.input {
+  resize: vertical;
 }
 
 .status-dot {

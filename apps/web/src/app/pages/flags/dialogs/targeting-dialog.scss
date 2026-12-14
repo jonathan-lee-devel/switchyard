@@ -1,0 +1,135 @@
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  border: 2px solid var(--color-line);
+}
+
+.rule__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 2px solid var(--color-line);
+  background-color: var(--color-bg);
+}
+
+.rule__tools {
+  display: flex;
+  gap: 4px;
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-color: transparent;
+  }
+}
+
+.rule__condition,
+.fallthrough {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+}
+
+.rule__keyword {
+  flex-shrink: 0;
+  width: 24px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.rule__attribute {
+  flex: 0 0 110px;
+}
+
+.rule__operator {
+  flex: 0 0 150px;
+}
+
+@media (max-width: 759px) {
+  .rule__condition {
+    flex-wrap: wrap;
+  }
+}
+
+// Looks like one input holding chips; the real input is the last thing in it.
+.rule__values {
+  display: flex;
+  flex: 1 1 160px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+
+  &:focus-within {
+    border-color: var(--color-primary);
+  }
+}
+
+.rule__draft {
+  flex: 1 1 60px;
+  min-width: 60px;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--color-placeholder);
+  }
+}
+
+.rule__arrow {
+  color: var(--color-muted);
+}
+
+.rule__serve {
+  flex: 0 0 110px;
+}
+
+.add-rule {
+  padding: 12px;
+  border: 2px dashed var(--color-line);
+  background: none;
+  font-family: var(--font-label);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.fallthrough {
+  border: 2px solid var(--color-line);
+  background-color: var(--color-bg);
+}
+
+.fallthrough__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  text-transform: none;
+
+  .label {
+    text-transform: uppercase;
+  }
+}

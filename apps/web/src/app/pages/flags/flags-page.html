@@ -1,0 +1,109 @@
+@let hasFlags = store.status() === 'ready' && store.flags().length > 0;
+
+<app-page-header
+  heading="Flags"
+  description="Switches, rollouts and A/B variants. A change here streams to every connected app over SSE, with no redeploy."
+>
+  @if (hasFlags) {
+    <button type="button" class="btn btn--primary" (click)="openNew()">+ New flag</button>
+  }
+</app-page-header>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p class="notice" role="status">Loading flags…</p>
+  }
+  @case ('error') {
+    <div class="notice notice--error" role="alert">
+      <span>Could not load flags.</span>
+      <button type="button" class="btn btn--sm" (click)="store.reload()">Retry</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!hasFlags) {
+      <app-empty-state
+        heading="No flags yet"
+        actionLabel="New flag"
+        [actionReady]="true"
+        (action)="openNew()"
+      >
+        Create a flag to gate unfinished work, roll a feature out in waves, or split traffic between
+        variants. The Angular SDK reads it as a signal.
+      </app-empty-state>
+    } @else if (environment(); as env) {
+      <section class="flags" aria-label="Flags">
+        <div class="toolbar">
+          <app-environment-switcher
+            [environments]="store.environments()"
+            [(selected)]="environmentKey"
+          />
+          <div class="toolbar__filters">
+            <label class="search">
+              <app-pixel-icon name="search" [size]="14" />
+              <span class="visually-hidden">Search flags</span>
+              <input
+                class="search__input"
+                type="search"
+                placeholder="Search by key or name"
+                [(ngModel)]="query"
+              />
+            </label>
+            <select class="select toolbar__filter" aria-label="Strategy" [(ngModel)]="filter">
+              @for (option of filters; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (actionError(); as error) {
+          <p class="notice notice--error" role="alert">{{ error }}</p>
+        }
+
+        <div class="table" role="table" [attr.aria-label]="'Flags in ' + env.name">
+          <div class="flags-grid table__head" role="row">
+            <span role="columnheader">On</span>
+            <span role="columnheader">Flag</span>
+            <span role="columnheader">Serving in {{ env.name }}</span>
+            <span role="columnheader" class="table__strategy">Strategy</span>
+          </div>
+          @for (row of rows(); track row.flag.key) {
+            <app-flag-row
+              [flag]="row.flag"
+              [environment]="env"
+              [summary]="row.summary"
+              (action)="open($event, row.flag)"
+              (enabledChange)="setEnabled(row.flag, $event)"
+              (restore)="restore(row.flag)"
+            />
+          } @empty {
+            <p class="table__empty">No flags match.</p>
+          }
+        </div>
+      </section>
+    }
+  }
+}
+
+@if (dialog(); as open) {
+  @if (open.kind === 'new') {
+    <app-new-flag-dialog (closed)="closeDialog()" />
+  } @else if (dialogFlag(); as flag) {
+    @if (environment(); as env) {
+      @switch (open.kind) {
+        @case ('rollout') {
+          <app-rollout-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
+        }
+        @case ('ab-test') {
+          <app-ab-test-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
+        }
+        @case ('targeting') {
+          <app-targeting-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
+        }
+        @case ('kill') {
+          <app-kill-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
+        }
+      }
+    }
+  }
+}

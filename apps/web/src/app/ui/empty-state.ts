@@ -1,10 +1,10 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { DOCS_URL } from '../links';
 import { PixelAlien } from './pixel-alien';
 
 /**
- * What a section shows before it has anything in it. The action is disabled
- * until the API can create the thing it names.
+ * What a section shows before it has anything in it. The action stays disabled, marked
+ * "coming soon", until the section sets `actionReady` and handles `action`.
  */
 @Component({
   selector: 'app-empty-state',
@@ -14,10 +14,16 @@ import { PixelAlien } from './pixel-alien';
     <h2 class="empty-state__heading">{{ heading() }}</h2>
     <p class="empty-state__body"><ng-content /></p>
     <div class="empty-state__actions">
-      <button type="button" class="btn btn--primary" disabled aria-describedby="empty-state-soon">
-        + {{ actionLabel() }}
-      </button>
-      <span id="empty-state-soon" class="label text-accent">Coming soon</span>
+      @if (actionReady()) {
+        <button type="button" class="btn btn--primary" (click)="action.emit()">
+          + {{ actionLabel() }}
+        </button>
+      } @else {
+        <button type="button" class="btn btn--primary" disabled aria-describedby="empty-state-soon">
+          + {{ actionLabel() }}
+        </button>
+        <span id="empty-state-soon" class="label text-accent">Coming soon</span>
+      }
       <a class="label empty-state__docs" [href]="docsUrl" target="_blank" rel="noopener">
         Read the docs ↗
       </a>
@@ -86,6 +92,9 @@ export class EmptyState {
   readonly heading = input.required<string>();
   /** What the disabled action would create, such as `New flag`. */
   readonly actionLabel = input.required<string>();
+  /** Whether the action works yet. */
+  readonly actionReady = input(false);
+  readonly action = output();
 
   protected readonly docsUrl = DOCS_URL;
 }

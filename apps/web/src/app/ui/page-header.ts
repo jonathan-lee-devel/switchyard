@@ -1,14 +1,28 @@
 import { Component, input } from '@angular/core';
 
-/** A page's title, in the display face, and the sentence that says what the page is for. */
+/**
+ * A page's title, in the display face, and the sentence that says what the page is for.
+ * Projected content, such as the page's main button, sits on the right.
+ */
 @Component({
   selector: 'app-page-header',
   template: `
-    <h1 class="page-header__title">{{ heading() }}</h1>
-    <p class="page-header__description">{{ description() }}</p>
+    <div class="page-header__text">
+      <h1 class="page-header__title">{{ heading() }}</h1>
+      <p class="page-header__description">{{ description() }}</p>
+    </div>
+    <ng-content />
   `,
   styles: `
     :host {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px 40px;
+    }
+
+    .page-header__text {
       display: flex;
       flex-direction: column;
       gap: 14px;

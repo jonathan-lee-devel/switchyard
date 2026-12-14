@@ -1,0 +1,251 @@
+// Layout shared by the flag dialogs. Loaded once from styles.scss rather than per
+// component, so five dialogs do not each carry a copy.
+
+// Two or more fields side by side, stacking on narrow screens.
+.dialog-columns {
+  display: flex;
+  gap: 16px;
+
+  > * {
+    flex: 1 1 0;
+  }
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+  }
+}
+
+// A small-caps heading over a group, with an optional action on the right.
+.dialog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dialog-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-section__label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+// A bordered list of rows, such as rollout steps.
+.dialog-table {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--color-line);
+}
+
+.dialog-table__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 14px;
+
+  & + & {
+    border-top: 2px solid var(--color-line);
+  }
+}
+
+// Mono text beside a control, such as `%`.
+.dialog-unit {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+// A tag inside a control, such as one value of a targeting rule.
+.dialog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 8px;
+  background-color: var(--color-line);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.dialog-chip__remove {
+  display: inline-flex;
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+// A small status tag, such as RUNNING.
+.dialog-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+// The keyboard key in "esc to cancel".
+.dialog-key {
+  color: var(--color-secondary-text);
+}
+
+// Radio cards and checkbox segments hide the native input but keep it focusable.
+.dialog-choice,
+.dialog-check {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.dialog-choices {
+  display: flex;
+  gap: 12px;
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+  }
+}
+
+.dialog-choice {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--color-line);
+  cursor: pointer;
+
+  &:has(:checked) {
+    border-color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 7%, transparent);
+
+    .dialog-choice__mark::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background-color: var(--color-primary);
+    }
+
+    .dialog-choice__mark {
+      border-color: var(--color-primary);
+    }
+  }
+}
+
+.dialog-choice__mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-dim);
+}
+
+.dialog-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialog-choice__title {
+  font-family: var(--font-label);
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dialog-choice__body {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-muted);
+}
+
+.dialog-checks {
+  display: flex;
+  border: 2px solid var(--color-line);
+
+  @media (max-width: 599px) {
+    flex-direction: column;
+  }
+}
+
+.dialog-check {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  cursor: pointer;
+
+  & + & {
+    border-left: 2px solid var(--color-line);
+  }
+
+  &:has(:checked) .dialog-check__box {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-bg);
+  }
+}
+
+.dialog-check__box {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-dim);
+  color: transparent;
+}
+
+// A coloured square naming a variant, such as A.
+.dialog-swatch {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--color-bg);
+}

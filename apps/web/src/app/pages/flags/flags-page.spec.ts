@@ -1,0 +1,375 @@
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import type { FlagDto } from '@switchyard/common';
+import { of, throwError } from 'rxjs';
+import { CLOCK } from '../../clock';
+import { FAKE_API_LATENCY_MS, FakeFlagsApi } from '../../flags/fake-flags-api';
+import { FLAGS_API, type FlagsApi } from '../../flags/flags-api';
+import { FlagsPage } from './flags-page';
+
+const NOW = Date.parse('2026-12-14T12:00:00Z');
+
+/** An element's text with runs of whitespace collapsed. */
+function text(el: Element | undefined | null): string | undefined {
+  return el?.textContent?.replace(/\s+/g, ' ').trim();
+}
+
+/** Sets a control's value the way typing or choosing would, so ngModel sees it. */
+function type(target: HTMLInputElement | HTMLSelectElement, value: string): void {
+  target.value = value;
+  target.dispatchEvent(new Event(target instanceof HTMLSelectElement ? 'change' : 'input'));
+}
+
+describe('FlagsPage', () => {
+  let fixture: ComponentFixture<FlagsPage>;
+  let host: HTMLElement;
+
+  async function render(api?: Partial<FlagsApi>): Promise<void> {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CLOCK, useValue: () => NOW },
+        { provide: FAKE_API_LATENCY_MS, useValue: 0 },
+        ...(api ? [{ provide: FLAGS_API, useFactory: () => withOverrides(api) }] : []),
+      ],
+    });
+    fixture = TestBed.createComponent(FlagsPage);
+    host = fixture.nativeElement;
+    await fixture.whenStable();
+  }
+
+  const settle = () => fixture.whenStable();
+  const rows = () => [...host.querySelectorAll<HTMLElement>('app-flag-row')];
+  const row = (key: string) => rows().find((el) => el.textContent?.includes(key));
+  const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]');
+  const hint = () => text(host.querySelector('.modal__hint'));
+
+  function button(label: string, root: ParentNode = host): HTMLButtonElement {
+    const found = [...root.querySelectorAll('button')].find(
+      (el) => text(el)?.toLowerCase() === label.toLowerCase(),
+    );
+    if (!found) {
+      throw new Error(`No button "${label}"`);
+    }
+    return found;
+  }
+
+  function input(selector: string, root: ParentNode = host): HTMLInputElement {
+    const found = root.querySelector<HTMLInputElement>(selector);
+    if (!found) {
+      throw new Error(`No input ${selector}`);
+    }
+    return found;
+  }
+
+  async function act(action: () => void): Promise<void> {
+    action();
+    fixture.detectChanges();
+    await settle();
+  }
+
+  async function openFor(key: string, action: string): Promise<HTMLElement> {
+    await act(() => button(action, row(key)).click());
+    const open = dialog();
+    if (!open) {
+      throw new Error(`No dialog for ${action}`);
+    }
+    return open;
+  }
+
+  async function submit(): Promise<void> {
+    await act(() => dialog()?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+  }
+
+  describe('list', () => {
+    beforeEach(() => render());
+
+    it('lists every flag with what it serves in production', () => {
+      expect(rows()).toHaveLength(6);
+      expect(text(row('checkout-v2'))).toContain('Rollout 25%');
+      expect(text(row('checkout-v2'))).toContain('50% in 2d');
+      expect(text(row('pricing-headline'))).toContain('34 / 33 / 33');
+      expect(text(row('bulk-edit'))).toContain('plan, email');
+      expect(text(row('recs-widget'))).toContain('Killed');
+      expect(text(row('onboarding-tour'))).toContain('new');
+    });
+
+    it('marks the strategy each flag runs', () => {
+      expect(button('Rollout', row('checkout-v2')).classList).toContain('btn--accent');
+      expect(button('A/B test', row('checkout-v2')).classList).not.toContain('btn--accent');
+      expect(button('Targeting', row('bulk-edit')).classList).toContain('btn--accent');
+    });
+
+    it('locks a killed flag until it is restored', () => {
+      const killed = row('recs-widget');
+
+      expect(button('Rollout', killed).disabled).toBe(true);
+      expect(killed?.querySelector<HTMLButtonElement>('[role="switch"]')?.disabled).toBe(true);
+      expect(button('Restore', killed)).toBeTruthy();
+    });
+
+    it('shows another environment when it is picked', async () => {
+      await act(() => input('input[value="development"]').click());
+
+      expect(text(row('checkout-v2'))).toContain('On · 100%');
+      expect(text(host.querySelector('[role="columnheader"]:nth-child(3)'))).toBe(
+        'Serving in Development',
+      );
+    });
+
+    it('filters by search and by strategy', async () => {
+      await act(() => type(input('input[type="search"]'), 'PRICING'));
+      expect(rows().map((el) => text(el.querySelector('.flag__key')))).toEqual([
+        'pricing-headline',
+      ]);
+
+      await act(() => type(input('input[type="search"]'), ''));
+      await act(() => type(host.querySelector('select')!, 'killed'));
+      expect(rows()).toHaveLength(1);
+
+      await act(() => type(input('input[type="search"]'), 'checkout'));
+      expect(text(host.querySelector('.table__empty'))).toBe('No flags match.');
+    });
+
+    it('turns a flag on from its switch', async () => {
+      const toggle = () => row('onboarding-tour')?.querySelector<HTMLElement>('[role="switch"]');
+
+      await act(() => toggle()?.click());
+
+      expect(toggle()?.getAttribute('aria-checked')).toBe('true');
+      expect(text(row('onboarding-tour'))).toContain('On · 100%');
+    });
+  });
+
+  it('offers to create the first flag when there are none', async () => {
+    await render({ listFlags: () => of([] satisfies FlagDto[]) });
+    expect(text(host.querySelector('app-empty-state h2'))).toBe('No flags yet');
+
+    await act(() => button('+ New flag').click());
+
+    expect(text(dialog()?.querySelector('h2'))).toBe('New flag');
+  });
+
+  describe('new flag', () => {
+    beforeEach(async () => {
+      await render();
+      await act(() => button('+ New flag').click());
+    });
+
+    it('creates a flag keyed from its name, off in production', async () => {
+      type(input('input[placeholder="Onboarding tour"]'), 'Dark mode');
+      await act(() => undefined);
+      expect(input('input.input--code').value).toBe('dark-mode');
+
+      await submit();
+
+      expect(dialog()).toBeNull();
+      expect(text(row('dark-mode'))).toContain('Off');
+    });
+
+    it('explains what is missing instead of creating', async () => {
+      await submit();
+      expect(hint()).toBe('Give the flag a name.');
+
+      await act(() => type(input('input[placeholder="Onboarding tour"]'), 'Checkout'));
+      await act(() => type(input('input.input--code'), 'checkout-v2'));
+      await submit();
+
+      expect(hint()).toBe('A flag with the key "checkout-v2" already exists.');
+      expect(dialog()).not.toBeNull();
+    });
+
+    it('asks for the values of a variant flag', async () => {
+      await act(() => type(input('input[placeholder="Onboarding tour"]'), 'Hero copy'));
+      await act(() => input('input[value="variants"]').click());
+      await submit();
+      expect(hint()).toBe('Fill in every value, or remove the empty ones.');
+
+      await act(() => type(input('input[aria-label="Control value"]'), 'Short'));
+      await act(() => type(input('input[aria-label="Value 2"]'), 'Long'));
+      await submit();
+
+      expect(text(row('hero-copy'))).toContain('2 variants');
+    });
+  });
+
+  describe('gradual rollout', () => {
+    beforeEach(() => render());
+
+    it('keeps started steps fixed and saves a new schedule', async () => {
+      const open = await openFor('checkout-v2', 'Rollout');
+
+      expect(text(open.querySelector('.readout__percentage'))).toBe('25%');
+      expect(open.querySelectorAll('input[type="number"]')).toHaveLength(2);
+
+      await act(() => type(input('input[aria-label="Step 3 percentage"]'), '60'));
+      await submit();
+
+      expect(dialog()).toBeNull();
+      expect(text(row('checkout-v2'))).toContain('60% in 2d');
+    });
+
+    it('refuses percentages that go down', async () => {
+      await openFor('checkout-v2', 'Rollout');
+
+      await act(() => type(input('input[aria-label="Step 3 percentage"]'), '20'));
+      await submit();
+
+      expect(hint()).toBe('Each step needs a higher percentage than the one before.');
+    });
+
+    it('pauses a running rollout', async () => {
+      await openFor('checkout-v2', 'Rollout');
+
+      await act(() => button('Pause').click());
+
+      expect(text(row('checkout-v2'))).toContain('paused');
+    });
+
+    it('starts a rollout on a flag that serves everyone, replacing that', async () => {
+      const open = await openFor('search-backend-v2', 'Rollout');
+
+      expect(text(open.querySelector('.dialog-badge'))).toBe('New');
+      await submit();
+
+      expect(text(row('search-backend-v2'))).toContain('Rollout 10%');
+    });
+  });
+
+  describe('A/B test', () => {
+    beforeEach(() => render());
+
+    it('needs weights that total 100', async () => {
+      await openFor('pricing-headline', 'A/B test');
+
+      await act(() => type(input('input[aria-label="Variant A weight"]'), '50'));
+      expect(hint()).toBe('Weights total 116%');
+      await submit();
+      expect(hint()).toBe('Weights add up to 116%. Make them 100.');
+
+      await act(() => button('Split evenly').click());
+      await submit();
+      expect(dialog()).toBeNull();
+    });
+
+    it('adds a variant to a variant flag', async () => {
+      await openFor('pricing-headline', 'A/B test');
+
+      await act(() => button('+ Add variant').click());
+      await act(() => type(input('input[aria-label="Variant D value"]'), 'Flags, live'));
+      await act(() => button('Split evenly').click());
+      await submit();
+
+      expect(text(row('pricing-headline'))).toContain('25 / 25 / 25 / 25');
+      expect(text(row('pricing-headline'))).toContain('4 variants');
+    });
+
+    it('ships the winner to everyone', async () => {
+      await openFor('pricing-headline', 'A/B test');
+
+      await act(() => button('Pick winner').click());
+      await act(() => button('Ship', dialog()!.querySelectorAll('.variant')[2]).click());
+
+      expect(text(row('pricing-headline'))).toContain('On · 100%');
+    });
+
+    it('tests false against true on a boolean flag', async () => {
+      const open = await openFor('search-backend-v2', 'A/B test');
+
+      expect(open.querySelector('input[aria-label="Variant A value"]')).toBeNull();
+      expect(text(open.querySelector('.variant__fixed'))).toBe('false');
+      await submit();
+
+      expect(text(row('search-backend-v2'))).toContain('50 / 50');
+    });
+  });
+
+  describe('targeting', () => {
+    beforeEach(() => render());
+
+    it('turns typed values into chips and saves the rules', async () => {
+      await openFor('bulk-edit', 'Targeting');
+      const values = input('input[aria-label="Rule 2 values"]');
+
+      type(values, 'acme.dev');
+      await act(() =>
+        values.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })),
+      );
+      expect(text(dialog()!.querySelectorAll('.rule')[1])).toContain('acme.dev');
+
+      await act(() => button('+ Add rule').click());
+      await act(() => type(input('input[aria-label="Rule 3 attribute"]'), 'country'));
+      // A value still being typed counts when saving.
+      await act(() => type(input('input[aria-label="Rule 3 values"]'), 'NZ'));
+      await submit();
+
+      expect(dialog()).toBeNull();
+      expect(text(row('bulk-edit'))).toContain('3 rules');
+      expect(text(row('bulk-edit'))).toContain('plan, email, country');
+    });
+
+    it('needs an attribute and a value in every rule', async () => {
+      await openFor('bulk-edit', 'Targeting');
+
+      await act(() => button('+ Add rule').click());
+      await submit();
+      expect(hint()).toBe('Every rule needs an attribute.');
+
+      await act(() => type(input('input[aria-label="Rule 3 attribute"]'), 'plan'));
+      await submit();
+      expect(hint()).toBe('Every rule needs at least one value.');
+    });
+
+    it('reorders rules, since the first match wins', async () => {
+      await openFor('bulk-edit', 'Targeting');
+
+      await act(() =>
+        dialog()?.querySelector<HTMLButtonElement>('[aria-label="Move rule 2 up"]')?.click(),
+      );
+
+      expect(input('input[aria-label="Rule 1 attribute"]').value).toBe('email');
+    });
+  });
+
+  describe('kill switch', () => {
+    it('kills only once the key is typed, and restores', async () => {
+      await render();
+      await openFor('checkout-v2', 'Kill');
+      const kill = button('Kill flag', dialog()!);
+
+      expect(kill.disabled).toBe(true);
+      expect(text(dialog())).toContain('true for 25% of users');
+
+      await act(() => type(input('app-kill-dialog input'), 'checkout-v2'));
+      expect(kill.disabled).toBe(false);
+      await submit();
+
+      expect(dialog()).toBeNull();
+      expect(text(row('checkout-v2'))).toContain('Killed');
+
+      await act(() => button('Restore', row('checkout-v2')).click());
+      expect(text(row('checkout-v2'))).toContain('Rollout 25%');
+    });
+
+    it("shows the API's error and stays open when the change fails", async () => {
+      await render({ updateFlag: () => throwError(() => new Error('The API is down.')) });
+      await openFor('checkout-v2', 'Kill');
+
+      await act(() => type(input('app-kill-dialog input'), 'checkout-v2'));
+      await submit();
+
+      expect(hint()).toBe('The API is down.');
+      expect(text(row('checkout-v2'))).toContain('Rollout 25%');
+    });
+  });
+});
+
+/** The fake API with some endpoints replaced. */
+function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
+  const fake = TestBed.inject(FakeFlagsApi);
+  return {
+    listEnvironments: () => fake.listEnvironments(),
+    listFlags: () => fake.listFlags(),
+    createFlag: (body) => fake.createFlag(body),
+    updateFlag: (key, body) => fake.updateFlag(key, body),
+    ...overrides,
+  };
+}

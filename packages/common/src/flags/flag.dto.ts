@@ -1,0 +1,162 @@
+/** What a flag serves: a plain switch, or one of several named string values. */
+export const FlagType = {
+  Boolean: 'boolean',
+  Variants: 'variants',
+} as const;
+
+export type FlagType = (typeof FlagType)[keyof typeof FlagType];
+
+/** A value a flag can serve to an app. Boolean flags serve booleans, variant flags strings. */
+export type FlagValue = boolean | string;
+
+/** A place an app runs, such as staging. Every flag keeps its own state in each one. */
+export interface EnvironmentDto {
+  /** Stable identifier used in URLs and SDK keys, such as `production`. */
+  key: string;
+  name: string;
+  /** Changes here reach real users, so the admin marks them and asks for more care. */
+  production: boolean;
+}
+
+/** One stage of a gradual rollout: from `startsAt` on, `percentage` of users get the value. */
+export interface RolloutStepDto {
+  /** 1 to 100. */
+  percentage: number;
+  /** ISO-8601 time the step takes effect. */
+  startsAt: string;
+}
+
+/** One arm of an A/B test and the share of traffic it gets. */
+export interface VariantWeightDto {
+  value: FlagValue;
+  /** 0 to 100. The weights of a test add up to 100. */
+  weight: number;
+}
+
+/** How a targeting rule compares a user attribute with its values. */
+export const TargetingOperator = {
+  IsOneOf: 'is-one-of',
+  IsNotOneOf: 'is-not-one-of',
+  StartsWith: 'starts-with',
+  EndsWith: 'ends-with',
+  Contains: 'contains',
+} as const;
+
+export type TargetingOperator = (typeof TargetingOperator)[keyof typeof TargetingOperator];
+
+/** Serves `serve` to users whose `attribute` matches one of `values` under `operator`. */
+export interface TargetingRuleDto {
+  attribute: string;
+  operator: TargetingOperator;
+  values: string[];
+  serve: FlagValue;
+}
+
+/** Serves one value to every user. */
+export interface EveryoneStrategyDto {
+  kind: 'everyone';
+  serve: FlagValue;
+}
+
+/** Serves `serve` to a growing share of users, and the flag's off value to the rest. */
+export interface RolloutStrategyDto {
+  kind: 'rollout';
+  serve: FlagValue;
+  /** In order: both percentages and start times increase. */
+  steps: RolloutStepDto[];
+  /** The user attribute hashed to pick who is in, so a user keeps their answer as it grows. */
+  bucketBy: string;
+  /** A paused rollout holds its current percentage and skips later steps until resumed. */
+  paused: boolean;
+}
+
+/** Splits users between variants by weight. */
+export interface AbTestStrategyDto {
+  kind: 'ab-test';
+  variants: VariantWeightDto[];
+  bucketBy: string;
+  /** ISO-8601 time the test started. */
+  startedAt: string;
+}
+
+/** Serves by user attributes. Rules run in order and the first match wins. */
+export interface TargetingStrategyDto {
+  kind: 'targeting';
+  rules: TargetingRuleDto[];
+  /** Served when no rule matches. */
+  fallthrough: FlagValue;
+}
+
+/** How a flag that is on decides what each user gets. */
+export type FlagStrategyDto =
+  EveryoneStrategyDto | RolloutStrategyDto | AbTestStrategyDto | TargetingStrategyDto;
+
+export type FlagStrategyKind = FlagStrategyDto['kind'];
+
+/** A flag's state in one environment. */
+export interface FlagEnvironmentStateDto {
+  /** Off serves the flag's off value to everyone and leaves the strategy as it was. */
+  enabled: boolean;
+  /**
+   * When the kill switch was pulled, or null. A killed flag serves its off value until
+   * restored, and a rollout's schedule waits.
+   */
+  killedAt: string | null;
+  strategy: FlagStrategyDto;
+}
+
+/** A feature flag, as `GET /api/flags` lists it. */
+export interface FlagDto {
+  /** Identifier used in code, such as `checkout-v2`. Lowercase letters, digits and dashes. */
+  key: string;
+  name: string;
+  description: string;
+  type: FlagType;
+  /**
+   * Every value the flag can serve. The first is its off value: `[false, true]` for a
+   * boolean flag, and the control for a variant flag.
+   */
+  values: FlagValue[];
+  /** ISO-8601. */
+  createdAt: string;
+  /** ISO-8601. */
+  updatedAt: string;
+  /** Keyed by environment key. */
+  environments: Record<string, FlagEnvironmentStateDto>;
+}
+
+/** Body of `POST /api/flags`. */
+export interface CreateFlagDto {
+  key: string;
+  name: string;
+  description: string;
+  type: FlagType;
+  /** The string values of a variant flag, control first. Ignored for boolean flags. */
+  values?: string[];
+  /** Keys of the environments the flag starts on in. It starts off everywhere else. */
+  enabledIn: string[];
+}
+
+/** Body of `PATCH /api/flags/:key`: a change to the flag in one environment. */
+export interface UpdateFlagDto {
+  environment: string;
+  enabled?: boolean;
+  /** True pulls the kill switch; false restores the flag. */
+  killed?: boolean;
+  strategy?: FlagStrategyDto;
+  /** New string values of a variant flag, control first. */
+  values?: string[];
+}
+
+/** Flag keys: lowercase letters, digits and single dashes, starting with a letter. */
+export const FLAG_KEY_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+/** The off value: what a flag serves when it is off or killed. */
+export function offValue(flag: Pick<FlagDto, 'values'>): FlagValue {
+  return flag.values[0] ?? false;
+}
+
+/** The value a boolean flag serves when on, or a variant flag's first non-control value. */
+export function onValue(flag: Pick<FlagDto, 'values'>): FlagValue {
+  return flag.values[1] ?? flag.values[0] ?? true;
+}

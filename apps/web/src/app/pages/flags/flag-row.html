@@ -1,0 +1,62 @@
+@let flagName = flag().name;
+<div role="cell" class="toggle">
+  <app-toggle-switch
+    [checked]="state().enabled"
+    [disabled]="killed()"
+    [label]="flagName + ' in ' + environment().name"
+    (changed)="enabledChange.emit($event)"
+  />
+</div>
+
+<div role="cell" class="flag">
+  <span class="flag__name">{{ flagName }}</span>
+  <span class="flag__meta">
+    <span class="flag__key">{{ flag().key }}</span> · {{ meta() }}
+  </span>
+</div>
+
+<div role="cell" class="serving">
+  <span class="serving__top">
+    <span class="serving__label" [class]="'text-' + summary().tone">{{ summary().label }}</span>
+    <span class="serving__detail">{{ summary().detail }}</span>
+  </span>
+  @if (summary().segments; as segments) {
+    <app-meter [segments]="segments" [label]="summary().sentence" />
+  } @else {
+    <span class="serving__note">{{ summary().note }}</span>
+  }
+</div>
+
+<div role="cell" class="actions">
+  @for (strategy of strategies; track strategy.kind) {
+    <button
+      type="button"
+      class="btn btn--sm"
+      [class.btn--accent]="state().strategy.kind === strategy.kind"
+      [attr.aria-label]="strategy.label + ': ' + flagName"
+      [disabled]="killed()"
+      (click)="action.emit(strategy.kind)"
+    >
+      {{ strategy.label }}
+    </button>
+  }
+  @if (killed()) {
+    <button
+      type="button"
+      class="btn btn--sm btn--danger actions__last actions__restore"
+      [attr.aria-label]="'Restore: ' + flagName"
+      (click)="restore.emit()"
+    >
+      Restore
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="btn btn--sm btn--danger actions__last"
+      [attr.aria-label]="'Kill: ' + flagName"
+      (click)="action.emit('kill')"
+    >
+      Kill
+    </button>
+  }
+</div>
