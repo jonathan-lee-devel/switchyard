@@ -122,21 +122,22 @@ button {
 }
 
 // Buttons: square corners, Silkscreen labels; the primary one keeps the
-// arcade-cabinet hard offset shadow.
+// arcade-cabinet hard offset shadow. Silkscreen is drawn on an 8px grid, so
+// labels stay at 16px regular: bold or smaller sizes smear the pixel letters.
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 16px;
-  border: 2px solid var(--color-line);
+  padding: 12px 20px;
+  border: 2px solid var(--color-muted);
   background: none;
   font-family: var(--font-label);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 16px;
-  letter-spacing: var(--tracking-wide);
+  letter-spacing: 0.04em;
   white-space: nowrap;
   color: var(--color-text);
   cursor: pointer;
@@ -146,7 +147,7 @@ button {
     border-color 120ms;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-muted);
+    border-color: var(--color-text);
   }
 
   &:disabled {

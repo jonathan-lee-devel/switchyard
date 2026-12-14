@@ -66,7 +66,9 @@ import { PixelAlien } from './pixel-alien';
     }
 
     .empty-state__docs {
-      color: var(--color-muted);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      color: var(--color-text);
 
       &:hover {
         color: var(--color-primary);
