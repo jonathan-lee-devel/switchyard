@@ -2,7 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { FlagDto } from '@switchyard/common';
 import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
-import { FAKE_API_LATENCY_MS, FakeFlagsApi } from '../../flags/fake-flags-api';
+import { FakeFlagsApi, provideFakeFlagsApi } from '../../flags/fake-flags-api';
 import { FLAGS_API, type FlagsApi } from '../../flags/flags-api';
 import { FlagsPage } from './flags-page';
 
@@ -27,7 +27,7 @@ describe('FlagsPage', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: CLOCK, useValue: () => NOW },
-        { provide: FAKE_API_LATENCY_MS, useValue: 0 },
+        provideFakeFlagsApi(),
         ...(api ? [{ provide: FLAGS_API, useFactory: () => withOverrides(api) }] : []),
       ],
     });

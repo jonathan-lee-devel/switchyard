@@ -18,7 +18,7 @@
 <div role="cell" class="serving">
   <span class="serving__top">
     <span class="serving__label" [class]="'text-' + summary().tone">{{ summary().label }}</span>
-    <span class="serving__detail">{{ summary().detail }}</span>
+    <span class="serving__detail" [title]="summary().detail">{{ summary().detail }}</span>
   </span>
   @if (summary().segments; as segments) {
     <app-meter [segments]="segments" [label]="summary().sentence" />

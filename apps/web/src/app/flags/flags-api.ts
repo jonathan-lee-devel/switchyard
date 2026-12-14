@@ -1,7 +1,7 @@
 import { InjectionToken, inject } from '@angular/core';
 import type { CreateFlagDto, EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
 import type { Observable } from 'rxjs';
-import { FakeFlagsApi } from './fake-flags-api';
+import { HttpFlagsApi } from './http-flags-api';
 
 /** The flags and environments endpoints of the API. Components reach them through `FlagsStore`. */
 export interface FlagsApi {
@@ -16,10 +16,10 @@ export interface FlagsApi {
 }
 
 /**
- * The `FlagsApi` the admin talks to. Until the API serves flags, `FakeFlagsApi` answers
- * from memory: point this factory at an `HttpClient` implementation to go live.
+ * The `FlagsApi` the admin talks to: the API over HTTP. Tests swap in the in-memory
+ * `FakeFlagsApi` with `provideFakeFlagsApi()`.
  */
 export const FLAGS_API = new InjectionToken<FlagsApi>('FlagsApi', {
   providedIn: 'root',
-  factory: (): FlagsApi => inject(FakeFlagsApi),
+  factory: (): FlagsApi => inject(HttpFlagsApi),
 });

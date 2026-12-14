@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
 import { routes } from '../app.routes';
+import { provideFakeFlagsApi } from '../flags/fake-flags-api';
 
 async function openAt(url: string) {
   const harness = await RouterTestingHarness.create();
@@ -18,7 +19,13 @@ describe('Shell', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // The flags page loads flags; these specs are about the shell, not that data.
+        provideFakeFlagsApi(),
+      ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
   });

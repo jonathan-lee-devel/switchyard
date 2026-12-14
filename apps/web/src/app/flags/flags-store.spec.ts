@@ -2,7 +2,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FlagDto } from '@switchyard/common';
 import { of, throwError } from 'rxjs';
-import { FAKE_API_LATENCY_MS } from './fake-flags-api';
+import { provideFakeFlagsApi } from './fake-flags-api';
 import { FLAGS_API, type FlagsApi } from './flags-api';
 import { FlagsStore, describeError } from './flags-store';
 
@@ -14,7 +14,7 @@ describe('FlagsStore', () => {
 
     beforeEach(() => {
       TestBed.configureTestingModule({
-        providers: [{ provide: FAKE_API_LATENCY_MS, useValue: 0 }],
+        providers: [provideFakeFlagsApi()],
       });
       store = TestBed.inject(FlagsStore);
     });

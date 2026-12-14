@@ -1,0 +1,92 @@
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom } from 'rxjs';
+import { HttpFlagsApi, apiErrorMessage } from './http-flags-api';
+
+describe('HttpFlagsApi', () => {
+  let api: HttpFlagsApi;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    api = TestBed.inject(HttpFlagsApi);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('reads environments and flags', async () => {
+    const environments = firstValueFrom(api.listEnvironments());
+    const flags = firstValueFrom(api.listFlags());
+
+    http.expectOne({ method: 'GET', url: '/api/environments' }).flush([]);
+    http.expectOne({ method: 'GET', url: '/api/flags' }).flush([]);
+
+    expect(await environments).toEqual([]);
+    expect(await flags).toEqual([]);
+  });
+
+  it('creates with POST and changes with PATCH on the flag key', async () => {
+    const body = {
+      key: 'dark-mode',
+      name: 'Dark mode',
+      description: '',
+      type: 'boolean' as const,
+      enabledIn: [],
+    };
+    const created = firstValueFrom(api.createFlag(body));
+    const request = http.expectOne({ method: 'POST', url: '/api/flags' });
+    expect(request.request.body).toEqual(body);
+    request.flush({ key: 'dark-mode' });
+    expect((await created).key).toBe('dark-mode');
+
+    const updated = firstValueFrom(
+      api.updateFlag('dark-mode', { environment: 'staging', killed: true }),
+    );
+    http.expectOne({ method: 'PATCH', url: '/api/flags/dark-mode' }).flush({ key: 'dark-mode' });
+    expect((await updated).key).toBe('dark-mode');
+  });
+
+  it("fails with the API's message", async () => {
+    const created = firstValueFrom(
+      api.createFlag({ key: 'x', name: 'x', description: '', type: 'boolean', enabledIn: [] }),
+    );
+
+    http
+      .expectOne('/api/flags')
+      .flush(
+        { statusCode: 409, message: 'A flag with the key "x" already exists.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+
+    await expect(created).rejects.toThrow('A flag with the key "x" already exists.');
+  });
+});
+
+function response(status: number, error: unknown, statusText = 'Bad Request') {
+  return new HttpErrorResponse({ status, statusText, error });
+}
+
+describe('apiErrorMessage', () => {
+  it('joins the problems of a body that failed validation', () => {
+    expect(apiErrorMessage(response(400, { message: ['name: Required', 'key: Invalid'] }))).toBe(
+      'name: Required · key: Invalid',
+    );
+  });
+
+  it('says when the API cannot be reached', () => {
+    expect(apiErrorMessage(response(0, null, ''))).toBe(
+      'The API could not be reached. Check that it is running.',
+    );
+  });
+
+  it('falls back to the status when the body says nothing', () => {
+    expect(apiErrorMessage(response(502, 'gateway', 'Bad Gateway'))).toBe(
+      'The API answered 502 Bad Gateway.',
+    );
+    expect(apiErrorMessage(new Error('x'))).toBe('Something went wrong. Try again.');
+  });
+});

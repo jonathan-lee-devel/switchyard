@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, inject } from '@angular/core';
+import { Injectable, InjectionToken, type Provider, inject } from '@angular/core';
 import {
   type CreateFlagDto,
   type EnvironmentDto,
@@ -12,9 +12,10 @@ import {
 } from '@switchyard/common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
+import { FLAGS_API } from './flags-api';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './time';
 
-/** How long the fake API takes to answer, so loading and saving states show. */
+/** How long the fake API takes to answer. Tests usually want 0. */
 export const FAKE_API_LATENCY_MS = new InjectionToken<number>('Fake API latency', {
   providedIn: 'root',
   factory: () => 250,
@@ -29,9 +30,9 @@ const ENVIRONMENTS: readonly EnvironmentDto[] = [
 const BOOLEAN_VALUES = [false, true];
 
 /**
- * A stand-in for the flags API that keeps its data in memory and answers after a short
- * delay. It applies the same rules the API will: unique keys, known environments, and
- * values only on variant flags. Data resets on reload.
+ * An in-memory stand-in for the flags API, seeded with the example flags from the
+ * design. It applies the API's main rules (unique keys, known environments, values
+ * only on variant flags) so tests can drive every screen without a server.
  */
 @Injectable({ providedIn: 'root' })
 export class FakeFlagsApi {
@@ -133,6 +134,14 @@ function onOutsideProduction(
     staging: { enabled: true, killedAt: null, strategy: { kind: 'everyone', serve } },
     production,
   };
+}
+
+/** Makes `FLAGS_API` the fake, answering after `latencyMs`. */
+export function provideFakeFlagsApi(latencyMs = 0): Provider[] {
+  return [
+    { provide: FAKE_API_LATENCY_MS, useValue: latencyMs },
+    { provide: FLAGS_API, useExisting: FakeFlagsApi },
+  ];
 }
 
 /** The example flags from the design, timed relative to `now`. */

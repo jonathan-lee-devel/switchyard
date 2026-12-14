@@ -6,13 +6,20 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { NAV_GROUPS } from './navigation';
+import { provideFakeFlagsApi } from './flags/fake-flags-api';
 
 describe('routes', () => {
   let httpTesting: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        // The flags page loads flags; these specs are about the shell, not that data.
+        provideFakeFlagsApi(),
+      ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
   });

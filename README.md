@@ -115,7 +115,9 @@ To target one package: `pnpm turbo run build --filter=@switchyard/api`, or `pnpm
 
 ## The admin portal
 
-`apps/web` is where you manage a self-hosted instance. So far it is the shell: a sidebar with Overview, Flags, Environments, SDK keys and Settings, breadcrumbs, and the instance's API status, polled every 30 seconds. The overview reads out the API's status and uptime and links to the setup steps. The other sections show empty states whose actions stay disabled until the API can create flags, environments and keys.
+`apps/web` is where you manage a self-hosted instance: a sidebar with Overview, Flags, Environments, SDK keys and Settings, breadcrumbs, and the instance's API status, polled every 30 seconds. The overview reads out the API's status and uptime and links to the setup steps.
+
+**Flags** is working: it lists flags per environment, with search, a strategy filter and on/off switches, and opens dialogs to create a flag, set up a gradual rollout, run an A/B test, edit targeting rules and pull the kill switch. It talks to the API through `FLAGS_API` (`HttpFlagsApi`); tests swap in the in-memory `FakeFlagsApi` with `provideFakeFlagsApi()`. Environments, SDK keys and Settings still show empty states whose actions stay disabled until the API can manage them.
 
 It uses the docs site's tokens and fonts more quietly: the pixel font only for the wordmark and page titles. Below 900px the sidebar becomes a drawer behind a menu button. The design is the "Admin Portal" page of the Switchyard design file.
 
