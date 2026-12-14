@@ -76,11 +76,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 11px 12px;
   font-family: var(--font-label);
-  font-size: 14px;
-  line-height: 18px;
-  letter-spacing: var(--tracking-wide);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 
   &:hover {
