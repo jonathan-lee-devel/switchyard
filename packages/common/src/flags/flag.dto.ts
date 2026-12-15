@@ -9,15 +9,6 @@ export type FlagType = (typeof FlagType)[keyof typeof FlagType];
 /** A value a flag can serve to an app. Boolean flags serve booleans, variant flags strings. */
 export type FlagValue = boolean | string;
 
-/** A place an app runs, such as staging. Every flag keeps its own state in each one. */
-export interface EnvironmentDto {
-  /** Stable identifier used in URLs and SDK keys, such as `production`. */
-  key: string;
-  name: string;
-  /** Changes here reach real users, so the admin marks them and asks for more care. */
-  production: boolean;
-}
-
 /** One stage of a gradual rollout: from `startsAt` on, `percentage` of users get the value. */
 export interface RolloutStepDto {
   /** 1 to 100. */

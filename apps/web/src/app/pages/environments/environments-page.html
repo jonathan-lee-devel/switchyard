@@ -1,0 +1,107 @@
+@let hasEnvironments = store.status() === 'ready' && store.environments().length > 0;
+
+<app-page-header
+  heading="Environments"
+  description="Each place your app runs. Every flag keeps its own state per environment, and apps subscribe to one environment's SSE stream."
+>
+  @if (hasEnvironments) {
+    <button type="button" class="btn btn--primary" (click)="openNew()">+ New environment</button>
+  }
+</app-page-header>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p class="notice" role="status">Loading environments…</p>
+  }
+  @case ('error') {
+    <div class="notice notice--error" role="alert">
+      <span>Could not load environments. {{ store.loadError() }}</span>
+      <button type="button" class="btn btn--sm" (click)="store.reload()">Retry</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!hasEnvironments) {
+      <app-empty-state
+        heading="No environments yet"
+        actionLabel="New environment"
+        [actionReady]="true"
+        (action)="openNew()"
+      >
+        Add one for each place your app runs, like development, staging and production. Then a flag
+        can be on in staging while it stays off for real users.
+      </app-empty-state>
+    } @else {
+      <section class="environments" aria-label="Environments">
+        <div class="table" role="table" aria-label="Environments">
+          <div class="envs-grid table__head" role="row">
+            <span role="columnheader">Environment</span>
+            <span role="columnheader">Flags on</span>
+            <span role="columnheader">SDK stream</span>
+            <span role="columnheader"><span class="visually-hidden">Actions</span></span>
+          </div>
+          @for (row of rows(); track row.env.key) {
+            <div class="envs-grid env" role="row">
+              <div class="env__name" role="cell">
+                <span class="env__title">
+                  {{ row.env.name }}
+                  @if (row.env.production) {
+                    <span class="production-tag">
+                      <span class="production-tag__dot" aria-hidden="true"></span>
+                      Production
+                    </span>
+                  }
+                </span>
+                <span class="env__key">{{ row.env.key }}</span>
+              </div>
+              <div class="env__flags" role="cell">
+                <span class="env__flags-top">
+                  <span class="env__count" [class.text-primary]="row.on > 0">
+                    {{ row.on }} of {{ row.total }}
+                  </span>
+                  <span class="env__note">{{ row.summary }}</span>
+                </span>
+                <app-meter
+                  [segments]="[{ percentage: row.share, color: 'var(--color-primary)' }]"
+                  [label]="row.on + ' of ' + row.total + ' flags on in ' + row.env.name"
+                />
+              </div>
+              <div class="stream" role="cell">
+                <code class="stream__path">{{ row.stream }}</code>
+                <button
+                  type="button"
+                  class="stream__copy"
+                  [attr.aria-label]="'Copy the ' + row.env.name + ' stream URL'"
+                  (click)="copyStream(row.env)"
+                >
+                  {{ copied() === row.env.key ? 'Copied' : 'Copy' }}
+                </button>
+              </div>
+              <div class="env__actions" role="cell">
+                <button
+                  type="button"
+                  class="btn btn--sm btn--danger env__delete"
+                  [attr.aria-label]="'Delete ' + row.env.name"
+                  (click)="openDelete(row.env)"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="footnote">
+          Point the Angular SDK at an environment's stream. It opens with a snapshot of every flag
+          there, then sends each change as it happens.
+        </p>
+      </section>
+    }
+  }
+}
+
+@if (dialog(); as open) {
+  @if (open.kind === 'new') {
+    <app-new-environment-dialog (closed)="closeDialog()" />
+  } @else if (deleting(); as env) {
+    <app-delete-environment-dialog [environment]="env" (closed)="closeDialog()" />
+  }
+}

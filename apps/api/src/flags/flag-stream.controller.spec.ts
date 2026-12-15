@@ -1,6 +1,7 @@
 import { NotFoundException, type MessageEvent } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { FlagDto } from '@switchyard/common';
+import { Subject } from 'rxjs';
 import { EnvironmentsService } from '../environments/environments.service.js';
 import { FlagEvents } from './flag-events.js';
 import { FlagStreamController, HEARTBEAT_MS } from './flag-stream.controller.js';
@@ -23,10 +24,12 @@ function flag(key: string, enabled: boolean): FlagDto {
 
 describe('FlagStreamController', () => {
   let events: FlagEvents;
+  let removed: Subject<string>;
   let resolveList: (flags: FlagDto[]) => void;
   let controller: FlagStreamController;
 
   beforeEach(async () => {
+    removed = new Subject<string>();
     const moduleRef = await Test.createTestingModule({
       controllers: [FlagStreamController],
       providers: [
@@ -45,7 +48,8 @@ describe('FlagStreamController', () => {
           provide: EnvironmentsService,
           useValue: {
             exists: (key: string) => Promise.resolve(key === 'production'),
-          } satisfies Pick<EnvironmentsService, 'exists'>,
+            removed$: removed.asObservable(),
+          } satisfies Pick<EnvironmentsService, 'exists' | 'removed$'>,
         },
       ],
     }).compile();
@@ -58,10 +62,14 @@ describe('FlagStreamController', () => {
 
   async function subscribe() {
     const received: MessageEvent[] = [];
-    const subscription = (await controller.stream('production')).subscribe((event) =>
-      received.push(event),
-    );
-    return { received, subscription };
+    let completed = false;
+    const subscription = (await controller.stream('production')).subscribe({
+      next: (event) => received.push(event),
+      complete: () => {
+        completed = true;
+      },
+    });
+    return { received, subscription, completed: () => completed };
   }
 
   it('holds a change made while the snapshot loads, and sends it after', async () => {
@@ -90,6 +98,17 @@ describe('FlagStreamController', () => {
     vi.advanceTimersByTime(HEARTBEAT_MS * 2);
 
     expect(received).toHaveLength(2);
+  });
+
+  it('ends the stream when its environment is deleted, and only then', async () => {
+    const { completed } = await subscribe();
+    resolveList([]);
+
+    removed.next('staging');
+    expect(completed()).toBe(false);
+
+    removed.next('production');
+    expect(completed()).toBe(true);
   });
 
   it('refuses an unknown environment before streaming', async () => {

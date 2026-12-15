@@ -1,6 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { CreateFlagDto, EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import type {
+  CreateEnvironmentDto,
+  CreateFlagDto,
+  EnvironmentDto,
+  FlagDto,
+  UpdateFlagDto,
+} from '@switchyard/common';
 import { type Observable, catchError, throwError } from 'rxjs';
 
 /**
@@ -13,6 +19,16 @@ export class HttpFlagsApi {
 
   listEnvironments(): Observable<EnvironmentDto[]> {
     return this.http.get<EnvironmentDto[]>('/api/environments').pipe(catchError(toApiError));
+  }
+
+  createEnvironment(body: CreateEnvironmentDto): Observable<EnvironmentDto> {
+    return this.http.post<EnvironmentDto>('/api/environments', body).pipe(catchError(toApiError));
+  }
+
+  deleteEnvironment(key: string): Observable<void> {
+    return this.http
+      .delete<void>(`/api/environments/${encodeURIComponent(key)}`)
+      .pipe(catchError(toApiError));
   }
 
   listFlags(): Observable<FlagDto[]> {

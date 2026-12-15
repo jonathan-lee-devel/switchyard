@@ -1,0 +1,93 @@
+import { Component, computed, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ENVIRONMENT_KEY_PATTERN } from '@switchyard/common';
+import { toFlagKey } from '../../flags/flag-serving';
+import { Field } from '../../ui/field';
+import { Modal } from '../../ui/modal';
+import { DialogForm } from '../flags/dialogs/dialog-form';
+import { DialogHint } from '../flags/dialogs/dialog-parts';
+
+/** Picks "all off" in the copy-from select, since a select's value is a string. */
+const ALL_OFF = '';
+
+/**
+ * Creates an environment: its name, a permanent key apps connect by, whether it is
+ * production, and the flag states it starts with.
+ */
+@Component({
+  selector: 'app-new-environment-dialog',
+  imports: [Modal, Field, FormsModule, DialogHint],
+  templateUrl: './new-environment-dialog.html',
+  styles: `
+    // Production is the red choice, as it is everywhere else in the admin.
+    .dialog-choice--production {
+      .dialog-choice__title {
+        color: var(--color-danger);
+      }
+
+      &:has(:checked) {
+        border-color: var(--color-danger);
+        background-color: color-mix(in srgb, var(--color-danger) 7%, transparent);
+
+        .dialog-choice__mark {
+          border-color: var(--color-danger);
+        }
+
+        .dialog-choice__mark::after {
+          background-color: var(--color-danger);
+        }
+      }
+    }
+  `,
+})
+export class NewEnvironmentDialog extends DialogForm {
+  protected readonly ALL_OFF = ALL_OFF;
+
+  protected readonly name = signal('');
+  protected readonly production = signal(false);
+  protected readonly copyFrom = signal(ALL_OFF);
+  protected readonly environments = this.store.environments;
+
+  /** The key follows the name until it is edited by hand. */
+  private readonly customKey = signal<string | null>(null);
+  protected readonly key = computed(() => this.customKey() ?? toFlagKey(this.name()));
+  protected readonly keyEdited = computed(() => this.customKey() !== null);
+
+  protected readonly copyHint = computed(() => {
+    const source = this.environments().find((env) => env.key === this.copyFrom());
+    return source
+      ? `Each flag starts as it is in ${source.name}: on or off, rollout and targeting included.`
+      : 'Every flag starts off here. Pick an environment instead to copy its flags.';
+  });
+
+  private readonly keyProblem = computed(() => {
+    const key = this.key();
+    if (!ENVIRONMENT_KEY_PATTERN.test(key)) {
+      return 'Keys use lowercase letters, digits and dashes, starting with a letter.';
+    }
+    return this.environments().some((env) => env.key === key)
+      ? `An environment with the key "${key}" already exists.`
+      : null;
+  });
+
+  protected readonly problem = computed(() =>
+    this.name().trim() ? this.keyProblem() : 'Give the environment a name.',
+  );
+
+  protected readonly showKeyProblem = computed(() => this.attempted() && !!this.keyProblem());
+
+  protected editKey(key: string): void {
+    this.customKey.set(key);
+  }
+
+  protected create(): void {
+    void this.submitWith(() =>
+      this.store.createEnvironment({
+        key: this.key(),
+        name: this.name().trim(),
+        production: this.production(),
+        copyFrom: this.copyFrom() === ALL_OFF ? null : this.copyFrom(),
+      }),
+    );
+  }
+}

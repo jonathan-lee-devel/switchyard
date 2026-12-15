@@ -1,0 +1,67 @@
+<app-modal heading="New environment" (dismissed)="closed.emit()" (submitted)="create()">
+  <p modalSubtitle>Every flag gets its own state here. Apps connect by the key.</p>
+
+  <div class="dialog-columns">
+    <label appField="Name">
+      <input
+        class="input"
+        autofocus
+        autocomplete="off"
+        placeholder="QA"
+        [(ngModel)]="name"
+        [attr.aria-invalid]="attempted() && !name().trim()"
+      />
+    </label>
+    <label appField="Key" [meta]="keyEdited() ? 'custom · permanent' : 'permanent'">
+      <input
+        class="input input--code"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="qa"
+        [ngModel]="key()"
+        (ngModelChange)="editKey($event)"
+        [attr.aria-invalid]="showKeyProblem()"
+      />
+    </label>
+  </div>
+
+  <fieldset appField="Kind">
+    <div class="dialog-choices">
+      <label class="dialog-choice">
+        <input type="radio" name="environment-kind" [value]="false" [(ngModel)]="production" />
+        <span class="dialog-choice__mark"></span>
+        <span class="dialog-choice__text">
+          <span class="dialog-choice__title">Standard</span>
+          <span class="dialog-choice__body">Changes don't reach real users.</span>
+        </span>
+      </label>
+      <label class="dialog-choice dialog-choice--production">
+        <input type="radio" name="environment-kind" [value]="true" [(ngModel)]="production" />
+        <span class="dialog-choice__mark"></span>
+        <span class="dialog-choice__text">
+          <span class="dialog-choice__title">Production</span>
+          <span class="dialog-choice__body">Real users. Marked red everywhere.</span>
+        </span>
+      </label>
+    </div>
+  </fieldset>
+
+  <label appField="Start flags from" [hint]="copyHint()">
+    <select class="select" [(ngModel)]="copyFrom">
+      <option [value]="ALL_OFF">All off</option>
+      @for (env of environments(); track env.key) {
+        <option [value]="env.key">Copy {{ env.name }}</option>
+      }
+    </select>
+  </label>
+
+  <app-dialog-hint modalHint [problem]="message()">
+    <span class="dialog-key">esc</span> to cancel
+  </app-dialog-hint>
+  <ng-container modalActions>
+    <button type="button" class="btn" (click)="closed.emit()">Cancel</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+      {{ saving() ? 'Creating…' : 'Create environment' }}
+    </button>
+  </ng-container>
+</app-modal>

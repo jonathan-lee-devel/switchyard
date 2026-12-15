@@ -9,6 +9,9 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
  */
 export type Database = PgAsyncDatabase<PgQueryResultHKT>;
 
+/** The database, or a transaction on it: both run the same queries. */
+export type Executor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
+
 /** SQL migrations made by `drizzle-kit generate`, at `apps/api/drizzle` from `src/` or `dist/`. */
 export const MIGRATIONS_FOLDER = join(import.meta.dirname, '../../drizzle');
 

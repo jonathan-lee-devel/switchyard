@@ -15,14 +15,13 @@ import {
   onValue,
 } from '@switchyard/common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
-import type { Database } from '../database/database.js';
+import type { Database, Executor } from '../database/database.js';
+import { isUniqueViolation } from '../database/errors.js';
 import { environments, flagStates, flags } from '../database/schema.js';
 import { FlagEvents } from './flag-events.js';
 import { strategyProblem } from './flag-rules.js';
 
 type FlagRow = typeof flags.$inferSelect;
-/** The database, or a transaction on it: both run the same queries. */
-type Executor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
 
 const BOOLEAN_VALUES: FlagValue[] = [false, true];
 
@@ -204,18 +203,4 @@ export class FlagsService {
 
 function conflict(key: string): ConflictException {
   return new ConflictException(`A flag with the key "${key}" already exists.`);
-}
-
-/** Postgres error 23505, which Drizzle wraps as the cause of its own error. */
-function isUniqueViolation(error: unknown): boolean {
-  for (
-    let current = error;
-    current instanceof Object;
-    current = (current as { cause?: unknown }).cause
-  ) {
-    if ('code' in current && current.code === '23505') {
-      return true;
-    }
-  }
-  return false;
 }

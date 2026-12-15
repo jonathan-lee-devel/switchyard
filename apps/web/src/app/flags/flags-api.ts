@@ -1,5 +1,11 @@
 import { InjectionToken, inject } from '@angular/core';
-import type { CreateFlagDto, EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import type {
+  CreateEnvironmentDto,
+  CreateFlagDto,
+  EnvironmentDto,
+  FlagDto,
+  UpdateFlagDto,
+} from '@switchyard/common';
 import type { Observable } from 'rxjs';
 import { HttpFlagsApi } from './http-flags-api';
 
@@ -7,6 +13,10 @@ import { HttpFlagsApi } from './http-flags-api';
 export interface FlagsApi {
   /** `GET /api/environments` */
   listEnvironments(): Observable<EnvironmentDto[]>;
+  /** `POST /api/environments` */
+  createEnvironment(body: CreateEnvironmentDto): Observable<EnvironmentDto>;
+  /** `DELETE /api/environments/:key` */
+  deleteEnvironment(key: string): Observable<void>;
   /** `GET /api/flags` */
   listFlags(): Observable<FlagDto[]>;
   /** `POST /api/flags` */

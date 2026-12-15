@@ -1,0 +1,216 @@
+.environments {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  container: environments / inline-size;
+}
+
+// Columns, shared by the header row and every environment row.
+.envs-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 400px) 112px;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--color-line);
+}
+
+.table__head {
+  padding-block: 14px;
+  border-bottom: 2px solid var(--color-line);
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.env {
+  padding-block: 18px;
+  border-bottom: 2px solid var(--color-line);
+}
+
+.env__name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.env__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.env__key {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-secondary-text);
+}
+
+.production-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border: 2px solid var(--color-danger);
+  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 12px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-danger);
+}
+
+.production-tag__dot {
+  width: 6px;
+  height: 6px;
+  background-color: currentColor;
+}
+
+.env__flags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.env__flags-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.env__count {
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.env__note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-muted);
+}
+
+.stream {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
+  border: 2px solid var(--color-line);
+  background-color: var(--color-surface);
+}
+
+.stream__path {
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream__copy {
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  font-family: var(--font-label);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.env__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.env__delete {
+  width: 100%;
+}
+
+.footnote {
+  max-width: 720px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-muted);
+}
+
+.notice {
+  padding-block: 24px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.notice--error {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 2px solid color-mix(in srgb, var(--color-danger) 50%, transparent);
+  color: var(--color-danger);
+}
+
+// Narrow tables move the stream onto its own line under the environment.
+@container environments (max-width: 900px) {
+  .envs-grid {
+    grid-template-columns: minmax(0, 1fr) 180px 112px;
+  }
+
+  .table__head > :nth-child(3) {
+    display: none;
+  }
+
+  .stream {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@container environments (max-width: 560px) {
+  .envs-grid {
+    grid-template-columns: minmax(0, 1fr) 112px;
+  }
+
+  .table__head > :nth-child(2) {
+    display: none;
+  }
+
+  .env__flags {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .stream {
+    grid-row: 3;
+  }
+}

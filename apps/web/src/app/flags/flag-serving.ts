@@ -76,6 +76,16 @@ export function environmentState(flag: FlagDto, environment: string): FlagEnviro
   );
 }
 
+/** `flag` without its state in the environment `key`. */
+export function withoutEnvironment(flag: FlagDto, key: string): FlagDto {
+  return {
+    ...flag,
+    environments: Object.fromEntries(
+      Object.entries(flag.environments).filter(([environment]) => environment !== key),
+    ),
+  };
+}
+
 export function formatValue(value: FlagValue): string {
   return String(value);
 }

@@ -383,6 +383,8 @@ function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
   const fake = TestBed.inject(FakeFlagsApi);
   return {
     listEnvironments: () => fake.listEnvironments(),
+    createEnvironment: (body) => fake.createEnvironment(body),
+    deleteEnvironment: (key) => fake.deleteEnvironment(key),
     listFlags: () => fake.listFlags(),
     createFlag: (body) => fake.createFlag(body),
     updateFlag: (key, body) => fake.updateFlag(key, body),

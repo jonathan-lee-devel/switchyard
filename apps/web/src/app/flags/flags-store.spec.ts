@@ -51,6 +51,31 @@ describe('FlagsStore', () => {
 
       expect(store.flags()[index]?.environments['production']?.enabled).toBe(true);
     });
+
+    it('adds a created environment, and reloads flags with their state in it', async () => {
+      await settle();
+
+      await store.createEnvironment({
+        key: 'qa',
+        name: 'QA',
+        production: false,
+        copyFrom: 'staging',
+      });
+      await settle();
+
+      expect(store.environments().at(-1)).toEqual({ key: 'qa', name: 'QA', production: false });
+      const flag = store.flags().find((candidate) => candidate.key === 'checkout-v2');
+      expect(flag?.environments['qa']).toEqual(flag?.environments['staging']);
+    });
+
+    it("drops a deleted environment, and each flag's state in it", async () => {
+      await settle();
+
+      await store.deleteEnvironment('staging');
+
+      expect(store.environments().map((env) => env.key)).toEqual(['development', 'production']);
+      expect(store.flags().every((flag) => !('staging' in flag.environments))).toBe(true);
+    });
   });
 
   it('reports an error when the list cannot load', async () => {

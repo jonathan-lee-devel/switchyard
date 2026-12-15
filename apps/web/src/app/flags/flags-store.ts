@@ -1,7 +1,14 @@
 import { Injectable, PendingTasks, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import type { CreateFlagDto, EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import type {
+  CreateEnvironmentDto,
+  CreateFlagDto,
+  EnvironmentDto,
+  FlagDto,
+  UpdateFlagDto,
+} from '@switchyard/common';
 import { type Observable, firstValueFrom } from 'rxjs';
+import { withoutEnvironment } from './flag-serving';
 import { FLAGS_API } from './flags-api';
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
@@ -67,6 +74,28 @@ export class FlagsStore {
       (flags ?? []).map((candidate) => (candidate.key === key ? flag : candidate)),
     );
     return flag;
+  }
+
+  /**
+   * Adds an environment, then reloads the flags, which the API gave a state in it
+   * (copied, or off).
+   */
+  async createEnvironment(body: CreateEnvironmentDto): Promise<EnvironmentDto> {
+    const environment = await this.request(this.api.createEnvironment(body));
+    this.environmentsResource.update((environments) => [...(environments ?? []), environment]);
+    this.flagsResource.reload();
+    return environment;
+  }
+
+  /** Deletes an environment, and every flag's state in it. */
+  async deleteEnvironment(key: string): Promise<void> {
+    await this.request(this.api.deleteEnvironment(key));
+    this.environmentsResource.update((environments) =>
+      (environments ?? []).filter((env) => env.key !== key),
+    );
+    this.flagsResource.update((flags) =>
+      (flags ?? []).map((flag) => withoutEnvironment(flag, key)),
+    );
   }
 
   /** Awaits one answer, holding the app unstable meanwhile so tests and SSR wait for it. */

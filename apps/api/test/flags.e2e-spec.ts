@@ -14,7 +14,7 @@ describe('Flags API (e2e)', () => {
   let app: NestNodeApplication;
   let cookie: string;
 
-  const request = (method: 'GET' | 'POST' | 'PATCH', url: string, payload?: object) =>
+  const request = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) =>
     app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) });
 
   beforeEach(async () => {
@@ -35,6 +35,33 @@ describe('Flags API (e2e)', () => {
       { key: 'staging', name: 'Staging', production: false },
       { key: 'production', name: 'Production', production: true },
     ] satisfies EnvironmentDto[]);
+  });
+
+  it('creates an environment copied from another, and deletes it', async () => {
+    await request('POST', '/api/flags', darkMode);
+
+    const created = await request('POST', '/api/environments', {
+      key: 'qa',
+      name: 'QA',
+      production: false,
+      copyFrom: 'development',
+    });
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toEqual({ key: 'qa', name: 'QA', production: false });
+    const flag = (await request('GET', '/api/flags/dark-mode')).json<FlagDto>();
+    expect(flag.environments['qa']?.enabled).toBe(true);
+
+    expect((await request('DELETE', '/api/environments/qa')).statusCode).toBe(204);
+    expect((await request('DELETE', '/api/environments/qa')).statusCode).toBe(404);
+    expect((await request('GET', '/api/environments')).json<EnvironmentDto[]>()).toHaveLength(3);
+  });
+
+  it('answers 400 for an invalid environment key and 409 for a taken one', async () => {
+    const invalid = await request('POST', '/api/environments', { key: 'QA env', name: 'QA' });
+    expect(invalid.statusCode).toBe(400);
+
+    const taken = await request('POST', '/api/environments', { key: 'staging', name: 'Staging' });
+    expect(taken.statusCode).toBe(409);
   });
 
   it('creates, lists, reads and changes a flag', async () => {

@@ -1,6 +1,8 @@
 import { Injectable, InjectionToken, type Provider, inject } from '@angular/core';
 import {
+  type CreateEnvironmentDto,
   type CreateFlagDto,
+  ENVIRONMENT_KEY_PATTERN,
   type EnvironmentDto,
   FLAG_KEY_PATTERN,
   type FlagDto,
@@ -12,6 +14,7 @@ import {
 } from '@switchyard/common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
+import { withoutEnvironment } from './flag-serving';
 import { FLAGS_API } from './flags-api';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './time';
 
@@ -21,7 +24,7 @@ export const FAKE_API_LATENCY_MS = new InjectionToken<number>('Fake API latency'
   factory: () => 250,
 });
 
-const ENVIRONMENTS: readonly EnvironmentDto[] = [
+const SEED_ENVIRONMENTS: readonly EnvironmentDto[] = [
   { key: 'development', name: 'Development', production: false },
   { key: 'staging', name: 'Staging', production: false },
   { key: 'production', name: 'Production', production: true },
@@ -38,10 +41,54 @@ const BOOLEAN_VALUES = [false, true];
 export class FakeFlagsApi {
   private readonly now = inject(CLOCK);
   private readonly latency = inject(FAKE_API_LATENCY_MS);
+  private environments: EnvironmentDto[] = [...SEED_ENVIRONMENTS];
   private flags: FlagDto[] = seedFlags(this.now());
 
   listEnvironments(): Observable<EnvironmentDto[]> {
-    return this.respond(() => [...ENVIRONMENTS]);
+    return this.respond(() => this.environments);
+  }
+
+  createEnvironment(body: CreateEnvironmentDto): Observable<EnvironmentDto> {
+    return this.respond(() => {
+      if (!ENVIRONMENT_KEY_PATTERN.test(body.key)) {
+        throw new Error(`"${body.key}" is not a valid key.`);
+      }
+      if (this.environments.some((env) => env.key === body.key)) {
+        throw new Error(`An environment with the key "${body.key}" already exists.`);
+      }
+      const source = body.copyFrom;
+      if (source !== null && !this.environments.some((env) => env.key === source)) {
+        throw new Error(`There is no environment "${source}" to copy.`);
+      }
+      const environment: EnvironmentDto = {
+        key: body.key,
+        name: body.name.trim(),
+        production: body.production,
+      };
+      this.environments = [...this.environments, environment];
+      this.flags = this.flags.map((flag) => ({
+        ...flag,
+        environments: {
+          ...flag.environments,
+          [body.key]: (source !== null && flag.environments[source]) || {
+            enabled: false,
+            killedAt: null,
+            strategy: { kind: 'everyone', serve: onValue(flag) },
+          },
+        },
+      }));
+      return environment;
+    });
+  }
+
+  deleteEnvironment(key: string): Observable<void> {
+    return this.respond(() => {
+      if (!this.environments.some((env) => env.key === key)) {
+        throw new Error(`There is no environment "${key}".`);
+      }
+      this.environments = this.environments.filter((env) => env.key !== key);
+      this.flags = this.flags.map((flag) => withoutEnvironment(flag, key));
+    });
   }
 
   listFlags(): Observable<FlagDto[]> {
@@ -70,7 +117,7 @@ export class FakeFlagsApi {
         createdAt: stamp,
         updatedAt: stamp,
         environments: Object.fromEntries(
-          ENVIRONMENTS.map((env): [string, FlagEnvironmentStateDto] => [
+          this.environments.map((env): [string, FlagEnvironmentStateDto] => [
             env.key,
             {
               enabled: body.enabledIn.includes(env.key),
