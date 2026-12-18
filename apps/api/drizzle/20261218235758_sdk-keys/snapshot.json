@@ -1,0 +1,222 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bc5261fc-87a6-46bc-a4b0-3a889c7b9679",
+  "prevIds": ["91020143-6dec-4384-a553-0962e1f264cc"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "sdk_keys"],
+      "writes": [
+        "s|tbl|public.sdk_keys",
+        "n|tbl|public.sdk_keys",
+        "e|tbl|public.sdk_keys",
+        "n|rel|public.sdk_keys",
+        "n|type|public.sdk_keys",
+        "n|rel|public.sdk_keys_pkey",
+        "n|rel|public.sdk_keys_key_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "sdk_keys", "sdk_keys_environment_key_idx"],
+      "writes": [
+        "s|idx|public.sdk_keys_environment_key_idx",
+        "n|idx|public.sdk_keys_environment_key_idx",
+        "e|idx|public.sdk_keys_environment_key_idx",
+        "n|rel|public.sdk_keys_environment_key_idx"
+      ],
+      "reads": ["n|tbl|public.sdk_keys", "n|sch|public", "n|col|public.sdk_keys.environment_key"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "sdk_keys"],
+      "writes": [
+        "s|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "n|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "e|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "n|con|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sdk_keys",
+        "n|sch|public",
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|col|public.sdk_keys.environment_key",
+        "n|col|public.environments.key",
+        "e|uniqueness|public.environments.key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sdk_keys",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "environment_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_environment_key_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "environment_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_environment_key_environments_key_fkey",
+        "nameExplicit": false,
+        "columns": ["environment_key"],
+        "schemaTo": "public",
+        "tableTo": "environments",
+        "columnsTo": ["key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_key_key",
+        "nameExplicit": false,
+        "columns": ["key"],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}

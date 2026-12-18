@@ -50,6 +50,28 @@ export const flagStates = pgTable(
   (table) => [primaryKey({ columns: [table.flagKey, table.environmentKey] })],
 );
 
+/**
+ * Keys apps' SDKs connect with, each reading one environment's flags. The key itself is
+ * stored, not only its hash: SDK keys ship inside apps, so they are public, and the admin
+ * can show one again. Deleting a row revokes the key.
+ */
+export const sdkKeys = pgTable(
+  'sdk_keys',
+  {
+    /** The key's public id: the middle part of `sysdk_<id>_<secret>`. */
+    id: text('id').primaryKey(),
+    environmentKey: text('environment_key')
+      .notNull()
+      .references(() => environments.key, { onDelete: 'cascade', onUpdate: 'cascade' }),
+    name: text('name').notNull(),
+    key: text('key').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Last time an app connected with the key, updated at most once a minute. */
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+  },
+  (table) => [index('sdk_keys_environment_key_idx').on(table.environmentKey)],
+);
+
 /** People who can sign in to the admin portal. */
 export const users = pgTable('users', {
   id: text('id')
