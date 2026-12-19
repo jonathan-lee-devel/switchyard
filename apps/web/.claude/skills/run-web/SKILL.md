@@ -33,12 +33,12 @@ pnpm --filter @switchyard/api db:up
 
 ## 2. Start a side admin server (recommended)
 
-Start your own admin dev server on :4400, next to the user's. It uses the same API
-through the proxy. `--prebundle=false` stops it from serving a stale copy of
-`@switchyard/common` (see Gotchas). Run it in the background, then poll:
+Start your own admin dev server on :4400, next to the user's, so you see your
+changes without touching theirs. It uses the same API through the proxy. Run it in
+the background, then poll:
 
 ```bash
-pnpm exec ng serve --port 4400 --prebundle=false
+pnpm exec ng serve --port 4400
 until curl -sf http://localhost:4400 >/dev/null; do sleep 1; done
 ```
 
@@ -87,14 +87,15 @@ open them and look. The driver stops at the first failure, and then saves
 
 ## Gotchas
 
-- **The user's :4200 server can serve an old `@switchyard/common`.** Vite pre-bundles
-  the workspace package once. After a change adds an export to `packages/common`, a
-  long-running `ng serve` fails with `does not provide an export named …` from
-  `.angular/cache/…/vite/deps/@switchyard_common.js`. Through the driver, `nav` lands
-  on `/` instead of the page and `wait-for` times out, then the console errors name
-  the export. Tests and `pnpm check` still pass. Use the side server from step 2, and
-  tell the user to restart `pnpm dev` (clearing `.angular/cache` if a restart isn't
-  enough). Don't kill their server.
+- **`@switchyard/common` is not pre-bundled.** `angular.json` excludes it from
+  Vite's pre-bundling (`prebundle.exclude`), so a running server serves
+  `packages/common/dist`, which `pnpm dev` rebuilds on change, and picks up new
+  exports without a restart. Before that setting (2026-12-19), a long-running
+  `ng serve` kept the package as it was at startup and failed with `does not provide
+an export named …` from `.angular/cache/…/vite/deps/@switchyard_common.js`: the
+  sidebar did nothing, and `nav` landed on `/`. If that error shows up, the user's
+  server started before the setting, or common's `dev` watcher isn't running: ask
+  them to restart `pnpm dev`. Don't kill their server.
 - **Sign-in is limited to 5 a minute per client, then a 5-minute wait.** The driver
   saves the session to `$TMPDIR/switchyard-run-web/session.json` and reuses it, so it
   signs in only once. Cookies are per host, not per port, so a session from :4400
@@ -121,5 +122,5 @@ tests. `pnpm test` in `apps/web` runs only the admin's Vitest suite.
 - `Unexpected token "" while parsing css selector "button:has-text("+"`: an old
   version of the driver split lines on spaces. The current one takes the rest of the
   line as the selector. Put values after `::`.
-- `nav` prints `http://localhost:4200/` for a deeper path and nothing renders: this is
-  the stale-`@switchyard/common` gotcha above. Use the side server.
+- `nav` prints `http://localhost:4200/` for a deeper path and nothing renders: see the
+  `@switchyard/common` gotcha above.

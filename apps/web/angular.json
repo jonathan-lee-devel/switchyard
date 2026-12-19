@@ -68,7 +68,10 @@
           "defaultConfiguration": "development",
           "options": {
             "proxyConfig": "proxy.conf.json",
-            "port": 4200
+            "port": 4200,
+            "prebundle": {
+              "exclude": ["@switchyard/common"]
+            }
           }
         },
         "test": {
