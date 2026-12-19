@@ -1,12 +1,13 @@
 import { PGlite } from '@electric-sql/pglite';
 import { NotFoundException } from '@nestjs/common';
 import { SDK_KEY_PATTERN, type SdkKeyDto } from '@switchyard/common';
+import { eq } from 'drizzle-orm';
 import { firstValueFrom } from 'rxjs';
 import { createTestDatabase } from '../../test/test-database.js';
 import type { Database } from '../database/database.js';
 import { sdkKeys } from '../database/schema.js';
 import { EnvironmentsService } from '../environments/environments.service.js';
-import { SdkKeysService, generateSdkKey } from './sdk-keys.service.js';
+import { LAST_USED_PRECISION_MS, SdkKeysService, generateSdkKey } from './sdk-keys.service.js';
 
 describe('generateSdkKey', () => {
   it('makes a sysdk key whose middle part is its id', () => {
@@ -38,6 +39,19 @@ describe('SdkKeysService', () => {
 
   afterEach(() => client.close());
 
+  /** Gives a key another creation time. */
+  async function dated(id: string, iso: string): Promise<void> {
+    await db
+      .update(sdkKeys)
+      .set({ createdAt: new Date(iso) })
+      .where(eq(sdkKeys.id, id));
+  }
+
+  /** When the first staging key was last used. */
+  async function lastUsed(): Promise<string | null | undefined> {
+    return (await service.list('staging'))[0]?.lastUsedAt;
+  }
+
   describe('create', () => {
     it('issues a key for the environment, never used yet', async () => {
       const created = await service.create('staging', { name: 'Web app' });
@@ -63,11 +77,18 @@ describe('SdkKeysService', () => {
 
   describe('list', () => {
     it("lists only the environment's keys, oldest first, with the whole key each time", async () => {
-      const first = await service.create('staging', { name: 'Web app' });
-      const second = await service.create('staging', { name: 'Mobile app' });
+      const newer = await service.create('staging', { name: 'Web app' });
+      const older = await service.create('staging', { name: 'Mobile app' });
       await service.create('production', { name: 'Web app' });
+      // Set apart: PGlite's clock has millisecond precision, so keys created back to back
+      // can share a creation time. Inserted second, `older` proves the order is by time.
+      await dated(newer.id, '2026-12-19T10:00:00.000Z');
+      await dated(older.id, '2026-12-18T10:00:00.000Z');
 
-      expect(await service.list('staging')).toEqual([first, second]);
+      expect(await service.list('staging')).toEqual([
+        { ...older, createdAt: '2026-12-18T10:00:00.000Z' },
+        { ...newer, createdAt: '2026-12-19T10:00:00.000Z' },
+      ]);
     });
 
     it('is empty for an environment without keys', async () => {
@@ -76,6 +97,47 @@ describe('SdkKeysService', () => {
 
     it('refuses an environment that does not exist', async () => {
       await expect(service.list('qa')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('findForAuth', () => {
+    it('reads the key and its environment by id', async () => {
+      const created = await service.create('staging', { name: 'Web app' });
+
+      expect(await service.findForAuth(created.id)).toEqual({
+        id: created.id,
+        key: created.key,
+        environment: 'staging',
+      });
+    });
+
+    it('is undefined for a key that is unknown or revoked', async () => {
+      const created = await service.create('staging', { name: 'Web app' });
+      await service.revoke('staging', created.id);
+
+      expect(await service.findForAuth(created.id)).toBeUndefined();
+      expect(await service.findForAuth('0123456789abcdef')).toBeUndefined();
+    });
+  });
+
+  describe('touch', () => {
+    it('records the first use, then at most one a minute', async () => {
+      const { id } = await service.create('staging', { name: 'Web app' });
+      const first = new Date('2026-12-19T10:00:00.000Z');
+
+      await service.touch(id, first);
+      expect(await lastUsed()).toBe(first.toISOString());
+
+      await service.touch(id, new Date(first.getTime() + LAST_USED_PRECISION_MS));
+      expect(await lastUsed()).toBe(first.toISOString());
+
+      const later = new Date(first.getTime() + LAST_USED_PRECISION_MS + 1);
+      await service.touch(id, later);
+      expect(await lastUsed()).toBe(later.toISOString());
+    });
+
+    it('does nothing for a key that is gone', async () => {
+      await expect(service.touch('0123456789abcdef')).resolves.toBeUndefined();
     });
   });
 

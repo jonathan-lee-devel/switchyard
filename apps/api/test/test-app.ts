@@ -1,3 +1,4 @@
+import type { Type } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import {
@@ -20,11 +21,13 @@ class TestDatabaseConnector extends DatabaseConnector {
 /**
  * The whole API, set up as in production but on a fresh in-process Postgres, with
  * `TEST_ADMIN` as its first admin. Passwords hash at a lower cost, to keep tests fast.
+ * `controllers` adds test-only routes, under the same guards as the real ones.
  */
 export async function createTestApp(
   adapterOptions: NodeAdapterOptions = {},
+  { controllers = [] }: { controllers?: Type[] } = {},
 ): Promise<NestNodeApplication> {
-  const moduleFixture = await Test.createTestingModule({ imports: [AppModule] })
+  const moduleFixture = await Test.createTestingModule({ imports: [AppModule], controllers })
     .overrideProvider(DatabaseConnector)
     .useClass(TestDatabaseConnector)
     .overrideProvider(PasswordHasher)

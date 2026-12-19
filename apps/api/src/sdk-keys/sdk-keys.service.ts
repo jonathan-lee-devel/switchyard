@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { type CreateSdkKeyDto, SDK_KEY_PREFIX, type SdkKeyDto } from '@switchyard/common';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
 import { type Observable, Subject } from 'rxjs';
 import type { Database } from '../database/database.js';
 import { isForeignKeyViolation } from '../database/errors.js';
@@ -10,6 +10,16 @@ import { sdkKeys } from '../database/schema.js';
 import { EnvironmentsService } from '../environments/environments.service.js';
 
 type SdkKeyRow = typeof sdkKeys.$inferSelect;
+
+/** How stale `lastUsedAt` may get, so a busy key is not written on every request. */
+export const LAST_USED_PRECISION_MS = 60_000;
+
+/** What signing an app in needs of a key. */
+export interface StoredSdkKey {
+  id: string;
+  key: string;
+  environment: string;
+}
 
 function toDto(row: SdkKeyRow): SdkKeyDto {
   return {
@@ -72,6 +82,32 @@ export class SdkKeysService {
     } catch (error) {
       throw isForeignKeyViolation(error) ? noEnvironment(environment) : error;
     }
+  }
+
+  /** The key with this id, for signing an app in, or undefined when there is none. */
+  async findForAuth(id: string): Promise<StoredSdkKey | undefined> {
+    const [row] = await this.db
+      .select({ id: sdkKeys.id, key: sdkKeys.key, environment: sdkKeys.environmentKey })
+      .from(sdkKeys)
+      .where(eq(sdkKeys.id, id));
+    return row;
+  }
+
+  /**
+   * Records that an app used the key. Writes only when `lastUsedAt` is unset or more than
+   * `LAST_USED_PRECISION_MS` old, in the same statement, so concurrent requests need no lock.
+   */
+  async touch(id: string, now = new Date()): Promise<void> {
+    const staleBefore = new Date(now.getTime() - LAST_USED_PRECISION_MS);
+    await this.db
+      .update(sdkKeys)
+      .set({ lastUsedAt: now })
+      .where(
+        and(
+          eq(sdkKeys.id, id),
+          or(isNull(sdkKeys.lastUsedAt), lt(sdkKeys.lastUsedAt, staleBefore)),
+        ),
+      );
   }
 
   /** Deletes a key, which stops it working, and closes the streams opened with it. */

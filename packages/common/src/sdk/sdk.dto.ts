@@ -14,7 +14,7 @@ export interface SdkKeyDto {
   key: string;
   /** ISO-8601. */
   createdAt: string;
-  /** ISO-8601 time an app last connected with the key, to the minute, or null for never. */
+  /** ISO-8601 time an app last used the key, up to a minute behind, or null for never. */
   lastUsedAt: string | null;
 }
 
