@@ -7,12 +7,14 @@ import {
   type ServingKind,
   describeServing,
   environmentState,
+  inEnvironment,
 } from '../../flags/flag-serving';
 import { FlagsStore, describeError } from '../../flags/flags-store';
 import { EmptyState } from '../../ui/empty-state';
 import { PageHeader } from '../../ui/page-header';
 import { PixelIcon } from '../../ui/pixel-icon';
 import { AbTestDialog } from './dialogs/ab-test-dialog';
+import { DeleteFlagDialog } from './dialogs/delete-flag-dialog';
 import { KillDialog } from './dialogs/kill-dialog';
 import { NewFlagDialog } from './dialogs/new-flag-dialog';
 import { RolloutDialog } from './dialogs/rollout-dialog';
@@ -35,7 +37,10 @@ const FILTERS: readonly { readonly value: StrategyFilter; readonly label: string
   { value: 'killed', label: 'Killed' },
 ];
 
-/** Lists flags in one environment and opens the dialogs that create and change them. */
+/**
+ * Lists the flags in one environment and opens the dialogs that create, change and
+ * delete them.
+ */
 @Component({
   selector: 'app-flags-page',
   imports: [
@@ -50,6 +55,7 @@ const FILTERS: readonly { readonly value: StrategyFilter; readonly label: string
     AbTestDialog,
     TargetingDialog,
     KillDialog,
+    DeleteFlagDialog,
   ],
   templateUrl: './flags-page.html',
   styleUrl: './flags-page.scss',
@@ -75,6 +81,12 @@ export class FlagsPage {
     this.store.environments().find((env) => env.key === this.environmentKey()),
   );
 
+  /** The flags in the selected environment. */
+  protected readonly environmentFlags = computed(() => {
+    const key = this.environmentKey();
+    return this.store.flags().filter((flag) => inEnvironment(flag, key));
+  });
+
   protected readonly rows = computed(() => {
     const environment = this.environment();
     if (!environment) {
@@ -83,8 +95,7 @@ export class FlagsPage {
     const query = this.query().trim().toLowerCase();
     const filter = this.filter();
     const now = this.now();
-    return this.store
-      .flags()
+    return this.environmentFlags()
       .filter(
         (flag) => !query || flag.key.includes(query) || flag.name.toLowerCase().includes(query),
       )

@@ -16,6 +16,10 @@ const ICONS = {
   },
   up: { box: '0 0 5 3', d: 'M2 0h1v1h-1zM1 1h3v1h-3zM0 2h5v1h-5z' },
   down: { box: '0 0 5 3', d: 'M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z' },
+  trash: {
+    box: '0 0 7 7',
+    d: 'M2 0h3v1h-3zM0 1h7v1h-7zM1 2h1v5h-1zM3 2h1v4h-1zM5 2h1v5h-1zM2 6h3v1h-3z',
+  },
 } as const;
 
 export type PixelIconName = keyof typeof ICONS;

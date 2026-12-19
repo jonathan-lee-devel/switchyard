@@ -28,6 +28,8 @@ export interface FlagsApi {
   createFlag(body: CreateFlagDto): Observable<FlagDto>;
   /** `PATCH /api/flags/:key` */
   updateFlag(key: string, body: UpdateFlagDto): Observable<FlagDto>;
+  /** `DELETE /api/flags/:key/environments/:environment` */
+  removeFlag(key: string, environment: string): Observable<void>;
   /** `GET /api/environments/:environment/sdk-keys` */
   listSdkKeys(environment: string): Observable<SdkKeyDto[]>;
   /** `POST /api/environments/:environment/sdk-keys` */

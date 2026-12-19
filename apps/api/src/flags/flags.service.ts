@@ -82,7 +82,7 @@ export class FlagsService {
     };
   }
 
-  /** Creates a flag that is on in `enabledIn` and off in every other environment. */
+  /** Creates a flag in every environment: on in `enabledIn` and off in the others. */
   async create(body: CreateFlagDto): Promise<FlagDto> {
     return this.published(await this.insert(body));
   }
@@ -90,6 +90,32 @@ export class FlagsService {
   /** Changes a flag in one environment: on or off, its kill switch, its strategy or its values. */
   async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
     return this.published(await this.change(key, body));
+  }
+
+  /**
+   * Takes a flag out of one environment, deleting its state there, and deletes the flag
+   * itself once no environment has it. Tells that environment's stream once committed.
+   */
+  async removeFromEnvironment(key: string, environment: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await this.findRow(tx, key, { lock: true });
+      const deleted = await tx
+        .delete(flagStates)
+        .where(and(eq(flagStates.flagKey, key), eq(flagStates.environmentKey, environment)))
+        .returning({ key: flagStates.flagKey });
+      if (deleted.length === 0) {
+        throw await notInEnvironment(tx, key, environment);
+      }
+      const [left] = await tx
+        .select({ key: flagStates.flagKey })
+        .from(flagStates)
+        .where(eq(flagStates.flagKey, key))
+        .limit(1);
+      if (!left) {
+        await tx.delete(flags).where(eq(flags.key, key));
+      }
+    });
+    this.events.publishRemoval({ key, environment });
   }
 
   /** Tells the stream about a change once it is committed, and hands the flag back. */
@@ -102,6 +128,9 @@ export class FlagsService {
     try {
       return await this.db.transaction(async (tx) => {
         const envs = await tx.select({ key: environments.key }).from(environments);
+        if (envs.length === 0) {
+          throw new BadRequestException('Create an environment before adding flags.');
+        }
         const unknown = body.enabledIn.find((key) => !envs.some((env) => env.key === key));
         if (unknown !== undefined) {
           throw new BadRequestException(`There is no environment "${unknown}".`);
@@ -128,16 +157,14 @@ export class FlagsService {
             updatedAt: now,
           })
           .returning();
-        if (envs.length > 0) {
-          await tx.insert(flagStates).values(
-            envs.map((env) => ({
-              flagKey: body.key,
-              environmentKey: env.key,
-              enabled: body.enabledIn.includes(env.key),
-              strategy: { kind: 'everyone' as const, serve: onValue({ values }) },
-            })),
-          );
-        }
+        await tx.insert(flagStates).values(
+          envs.map((env) => ({
+            flagKey: body.key,
+            environmentKey: env.key,
+            enabled: body.enabledIn.includes(env.key),
+            strategy: { kind: 'everyone' as const, serve: onValue({ values }) },
+          })),
+        );
         const [flag] = await this.withStates(tx, [row]);
         return flag;
       });
@@ -153,7 +180,7 @@ export class FlagsService {
       const states = await tx.select().from(flagStates).where(eq(flagStates.flagKey, key));
       const state = states.find((candidate) => candidate.environmentKey === body.environment);
       if (!state) {
-        throw new BadRequestException(`There is no environment "${body.environment}".`);
+        throw await notInEnvironment(tx, key, body.environment);
       }
       if (body.values && row.type !== FlagType.Variants) {
         throw new BadRequestException('Only variant flags have editable values.');
@@ -238,6 +265,24 @@ export class FlagsService {
       ),
     }));
   }
+}
+
+/**
+ * The error for a flag with no state in `environment`: a bad request when the
+ * environment does not exist, and not found when it does but the flag is not in it.
+ */
+async function notInEnvironment(
+  db: Executor,
+  key: string,
+  environment: string,
+): Promise<BadRequestException | NotFoundException> {
+  const [found] = await db
+    .select({ key: environments.key })
+    .from(environments)
+    .where(eq(environments.key, environment));
+  return found
+    ? new NotFoundException(`The flag "${key}" is not in the environment "${environment}".`)
+    : new BadRequestException(`There is no environment "${environment}".`);
 }
 
 function conflict(key: string): ConflictException {

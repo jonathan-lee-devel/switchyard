@@ -1,4 +1,4 @@
-/** A place an app runs, such as staging. Every flag keeps its own state in each one. */
+/** A place an app runs, such as staging. Each flag in it keeps its own state there. */
 export interface EnvironmentDto {
   /** Stable identifier used in URLs and SDK keys, such as `production`. */
   key: string;
@@ -14,8 +14,8 @@ export interface CreateEnvironmentDto {
   name: string;
   production: boolean;
   /**
-   * An environment whose flag states the new one starts with: each flag's on/off, kill
-   * switch and strategy. Null starts every flag off.
+   * An environment whose flags the new one starts with, each with its on/off, kill
+   * switch and strategy. Null starts the new environment with no flags.
    */
   copyFrom: string | null;
 }

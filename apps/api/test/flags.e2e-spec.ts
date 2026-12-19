@@ -56,6 +56,31 @@ describe('Flags API (e2e)', () => {
     expect((await request('GET', '/api/environments')).json<EnvironmentDto[]>()).toHaveLength(3);
   });
 
+  it('creates an environment with no flags unless it copies one', async () => {
+    await request('POST', '/api/flags', darkMode);
+
+    await request('POST', '/api/environments', { key: 'qa', name: 'QA', production: false });
+
+    const flag = (await request('GET', '/api/flags/dark-mode')).json<FlagDto>();
+    expect(Object.keys(flag.environments)).toEqual(['development', 'staging', 'production']);
+  });
+
+  it('removes a flag from one environment, then deletes it with the last', async () => {
+    await request('POST', '/api/flags', darkMode);
+
+    const removed = await request('DELETE', '/api/flags/dark-mode/environments/staging');
+    expect(removed.statusCode).toBe(204);
+    const flag = (await request('GET', '/api/flags/dark-mode')).json<FlagDto>();
+    expect(Object.keys(flag.environments)).toEqual(['development', 'production']);
+    expect((await request('DELETE', '/api/flags/dark-mode/environments/staging')).statusCode).toBe(
+      404,
+    );
+
+    await request('DELETE', '/api/flags/dark-mode/environments/development');
+    await request('DELETE', '/api/flags/dark-mode/environments/production');
+    expect((await request('GET', '/api/flags/dark-mode')).statusCode).toBe(404);
+  });
+
   it('answers 400 for an invalid environment key and 409 for a taken one', async () => {
     const invalid = await request('POST', '/api/environments', { key: 'QA env', name: 'QA' });
     expect(invalid.statusCode).toBe(400);

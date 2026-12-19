@@ -7,12 +7,12 @@ import { Modal } from '../../ui/modal';
 import { DialogForm } from '../flags/dialogs/dialog-form';
 import { DialogHint } from '../flags/dialogs/dialog-parts';
 
-/** Picks "all off" in the copy-from select, since a select's value is a string. */
-const ALL_OFF = '';
+/** Picks "no flags" in the copy-from select, since a select's value is a string. */
+const NO_FLAGS = '';
 
 /**
  * Creates an environment: its name, a permanent key apps connect by, whether it is
- * production, and the flag states it starts with.
+ * production, and whether it starts with a copy of another environment's flags.
  */
 @Component({
   selector: 'app-new-environment-dialog',
@@ -41,11 +41,11 @@ const ALL_OFF = '';
   `,
 })
 export class NewEnvironmentDialog extends DialogForm {
-  protected readonly ALL_OFF = ALL_OFF;
+  protected readonly NO_FLAGS = NO_FLAGS;
 
   protected readonly name = signal('');
   protected readonly production = signal(false);
-  protected readonly copyFrom = signal(ALL_OFF);
+  protected readonly copyFrom = signal(NO_FLAGS);
   protected readonly environments = this.store.environments;
 
   /** The key follows the name until it is edited by hand. */
@@ -56,8 +56,8 @@ export class NewEnvironmentDialog extends DialogForm {
   protected readonly copyHint = computed(() => {
     const source = this.environments().find((env) => env.key === this.copyFrom());
     return source
-      ? `Each flag starts as it is in ${source.name}: on or off, rollout and targeting included.`
-      : 'Every flag starts off here. Pick an environment instead to copy its flags.';
+      ? `Starts with every flag in ${source.name}, as it is there: on or off, rollout and targeting included.`
+      : 'Starts with no flags. Pick an environment instead to copy its flags.';
   });
 
   private readonly keyProblem = computed(() => {
@@ -86,7 +86,7 @@ export class NewEnvironmentDialog extends DialogForm {
         key: this.key(),
         name: this.name().trim(),
         production: this.production(),
-        copyFrom: this.copyFrom() === ALL_OFF ? null : this.copyFrom(),
+        copyFrom: this.copyFrom() === NO_FLAGS ? null : this.copyFrom(),
       }),
     );
   }

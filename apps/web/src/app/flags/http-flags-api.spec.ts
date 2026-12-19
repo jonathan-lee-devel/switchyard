@@ -50,6 +50,16 @@ describe('HttpFlagsApi', () => {
     expect((await updated).key).toBe('dark-mode');
   });
 
+  it('removes a flag from an environment with DELETE under the flag', async () => {
+    const removed = firstValueFrom(api.removeFlag('dark-mode', 'staging'));
+    http
+      .expectOne({ method: 'DELETE', url: '/api/flags/dark-mode/environments/staging' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+
+    // A 204 has no body.
+    await expect(removed).resolves.toBeNull();
+  });
+
   it("lists, creates and revokes an environment's SDK keys under it", async () => {
     const listed = firstValueFrom(api.listSdkKeys('staging'));
     http.expectOne({ method: 'GET', url: '/api/environments/staging/sdk-keys' }).flush([]);

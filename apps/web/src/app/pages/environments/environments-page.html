@@ -2,7 +2,7 @@
 
 <app-page-header
   heading="Environments"
-  description="Each place your app runs. Every flag keeps its own state per environment, and an app connects to one with that environment's SDK key."
+  description="Each place your app runs. Each flag keeps its own state in every environment it is in, and an app connects to one with that environment's SDK key."
 >
   @if (hasEnvironments) {
     <button type="button" class="btn btn--primary" (click)="openNew()">+ New environment</button>

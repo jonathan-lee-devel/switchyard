@@ -54,16 +54,15 @@ export class EnvironmentsPage {
     const flags = this.store.flags();
     const now = this.now();
     return this.store.environments().map((env) => {
-      const on = flags.filter((flag) => {
-        const state = flag.environments[env.key];
-        return state !== undefined && state.enabled && state.killedAt === null;
-      }).length;
+      const states = flags.flatMap((flag) => flag.environments[env.key] ?? []);
+      const on = states.filter((state) => state.enabled && state.killedAt === null).length;
+      const total = states.length;
       return {
         env,
         on,
-        total: flags.length,
-        summary: flagsOnSummary(on, flags.length),
-        share: flags.length === 0 ? 0 : (on / flags.length) * 100,
+        total,
+        summary: flagsOnSummary(on, total),
+        share: total === 0 ? 0 : (on / total) * 100,
         keys: summarizeKeys(this.keysStore.keysIn(env.key), now),
       };
     });

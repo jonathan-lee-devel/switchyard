@@ -59,4 +59,13 @@
       Kill
     </button>
   }
+  <button
+    type="button"
+    class="icon-btn actions__delete"
+    [attr.aria-label]="'Delete from ' + environment().name + ': ' + flagName"
+    [title]="'Delete from ' + environment().name"
+    (click)="action.emit('delete')"
+  >
+    <app-pixel-icon name="trash" [size]="14" />
+  </button>
 </div>

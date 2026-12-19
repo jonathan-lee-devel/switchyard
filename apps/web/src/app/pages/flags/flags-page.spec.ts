@@ -4,6 +4,7 @@ import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
 import { FakeFlagsApi, provideFakeFlagsApi } from '../../flags/fake-flags-api';
 import { FLAGS_API, type FlagsApi } from '../../flags/flags-api';
+import { FlagsStore } from '../../flags/flags-store';
 import { FlagsPage } from './flags-page';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -41,6 +42,9 @@ describe('FlagsPage', () => {
   const row = (key: string) => rows().find((el) => el.textContent?.includes(key));
   const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]');
   const hint = () => text(host.querySelector('.modal__hint'));
+  const deleteButton = (key: string) =>
+    row(key)?.querySelector<HTMLButtonElement>('button[aria-label^="Delete from"]');
+  const pick = (environment: string) => input(`input[value="${environment}"]`).click();
 
   function button(label: string, root: ParentNode = host): HTMLButtonElement {
     const found = [...root.querySelectorAll('button')].find(
@@ -77,6 +81,12 @@ describe('FlagsPage', () => {
 
   async function submit(): Promise<void> {
     await act(() => dialog()?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
+  }
+
+  async function deleteFrom(key: string): Promise<void> {
+    await act(() => deleteButton(key)?.click());
+    await act(() => type(input('app-delete-flag-dialog input'), key));
+    await submit();
   }
 
   describe('list', () => {
@@ -376,6 +386,74 @@ describe('FlagsPage', () => {
       expect(text(row('checkout-v2'))).toContain('Rollout 25%');
     });
   });
+
+  describe('delete', () => {
+    it('takes a flag out of the environment only once its key is typed', async () => {
+      await render();
+      await act(() => deleteButton('checkout-v2')?.click());
+
+      expect(deleteButton('checkout-v2')?.getAttribute('aria-label')).toBe(
+        'Delete from Production: New checkout flow',
+      );
+      expect(button('Delete flag', dialog()!).disabled).toBe(true);
+      expect(text(dialog())).toContain('Development, Staging keep it.');
+
+      await act(() => type(input('app-delete-flag-dialog input'), 'checkout-v2'));
+      await submit();
+
+      expect(dialog()).toBeNull();
+      expect(row('checkout-v2')).toBeUndefined();
+      expect(rows()).toHaveLength(5);
+
+      await act(() => pick('staging'));
+      expect(row('checkout-v2')).toBeDefined();
+    });
+
+    it('deletes the flag with its last environment', async () => {
+      await render();
+      await deleteFrom('bulk-edit');
+      await act(() => pick('staging'));
+      await deleteFrom('bulk-edit');
+      await act(() => pick('development'));
+      await act(() => deleteButton('bulk-edit')?.click());
+
+      expect(text(dialog())).toContain('It is in no other environment');
+      await act(() => type(input('app-delete-flag-dialog input'), 'bulk-edit'));
+      await submit();
+
+      expect(
+        TestBed.inject(FlagsStore)
+          .flags()
+          .map((flag) => flag.key),
+      ).not.toContain('bulk-edit');
+    });
+
+    it("shows the API's error and keeps the flag when deleting fails", async () => {
+      await render({ removeFlag: () => throwError(() => new Error('The API is down.')) });
+      await deleteFrom('checkout-v2');
+
+      expect(hint()).toBe('The API is down.');
+      expect(row('checkout-v2')).toBeDefined();
+    });
+
+    it('says when an environment has no flags', async () => {
+      await render();
+      await act(() => {
+        void TestBed.inject(FlagsStore).createEnvironment({
+          key: 'qa',
+          name: 'QA',
+          production: false,
+          copyFrom: null,
+        });
+      });
+      await act(() => pick('qa'));
+
+      expect(rows()).toHaveLength(0);
+      expect(text(host.querySelector('.table__empty'))).toBe(
+        'No flags in QA. New flags are added to every environment.',
+      );
+    });
+  });
 });
 
 /** The fake API with some endpoints replaced. */
@@ -388,6 +466,7 @@ function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
     listFlags: () => fake.listFlags(),
     createFlag: (body) => fake.createFlag(body),
     updateFlag: (key, body) => fake.updateFlag(key, body),
+    removeFlag: (key, environment) => fake.removeFlag(key, environment),
     listSdkKeys: (environment) => fake.listSdkKeys(environment),
     createSdkKey: (environment, body) => fake.createSdkKey(environment, body),
     revokeSdkKey: (environment, id) => fake.revokeSdkKey(environment, id),

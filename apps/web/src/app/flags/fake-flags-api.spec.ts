@@ -126,4 +126,33 @@ describe('FakeFlagsApi', () => {
       firstValueFrom(api.updateFlag('checkout-v2', { environment: 'qa' })),
     ).rejects.toThrow('no environment');
   });
+
+  it('starts a new environment with no flags unless it copies one', async () => {
+    await firstValueFrom(
+      api.createEnvironment({ key: 'qa', name: 'QA', production: false, copyFrom: null }),
+    );
+    await firstValueFrom(
+      api.createEnvironment({ key: 'uat', name: 'UAT', production: false, copyFrom: 'staging' }),
+    );
+
+    const flags = await firstValueFrom(api.listFlags());
+    expect(flags.some((flag) => 'qa' in flag.environments)).toBe(false);
+    expect(flags.every((flag) => 'uat' in flag.environments)).toBe(true);
+  });
+
+  it('removes a flag from one environment, and deletes it with the last', async () => {
+    await firstValueFrom(api.removeFlag('checkout-v2', 'staging'));
+    await expect(firstValueFrom(api.removeFlag('checkout-v2', 'staging'))).rejects.toThrow(
+      'The flag "checkout-v2" is not in the environment "staging".',
+    );
+    await expect(
+      firstValueFrom(api.updateFlag('checkout-v2', { environment: 'staging' })),
+    ).rejects.toThrow('not in the environment');
+
+    await firstValueFrom(api.removeFlag('checkout-v2', 'development'));
+    await firstValueFrom(api.removeFlag('checkout-v2', 'production'));
+
+    const flags = await firstValueFrom(api.listFlags());
+    expect(flags.map((flag) => flag.key)).not.toContain('checkout-v2');
+  });
 });

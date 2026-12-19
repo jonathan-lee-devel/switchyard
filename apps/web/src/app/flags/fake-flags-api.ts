@@ -17,7 +17,7 @@ import {
 } from '@switchyard/common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
-import { withoutEnvironment } from './flag-serving';
+import { removeEnvironment } from './flag-serving';
 import { FLAGS_API } from './flags-api';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './time';
 
@@ -38,8 +38,8 @@ const BOOLEAN_VALUES = [false, true];
 /**
  * An in-memory stand-in for the flags API, seeded with the example flags and SDK keys
  * from the design. It applies the API's main rules (unique keys, known environments,
- * values only on variant flags, keys revoked only in their own environment) so tests
- * can drive every screen without a server.
+ * values only on variant flags, keys revoked only in their own environment, flags
+ * deleted once in no environment) so tests can drive every screen without a server.
  */
 @Injectable({ providedIn: 'root' })
 export class FakeFlagsApi {
@@ -73,17 +73,14 @@ export class FakeFlagsApi {
         production: body.production,
       };
       this.environments = [...this.environments, environment];
-      this.flags = this.flags.map((flag) => ({
-        ...flag,
-        environments: {
-          ...flag.environments,
-          [body.key]: (source !== null && flag.environments[source]) || {
-            enabled: false,
-            killedAt: null,
-            strategy: { kind: 'everyone', serve: onValue(flag) },
-          },
-        },
-      }));
+      if (source !== null) {
+        this.flags = this.flags.map((flag) => {
+          const state = flag.environments[source];
+          return state
+            ? { ...flag, environments: { ...flag.environments, [body.key]: state } }
+            : flag;
+        });
+      }
       return environment;
     });
   }
@@ -94,7 +91,7 @@ export class FakeFlagsApi {
         throw new Error(`There is no environment "${key}".`);
       }
       this.environments = this.environments.filter((env) => env.key !== key);
-      this.flags = this.flags.map((flag) => withoutEnvironment(flag, key));
+      this.flags = removeEnvironment(this.flags, key);
       this.sdkKeys = this.sdkKeys.filter((sdkKey) => sdkKey.environment !== key);
     });
   }
@@ -112,6 +109,9 @@ export class FakeFlagsApi {
         throw new Error(`A flag with the key "${body.key}" already exists.`);
       }
       const values = body.type === FlagType.Boolean ? BOOLEAN_VALUES : (body.values ?? []);
+      if (this.environments.length === 0) {
+        throw new Error('Create an environment before adding flags.');
+      }
       if (body.type === FlagType.Variants && values.length < 2) {
         throw new Error('A variant flag needs at least two values.');
       }
@@ -148,7 +148,7 @@ export class FakeFlagsApi {
       }
       const state = flag.environments[body.environment];
       if (!state) {
-        throw new Error(`There is no environment "${body.environment}".`);
+        throw this.notInEnvironment(key, body.environment);
       }
       if (body.values && flag.type !== FlagType.Variants) {
         throw new Error('Only variant flags have editable values.');
@@ -170,6 +170,19 @@ export class FakeFlagsApi {
       };
       this.flags = this.flags.map((candidate) => (candidate.key === key ? updated : candidate));
       return updated;
+    });
+  }
+
+  removeFlag(key: string, environment: string): Observable<void> {
+    return this.respond(() => {
+      const flag = this.flags.find((candidate) => candidate.key === key);
+      if (!flag) {
+        throw new Error(`There is no flag with the key "${key}".`);
+      }
+      if (!flag.environments[environment]) {
+        throw this.notInEnvironment(key, environment);
+      }
+      this.flags = removeEnvironment(this.flags, environment, key);
     });
   }
 
@@ -212,6 +225,12 @@ export class FakeFlagsApi {
       }
       this.sdkKeys = this.sdkKeys.filter((sdkKey) => sdkKey.id !== id);
     });
+  }
+
+  private notInEnvironment(key: string, environment: string): Error {
+    return this.environments.some((env) => env.key === environment)
+      ? new Error(`The flag "${key}" is not in the environment "${environment}".`)
+      : new Error(`There is no environment "${environment}".`);
   }
 
   private requireEnvironment(key: string): void {

@@ -86,6 +86,25 @@ export function withoutEnvironment(flag: FlagDto, key: string): FlagDto {
   };
 }
 
+/**
+ * `flags` with the environment `key` taken out of `only`, or of every flag when `only`
+ * is left out, dropping the flags then in no environment, as the API deletes them.
+ */
+export function removeEnvironment(
+  flags: readonly FlagDto[],
+  key: string,
+  only?: string,
+): FlagDto[] {
+  return flags
+    .map((flag) => (only === undefined || flag.key === only ? withoutEnvironment(flag, key) : flag))
+    .filter((flag) => Object.keys(flag.environments).length > 0);
+}
+
+/** Whether `flag` is in the environment `key`. */
+export function inEnvironment(flag: FlagDto, key: string): boolean {
+  return key in flag.environments;
+}
+
 export function formatValue(value: FlagValue): string {
   return String(value);
 }

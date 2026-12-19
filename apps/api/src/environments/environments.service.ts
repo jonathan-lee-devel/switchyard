@@ -5,8 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { type CreateEnvironmentDto, type EnvironmentDto, onValue } from '@switchyard/common';
-import { asc, eq, max } from 'drizzle-orm';
+import type { CreateEnvironmentDto, EnvironmentDto } from '@switchyard/common';
+import { asc, eq, max, notExists } from 'drizzle-orm';
 import { type Observable, Subject } from 'rxjs';
 import type { Database } from '../database/database.js';
 import { isUniqueViolation } from '../database/errors.js';
@@ -45,8 +45,8 @@ export class EnvironmentsService {
   }
 
   /**
-   * Adds an environment after the others, with a state for every flag: copied from
-   * `copyFrom`, or off and serving everyone the on value once turned on.
+   * Adds an environment after the others. It starts with a copy of every flag in
+   * `copyFrom`, or with no flags.
    */
   async create(body: CreateEnvironmentDto): Promise<EnvironmentDto> {
     try {
@@ -59,16 +59,8 @@ export class EnvironmentsService {
           throw conflict(body.key);
         }
 
-        let states: (typeof flagStates.$inferInsert)[];
-        if (body.copyFrom === null) {
-          const rows = await tx.select({ key: flags.key, values: flags.values }).from(flags);
-          states = rows.map((flag) => ({
-            flagKey: flag.key,
-            environmentKey: body.key,
-            enabled: false,
-            strategy: { kind: 'everyone' as const, serve: onValue(flag) },
-          }));
-        } else {
+        let states: (typeof flagStates.$inferInsert)[] = [];
+        if (body.copyFrom !== null) {
           const source = body.copyFrom;
           const [found] = await tx
             .select({ key: environments.key })
@@ -111,15 +103,30 @@ export class EnvironmentsService {
     }
   }
 
-  /** Removes an environment and every flag's state in it, and closes its flag streams. */
+  /**
+   * Removes an environment and every flag's state in it, deletes the flags that were in
+   * no other environment, and closes its flag streams.
+   */
   async remove(key: string): Promise<void> {
-    const deleted = await this.db
-      .delete(environments)
-      .where(eq(environments.key, key))
-      .returning({ key: environments.key });
-    if (deleted.length === 0) {
-      throw new NotFoundException(`There is no environment "${key}".`);
-    }
+    await this.db.transaction(async (tx) => {
+      const deleted = await tx
+        .delete(environments)
+        .where(eq(environments.key, key))
+        .returning({ key: environments.key });
+      if (deleted.length === 0) {
+        throw new NotFoundException(`There is no environment "${key}".`);
+      }
+      await tx
+        .delete(flags)
+        .where(
+          notExists(
+            tx
+              .select({ flagKey: flagStates.flagKey })
+              .from(flagStates)
+              .where(eq(flagStates.flagKey, flags.key)),
+          ),
+        );
+    });
     this.removed.next(key);
   }
 }

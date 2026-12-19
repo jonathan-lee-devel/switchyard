@@ -93,6 +93,25 @@ describe('FlagStream', () => {
     ]);
   });
 
+  it('sends a removal from its environment, in order with the changes it holds', async () => {
+    const { received } = subscribe();
+
+    events.publish(flag('dark-mode', true));
+    events.publishRemoval({ key: 'dark-mode', environment: 'production' });
+    events.publishRemoval({ key: 'dark-mode', environment: 'staging' });
+    snapshot.resolve(emptySnapshot);
+    await vi.waitFor(() => expect(received).toHaveLength(3));
+
+    events.publishRemoval({ key: 'search', environment: 'production' });
+
+    expect(received).toEqual([
+      { type: 'snapshot', data: emptySnapshot },
+      { type: 'flag', data: expect.objectContaining({ key: 'dark-mode' }) },
+      { type: 'flag-removed', data: { key: 'dark-mode' } },
+      { type: 'flag-removed', data: { key: 'search' } },
+    ]);
+  });
+
   it('skips a change to a flag with no state in the environment', async () => {
     const { received } = subscribe();
     snapshot.resolve(emptySnapshot);

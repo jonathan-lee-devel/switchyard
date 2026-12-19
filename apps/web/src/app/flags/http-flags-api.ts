@@ -47,6 +47,14 @@ export class HttpFlagsApi {
       .pipe(catchError(toApiError));
   }
 
+  removeFlag(key: string, environment: string): Observable<void> {
+    return this.http
+      .delete<void>(
+        `/api/flags/${encodeURIComponent(key)}/environments/${encodeURIComponent(environment)}`,
+      )
+      .pipe(catchError(toApiError));
+  }
+
   listSdkKeys(environment: string): Observable<SdkKeyDto[]> {
     return this.http.get<SdkKeyDto[]>(sdkKeysPath(environment)).pipe(catchError(toApiError));
   }

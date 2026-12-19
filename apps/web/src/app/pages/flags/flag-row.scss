@@ -82,6 +82,16 @@
   width: 112px;
 }
 
+.actions__delete {
+  width: 36px;
+  height: 36px;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+}
+
 .actions__restore {
   border-color: var(--color-danger);
   background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);

@@ -52,6 +52,28 @@ describe('FlagsStore', () => {
       expect(store.flags()[index]?.environments['production']?.enabled).toBe(true);
     });
 
+    it('takes a removed flag out of one environment, and drops it with the last', async () => {
+      await settle();
+      const environmentsOf = () =>
+        Object.keys(store.flags().find((flag) => flag.key === 'bulk-edit')?.environments ?? {});
+
+      await store.removeFlag('bulk-edit', 'production');
+      expect(environmentsOf()).toEqual(['development', 'staging']);
+
+      await store.removeFlag('bulk-edit', 'development');
+      await store.removeFlag('bulk-edit', 'staging');
+      expect(store.flags().map((flag) => flag.key)).not.toContain('bulk-edit');
+    });
+
+    it('adds a created environment with no flags unless it copies one', async () => {
+      await settle();
+
+      await store.createEnvironment({ key: 'qa', name: 'QA', production: false, copyFrom: null });
+      await settle();
+
+      expect(store.flags().some((flag) => 'qa' in flag.environments)).toBe(false);
+    });
+
     it('adds a created environment, and reloads flags with their state in it', async () => {
       await settle();
 
@@ -75,6 +97,16 @@ describe('FlagsStore', () => {
 
       expect(store.environments().map((env) => env.key)).toEqual(['development', 'production']);
       expect(store.flags().every((flag) => !('staging' in flag.environments))).toBe(true);
+    });
+
+    it('drops the flags that were only in a deleted environment', async () => {
+      await settle();
+      await store.removeFlag('bulk-edit', 'development');
+      await store.removeFlag('bulk-edit', 'production');
+
+      await store.deleteEnvironment('staging');
+
+      expect(store.flags().map((flag) => flag.key)).not.toContain('bulk-edit');
     });
   });
 

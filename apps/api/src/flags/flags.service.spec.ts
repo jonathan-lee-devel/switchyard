@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { type CreateFlagDto, toFlagConfig } from '@switchyard/common';
 import { createTestDatabase } from '../../test/test-database.js';
-import { FlagEvents } from './flag-events.js';
+import { FlagEvents, type FlagRemoval } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
 
 const darkMode: CreateFlagDto = {
@@ -25,10 +25,12 @@ const heroCopy: CreateFlagDto = {
 describe('FlagsService', () => {
   let client: PGlite;
   let service: FlagsService;
+  let events: FlagEvents;
 
   beforeEach(async () => {
     client = new PGlite();
-    service = new FlagsService(await createTestDatabase(client), new FlagEvents());
+    events = new FlagEvents();
+    service = new FlagsService(await createTestDatabase(client), events);
   });
 
   afterEach(() => client.close());
@@ -195,6 +197,59 @@ describe('FlagsService', () => {
       await expect(service.update('dark-mode', { environment: 'qa' })).rejects.toThrow(
         'There is no environment "qa".',
       );
+    });
+  });
+
+  describe('removeFromEnvironment', () => {
+    let removals: FlagRemoval[];
+
+    beforeEach(async () => {
+      await service.create(darkMode);
+      removals = [];
+      events.events$.subscribe((event) => {
+        if (event.kind === 'removed') {
+          removals.push(event.removal);
+        }
+      });
+    });
+
+    it('takes the flag out of one environment and announces it', async () => {
+      await service.removeFromEnvironment('dark-mode', 'staging');
+
+      expect(Object.keys((await service.get('dark-mode')).environments)).toEqual([
+        'development',
+        'production',
+      ]);
+      expect((await service.snapshot('staging')).flags).toEqual([]);
+      expect(removals).toEqual([{ key: 'dark-mode', environment: 'staging' }]);
+    });
+
+    it('deletes the flag once no environment has it', async () => {
+      await service.removeFromEnvironment('dark-mode', 'development');
+      await service.removeFromEnvironment('dark-mode', 'staging');
+      await service.removeFromEnvironment('dark-mode', 'production');
+
+      await expect(service.get('dark-mode')).rejects.toThrow(NotFoundException);
+      await service.create(darkMode);
+    });
+
+    it('refuses a flag that is not in the environment, and announces nothing', async () => {
+      await service.removeFromEnvironment('dark-mode', 'staging');
+      removals = [];
+
+      await expect(service.removeFromEnvironment('dark-mode', 'staging')).rejects.toThrow(
+        'The flag "dark-mode" is not in the environment "staging".',
+      );
+      await expect(service.update('dark-mode', { environment: 'staging' })).rejects.toThrow(
+        NotFoundException,
+      );
+      await expect(service.removeFromEnvironment('dark-mode', 'qa')).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(service.removeFromEnvironment('nope', 'staging')).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(removals).toEqual([]);
     });
   });
 });

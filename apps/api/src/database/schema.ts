@@ -32,7 +32,10 @@ export const flags = pgTable('flags', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
 });
 
-/** A flag's state in one environment. Every flag has a row for every environment. */
+/**
+ * A flag's state in one environment. A flag is in the environments it has a row for,
+ * and in at least one.
+ */
 export const flagStates = pgTable(
   'flag_states',
   {

@@ -120,6 +120,15 @@ describe('SDK API (e2e)', () => {
       });
     });
 
+    it('sends flag-removed when a flag is taken out of the environment', async () => {
+      const next = eventReader(await openStream(stagingKey.key));
+      await next();
+
+      await admin('DELETE', '/api/flags/dark-mode/environments/staging');
+
+      expect(await next()).toEqual({ event: 'flag-removed', data: { key: 'dark-mode' } });
+    });
+
     it('ends when the key is revoked, and a reconnect answers 401', async () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();

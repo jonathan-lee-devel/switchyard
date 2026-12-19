@@ -1,5 +1,5 @@
 <app-modal heading="New environment" (dismissed)="closed.emit()" (submitted)="create()">
-  <p modalSubtitle>Every flag gets its own state here. Apps connect by the key.</p>
+  <p modalSubtitle>Each flag in it keeps its own state here. Apps connect by the key.</p>
 
   <div class="dialog-columns">
     <label appField="Name">
@@ -48,7 +48,7 @@
 
   <label appField="Start flags from" [hint]="copyHint()">
     <select class="select" [(ngModel)]="copyFrom">
-      <option [value]="ALL_OFF">All off</option>
+      <option [value]="NO_FLAGS">No flags</option>
       @for (env of environments(); track env.key) {
         <option [value]="env.key">Copy {{ env.name }}</option>
       }

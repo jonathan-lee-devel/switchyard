@@ -112,7 +112,10 @@ export interface FlagDto {
   createdAt: string;
   /** ISO-8601. */
   updatedAt: string;
-  /** Keyed by environment key. */
+  /**
+   * The flag's state in each environment it is in, keyed by environment key. A flag
+   * is in at least one environment.
+   */
   environments: Record<string, FlagEnvironmentStateDto>;
 }
 
@@ -124,7 +127,10 @@ export interface CreateFlagDto {
   type: FlagType;
   /** The string values of a variant flag, control first. Ignored for boolean flags. */
   values?: string[];
-  /** Keys of the environments the flag starts on in. It starts off everywhere else. */
+  /**
+   * Keys of the environments the flag starts on in. It is added to every environment,
+   * and starts off everywhere else.
+   */
   enabledIn: string[];
 }
 
@@ -172,14 +178,24 @@ export interface FlagConfigDto {
 /**
  * Event names on the SDK's stream (`SDK_STREAM_PATH`). The stream opens with a
  * `snapshot` of every flag in the key's environment, then sends a `flag` event each time
- * one changes.
+ * one changes or is added, and a `flag-removed` event when one is removed from the
+ * environment.
  */
 export const FlagStreamEvent = {
   Snapshot: 'snapshot',
   Flag: 'flag',
+  FlagRemoved: 'flag-removed',
 } as const;
 
 export type FlagStreamEvent = (typeof FlagStreamEvent)[keyof typeof FlagStreamEvent];
+
+/**
+ * Data of a `flag-removed` event: the flag is no longer in the environment, so an app
+ * falls back to the default it evaluates the flag with.
+ */
+export interface FlagRemovedDto {
+  key: string;
+}
 
 /**
  * Data of a `snapshot` event: every flag in the environment. `SDK_FLAGS_PATH` answers

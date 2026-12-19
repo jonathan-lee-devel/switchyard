@@ -8,7 +8,7 @@ import type {
   UpdateFlagDto,
 } from '@switchyard/common';
 import { type Observable, firstValueFrom } from 'rxjs';
-import { withoutEnvironment } from './flag-serving';
+import { removeEnvironment } from './flag-serving';
 import { FLAGS_API } from './flags-api';
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
@@ -76,9 +76,15 @@ export class FlagsStore {
     return flag;
   }
 
+  /** Takes a flag out of one environment. The API deletes it once no environment has it. */
+  async removeFlag(key: string, environment: string): Promise<void> {
+    await this.request(this.api.removeFlag(key, environment));
+    this.flagsResource.update((flags) => removeEnvironment(flags ?? [], environment, key));
+  }
+
   /**
-   * Adds an environment, then reloads the flags, which the API gave a state in it
-   * (copied, or off).
+   * Adds an environment, then reloads the flags, which the API copied into it when
+   * asked to.
    */
   async createEnvironment(body: CreateEnvironmentDto): Promise<EnvironmentDto> {
     const environment = await this.request(this.api.createEnvironment(body));
@@ -87,15 +93,13 @@ export class FlagsStore {
     return environment;
   }
 
-  /** Deletes an environment, and every flag's state in it. */
+  /** Deletes an environment, every flag's state in it and the flags in no other. */
   async deleteEnvironment(key: string): Promise<void> {
     await this.request(this.api.deleteEnvironment(key));
     this.environmentsResource.update((environments) =>
       (environments ?? []).filter((env) => env.key !== key),
     );
-    this.flagsResource.update((flags) =>
-      (flags ?? []).map((flag) => withoutEnvironment(flag, key)),
-    );
+    this.flagsResource.update((flags) => removeEnvironment(flags ?? [], key));
   }
 
   /** Awaits one answer, holding the app unstable meanwhile so tests and SSR wait for it. */

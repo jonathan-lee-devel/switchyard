@@ -2,6 +2,17 @@ import { Injectable } from '@nestjs/common';
 import type { FlagDto } from '@switchyard/common';
 import { type Observable, Subject } from 'rxjs';
 
+/** A flag taken out of one environment. */
+export interface FlagRemoval {
+  key: string;
+  environment: string;
+}
+
+/** A change to the flags, in the order they were committed. */
+export type FlagEvent =
+  | { readonly kind: 'changed'; readonly flag: FlagDto }
+  | { readonly kind: 'removed'; readonly removal: FlagRemoval };
+
 /**
  * Flags as they change, for the flag stream. In-process: a self-hosted instance runs
  * one API process. Several processes would need a shared channel such as Postgres
@@ -9,12 +20,19 @@ import { type Observable, Subject } from 'rxjs';
  */
 @Injectable()
 export class FlagEvents {
-  private readonly changes = new Subject<FlagDto>();
+  private readonly events = new Subject<FlagEvent>();
 
-  /** Each flag after a change to it is committed. */
-  readonly changes$: Observable<FlagDto> = this.changes.asObservable();
+  /**
+   * Each flag after a change to it is committed, and each removal of a flag from an
+   * environment, in one sequence so their order holds.
+   */
+  readonly events$: Observable<FlagEvent> = this.events.asObservable();
 
   publish(flag: FlagDto): void {
-    this.changes.next(flag);
+    this.events.next({ kind: 'changed', flag });
+  }
+
+  publishRemoval(removal: FlagRemoval): void {
+    this.events.next({ kind: 'removed', removal });
   }
 }

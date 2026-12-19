@@ -126,11 +126,12 @@ describe('EnvironmentsPage', () => {
       expect(text(row('qa-env')?.querySelector('.env__flags'))).toBe('6 of 6 all on');
     });
 
-    it('starts every flag off unless told to copy', async () => {
+    it('starts with no flags unless told to copy', async () => {
       await act(() => type(input('input[placeholder="QA"]'), 'QA'));
+      expect(text(dialog()?.querySelector('select')?.selectedOptions[0])).toBe('No flags');
       await submit();
 
-      expect(text(row('qa')?.querySelector('.env__flags'))).toBe('0 of 6 all off');
+      expect(text(row('qa')?.querySelector('.env__flags'))).toBe('0 of 0 no flags');
     });
 
     it('refuses a key that is taken', async () => {
@@ -301,6 +302,7 @@ function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
     listFlags: () => fake.listFlags(),
     createFlag: (body) => fake.createFlag(body),
     updateFlag: (key, body) => fake.updateFlag(key, body),
+    removeFlag: (key, environment) => fake.removeFlag(key, environment),
     listSdkKeys: (environment) => fake.listSdkKeys(environment),
     createSdkKey: (environment, body) => fake.createSdkKey(environment, body),
     revokeSdkKey: (environment, id) => fake.revokeSdkKey(environment, id),

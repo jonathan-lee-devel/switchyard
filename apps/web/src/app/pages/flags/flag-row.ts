@@ -4,10 +4,11 @@ import { CLOCK } from '../../clock';
 import { STRATEGY_LABELS, type ServingSummary, environmentState } from '../../flags/flag-serving';
 import { HOUR_MS, timeAgo } from '../../flags/time';
 import { Meter } from '../../ui/meter';
+import { PixelIcon } from '../../ui/pixel-icon';
 import { ToggleSwitch } from '../../ui/toggle-switch';
 
 /** The dialogs a row's buttons open. */
-export type FlagAction = 'rollout' | 'ab-test' | 'targeting' | 'kill';
+export type FlagAction = 'rollout' | 'ab-test' | 'targeting' | 'kill' | 'delete';
 
 const STRATEGY_ACTIONS = (['rollout', 'ab-test', 'targeting'] as const).map((kind) => ({
   kind,
@@ -16,11 +17,12 @@ const STRATEGY_ACTIONS = (['rollout', 'ab-test', 'targeting'] as const).map((kin
 
 /**
  * One flag in the flags table: its switch, name and key, what it serves in the selected
- * environment, and buttons for each strategy and the kill switch.
+ * environment, and buttons for each strategy, the kill switch and taking it out of the
+ * environment.
  */
 @Component({
   selector: 'app-flag-row',
-  imports: [Meter, ToggleSwitch],
+  imports: [Meter, PixelIcon, ToggleSwitch],
   templateUrl: './flag-row.html',
   styleUrl: './flag-row.scss',
   host: { role: 'row', class: 'flags-grid' },

@@ -78,7 +78,13 @@
               (restore)="restore(row.flag)"
             />
           } @empty {
-            <p class="table__empty">No flags match.</p>
+            <p class="table__empty">
+              @if (environmentFlags().length === 0) {
+                No flags in {{ env.name }}. New flags are added to every environment.
+              } @else {
+                No flags match.
+              }
+            </p>
           }
         </div>
       </section>
@@ -103,6 +109,9 @@
         }
         @case ('kill') {
           <app-kill-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
+        }
+        @case ('delete') {
+          <app-delete-flag-dialog [flag]="flag" [environment]="env" (closed)="closeDialog()" />
         }
       }
     }

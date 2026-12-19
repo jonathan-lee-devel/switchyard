@@ -37,6 +37,7 @@ export const SDK_FLAGS_PATH = `${SDK_API_BASE}/flags`;
 
 /**
  * `GET`: server-sent events for the key's environment. A `snapshot` comes first, then a
- * `flag` event each time a flag changes (`FlagStreamEvent`).
+ * `flag` event each time a flag changes and a `flag-removed` event each time one leaves
+ * the environment (`FlagStreamEvent`).
  */
 export const SDK_STREAM_PATH = `${SDK_API_BASE}/stream`;

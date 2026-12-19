@@ -39,7 +39,7 @@ describe('EnvironmentsService', () => {
   afterEach(() => client.close());
 
   describe('create', () => {
-    it('adds the environment last, with every flag off in it', async () => {
+    it('adds the environment last, with no flags in it', async () => {
       expect(await service.create({ ...qa, production: true })).toEqual({
         key: 'qa',
         name: 'QA',
@@ -52,13 +52,10 @@ describe('EnvironmentsService', () => {
         'production',
         'qa',
       ]);
-      const [darkMode, heroCopy] = await flags.list();
-      expect(darkMode?.environments['qa']).toEqual({
-        enabled: false,
-        killedAt: null,
-        strategy: { kind: 'everyone', serve: true },
-      });
-      expect(heroCopy?.environments['qa']?.strategy).toEqual({ kind: 'everyone', serve: 'short' });
+      for (const flag of await flags.list()) {
+        expect(flag.environments).not.toHaveProperty('qa');
+      }
+      expect((await flags.snapshot('qa')).flags).toEqual([]);
     });
 
     it('copies every flag state from another environment', async () => {
@@ -100,6 +97,22 @@ describe('EnvironmentsService', () => {
         'production',
       ]);
       expect(removed).toEqual(['staging']);
+    });
+
+    it('deletes the flags that were in no other environment', async () => {
+      await flags.removeFromEnvironment('dark-mode', 'development');
+      await flags.removeFromEnvironment('dark-mode', 'production');
+
+      await service.remove('staging');
+
+      expect((await flags.list()).map((flag) => flag.key)).toEqual(['hero-copy']);
+    });
+
+    it('creates nothing in an environment copied from an empty one', async () => {
+      await service.create(qa);
+      await service.create({ ...qa, key: 'qa-2', copyFrom: 'qa' });
+
+      expect((await flags.snapshot('qa-2')).flags).toEqual([]);
     });
 
     it('answers not found for an unknown key', async () => {
