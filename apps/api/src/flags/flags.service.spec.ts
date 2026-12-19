@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import type { CreateFlagDto } from '@switchyard/common';
+import { type CreateFlagDto, toFlagConfig } from '@switchyard/common';
 import { createTestDatabase } from '../../test/test-database.js';
 import { FlagEvents } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
@@ -76,6 +76,44 @@ describe('FlagsService', () => {
     expect((await service.list()).map((flag) => flag.key)).toEqual(['dark-mode', 'hero-copy']);
     expect((await service.get('hero-copy')).name).toBe('Hero copy');
     await expect(service.get('nope')).rejects.toThrow(NotFoundException);
+  });
+
+  describe('snapshot', () => {
+    it("matches each flag's toFlagConfig in the environment, oldest first", async () => {
+      await service.create(darkMode);
+      await service.create(heroCopy);
+      await service.update('dark-mode', { environment: 'staging', killed: true });
+      await service.update('hero-copy', {
+        environment: 'staging',
+        enabled: true,
+        strategy: {
+          kind: 'ab-test',
+          variants: [
+            { value: 'control', weight: 50 },
+            { value: 'long', weight: 50 },
+          ],
+          bucketBy: 'userId',
+          startedAt: '2026-12-19T00:00:00.000Z',
+        },
+      });
+
+      const snapshot = await service.snapshot('staging');
+
+      expect(snapshot).toEqual({
+        environment: 'staging',
+        flags: (await service.list()).map((flag) => toFlagConfig(flag, 'staging')),
+      });
+      expect(snapshot.flags.map((flag) => [flag.key, flag.killed, flag.enabled])).toEqual([
+        ['dark-mode', true, false],
+        ['hero-copy', false, true],
+      ]);
+    });
+
+    it('is empty for an environment that does not exist', async () => {
+      await service.create(darkMode);
+
+      expect(await service.snapshot('qa')).toEqual({ environment: 'qa', flags: [] });
+    });
   });
 
   describe('update', () => {

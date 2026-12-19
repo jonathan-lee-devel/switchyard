@@ -9,6 +9,7 @@ import {
   type CreateFlagDto,
   type FlagDto,
   type FlagEnvironmentStateDto,
+  type FlagSnapshotDto,
   FlagType,
   type FlagValue,
   type UpdateFlagDto,
@@ -41,6 +42,44 @@ export class FlagsService {
   async get(key: string): Promise<FlagDto> {
     const [flag] = await this.withStates(this.db, [await this.findRow(this.db, key)]);
     return flag;
+  }
+
+  /**
+   * Every flag's config in one environment, oldest first: what an app needs to evaluate
+   * them, and nothing of the admin's. Reads only that environment's states. Empty for an
+   * environment that does not exist.
+   */
+  async snapshot(environment: string): Promise<FlagSnapshotDto> {
+    const rows = await this.db
+      .select({
+        key: flags.key,
+        type: flags.type,
+        values: flags.values,
+        updatedAt: flags.updatedAt,
+        enabled: flagStates.enabled,
+        killedAt: flagStates.killedAt,
+        strategy: flagStates.strategy,
+      })
+      .from(flags)
+      .innerJoin(
+        flagStates,
+        and(eq(flagStates.flagKey, flags.key), eq(flagStates.environmentKey, environment)),
+      )
+      .orderBy(asc(flags.createdAt), asc(flags.key));
+
+    return {
+      environment,
+      // The same shape as `toFlagConfig`, which the stream's changes go through.
+      flags: rows.map((row) => ({
+        key: row.key,
+        type: row.type,
+        values: row.values,
+        enabled: row.enabled,
+        killed: row.killedAt !== null,
+        strategy: row.strategy,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+    };
   }
 
   /** Creates a flag that is on in `enabledIn` and off in every other environment. */
