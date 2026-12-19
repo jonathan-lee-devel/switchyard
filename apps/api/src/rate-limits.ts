@@ -17,6 +17,13 @@ export const SIGN_IN_RATE_LIMIT = {
   blockDuration: minutes(5),
 } satisfies ThrottlerOptions;
 
+/**
+ * Each SDK route, per client address. Apps' users share addresses behind office and
+ * carrier NAT, and each page load fetches the flags and opens the stream, so this is far
+ * looser than the admin's. It counts connections: an open stream costs one request.
+ */
+export const SDK_RATE_LIMIT = { ttl: minutes(1), limit: 600 } satisfies ThrottlerOptions;
+
 /** "30 seconds", "5 minutes": how long a client must wait, rounded up. */
 export function formatWait(seconds: number): string {
   if (seconds < 60) {

@@ -1,4 +1,5 @@
 import { Controller, Get, Header, type MessageEvent, Sse } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { FlagSnapshotDto } from '@switchyard/common';
 import type { Observable } from 'rxjs';
 import { FlagStream } from '../flags/flag-stream.js';
@@ -6,12 +7,15 @@ import { FlagsService } from '../flags/flags.service.js';
 import type { SdkClient } from '../sdk-keys/sdk-key-auth.js';
 import { SdkKeysService } from '../sdk-keys/sdk-keys.service.js';
 import { CurrentSdkClient, SdkRoute } from '../sdk-keys/sdk-route.js';
+import { SDK_RATE_LIMIT } from '../rate-limits.js';
 
 /**
  * The routes apps' SDKs call, at `SDK_API_BASE` (`/api/sdk/v1`). An SDK key signs in on
- * them, and nothing else does; the environment comes from the key, never the URL.
+ * them, and nothing else does; the environment comes from the key, never the URL. Any
+ * site may call them (`SDK_CORS`), each address up to `SDK_RATE_LIMIT`.
  */
 @SdkRoute()
+@Throttle({ default: SDK_RATE_LIMIT })
 @Controller('sdk/v1')
 export class SdkController {
   constructor(

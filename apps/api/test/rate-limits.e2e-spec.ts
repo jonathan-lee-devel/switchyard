@@ -1,5 +1,6 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { DEFAULT_RATE_LIMIT, SIGN_IN_RATE_LIMIT } from '../src/rate-limits.js';
+import { SDK_FLAGS_PATH } from '@switchyard/common';
+import { DEFAULT_RATE_LIMIT, SDK_RATE_LIMIT, SIGN_IN_RATE_LIMIT } from '../src/rate-limits.js';
 import { TEST_ADMIN } from './test-admin.js';
 import { createTestApp, signIn } from './test-app.js';
 
@@ -94,6 +95,30 @@ describe('Rate limits (e2e)', () => {
         DEFAULT_RATE_LIMIT.limit,
       );
       expect(answers.filter((res) => res.statusCode === 429)).toHaveLength(1);
+    });
+  });
+
+  describe('on the SDK routes', () => {
+    beforeEach(async () => {
+      app = await createTestApp();
+    });
+
+    it('allows far more than the admin limit, then refuses in a way the site can read', async () => {
+      expect(SDK_RATE_LIMIT.limit).toBeGreaterThan(DEFAULT_RATE_LIMIT.limit);
+      const origin = 'https://app.example.com';
+
+      // No key: each is refused, and still counts.
+      const answers = await Promise.all(
+        Array.from({ length: SDK_RATE_LIMIT.limit + 1 }, () =>
+          app.inject({ method: 'GET', url: SDK_FLAGS_PATH, headers: { origin } }),
+        ),
+      );
+
+      expect(answers.filter((res) => res.statusCode === 401)).toHaveLength(SDK_RATE_LIMIT.limit);
+      const blocked = answers.filter((res) => res.statusCode === 429);
+      expect(blocked).toHaveLength(1);
+      expect(blocked[0]?.headers['retry-after']).toEqual(expect.any(String));
+      expect(blocked[0]?.headers['access-control-allow-origin']).toBe('*');
     });
   });
 
