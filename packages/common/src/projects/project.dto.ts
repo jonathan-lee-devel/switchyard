@@ -1,4 +1,4 @@
-import type { CreateEnvironmentDto } from '../environments/environment.dto.js';
+import type { CreateEnvironmentDto, EnvironmentDto } from '../environments/environment.dto.js';
 
 /**
  * A product or app the instance serves flags to. Each project has its own environments,
@@ -10,10 +10,12 @@ export interface ProjectDto {
   name: string;
   /** ISO-8601. */
   createdAt: string;
-  /** How many environments the project has. */
-  environmentCount: number;
+  /** The project's environments, in display order. */
+  environments: EnvironmentDto[];
   /** How many flags the project has. */
   flagCount: number;
+  /** How many SDK keys the project's environments have between them. */
+  sdkKeyCount: number;
 }
 
 /** Body of `POST /api/projects`. */

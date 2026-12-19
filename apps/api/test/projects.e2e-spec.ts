@@ -32,8 +32,13 @@ describe('Projects API (e2e)', () => {
       key: 'web',
       name: 'Web',
       createdAt: expect.any(String),
-      environmentCount: 3,
+      environments: [
+        { key: 'development', name: 'Development', production: false },
+        { key: 'staging', name: 'Staging', production: false },
+        { key: 'production', name: 'Production', production: true },
+      ],
       flagCount: 0,
+      sdkKeyCount: 0,
     } satisfies ProjectDto);
     expect(
       (await request('GET', '/api/projects/web/environments'))

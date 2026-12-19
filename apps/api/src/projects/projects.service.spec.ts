@@ -8,6 +8,7 @@ import { projects } from '../database/schema.js';
 import { EnvironmentsService } from '../environments/environments.service.js';
 import { FlagEvents } from '../flags/flag-events.js';
 import { FlagsService } from '../flags/flags.service.js';
+import { SdkKeysService } from '../sdk-keys/sdk-keys.service.js';
 import { ProjectsService } from './projects.service.js';
 
 describe('ProjectsService', () => {
@@ -16,6 +17,7 @@ describe('ProjectsService', () => {
   let service: ProjectsService;
   let environments: EnvironmentsService;
   let flags: FlagsService;
+  let sdkKeys: SdkKeysService;
 
   beforeEach(async () => {
     client = new PGlite();
@@ -23,6 +25,7 @@ describe('ProjectsService', () => {
     service = new ProjectsService(db);
     environments = new EnvironmentsService(db);
     flags = new FlagsService(db, new FlagEvents());
+    sdkKeys = new SdkKeysService(db);
   });
 
   afterEach(() => client.close());
@@ -37,8 +40,9 @@ describe('ProjectsService', () => {
         key: 'web',
         name: 'Web',
         createdAt: expect.any(String),
-        environmentCount: 3,
+        environments: [...DEFAULT_ENVIRONMENTS],
         flagCount: 0,
+        sdkKeyCount: 0,
       } satisfies ProjectDto);
       expect(await environments.list('web')).toEqual(DEFAULT_ENVIRONMENTS);
     });
@@ -70,17 +74,20 @@ describe('ProjectsService', () => {
       type: 'boolean',
       enabledIn: [],
     });
+    await sdkKeys.create('mobile', 'qa', { name: 'Web app' });
+    await sdkKeys.create('mobile', 'production', { name: 'Web app' });
 
     expect(
-      (await service.list()).map(({ key, environmentCount, flagCount }) => [
-        key,
-        environmentCount,
-        flagCount,
+      (await service.list()).map((project) => [
+        project.key,
+        project.environments.map((env) => env.key),
+        project.flagCount,
+        project.sdkKeyCount,
       ]),
     ).toEqual([
-      ['admin', 3, 0],
-      ['mobile', 4, 1],
-      ['web', 3, 0],
+      ['admin', ['development', 'staging', 'production'], 0, 0],
+      ['mobile', ['development', 'staging', 'production', 'qa'], 1, 2],
+      ['web', ['development', 'staging', 'production'], 0, 0],
     ]);
   });
 
@@ -131,7 +138,9 @@ describe('ProjectsService', () => {
       await service.create({ key: 'web', name: 'Web' });
       await service.remove('web');
 
-      expect((await service.create({ key: 'web', name: 'Web again' })).environmentCount).toBe(3);
+      expect((await service.create({ key: 'web', name: 'Web again' })).environments).toHaveLength(
+        3,
+      );
     });
 
     it('answers not found for an unknown key, and announces nothing', async () => {

@@ -6,11 +6,12 @@ import {
   type ProjectDto,
   type UpdateProjectDto,
 } from '@switchyard/common';
-import { asc, eq, sql } from 'drizzle-orm';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { type Observable, Subject } from 'rxjs';
 import type { Database, Executor } from '../database/database.js';
 import { isUniqueViolation } from '../database/errors.js';
-import { environments, flags, projects } from '../database/schema.js';
+import { environments, flags, projects, sdkKeys } from '../database/schema.js';
 import { noProject } from './project-lookup.js';
 
 @Injectable()
@@ -96,33 +97,55 @@ export class ProjectsService {
     this.removed.next(key);
   }
 
-  /** Projects with their counts, all of them or the one with `key`. */
+  /**
+   * Projects with their environments and counts, all of them or the one with `key`. Two
+   * queries in all, however many projects there are.
+   */
   private async select(db: Executor, key?: string): Promise<ProjectDto[]> {
     const rows = await db
       .select({
         key: projects.key,
         name: projects.name,
         createdAt: projects.createdAt,
-        environmentCount:
-          sql<number>`(select count(*) from ${environments} where ${environments.projectKey} = ${projects.key})`.mapWith(
-            Number,
-          ),
-        flagCount:
-          sql<number>`(select count(*) from ${flags} where ${flags.projectKey} = ${projects.key})`.mapWith(
-            Number,
-          ),
+        flagCount: count(flags, flags.projectKey),
+        sdkKeyCount: count(sdkKeys, sdkKeys.projectKey),
       })
       .from(projects)
       .where(key === undefined ? undefined : eq(projects.key, key))
       .orderBy(asc(sql`lower(${projects.name})`), asc(projects.key));
+    if (rows.length === 0) {
+      return [];
+    }
+    const envs = await db
+      .select()
+      .from(environments)
+      .where(
+        key === undefined
+          ? undefined
+          : inArray(
+              environments.projectKey,
+              rows.map((row) => row.key),
+            ),
+      )
+      .orderBy(asc(environments.position));
     return rows.map((row) => ({
       key: row.key,
       name: row.name,
       createdAt: row.createdAt.toISOString(),
-      environmentCount: row.environmentCount,
+      environments: envs
+        .filter((env) => env.projectKey === row.key)
+        .map((env) => ({ key: env.key, name: env.name, production: env.production })),
       flagCount: row.flagCount,
+      sdkKeyCount: row.sdkKeyCount,
     }));
   }
+}
+
+/** How many rows of `table` belong to the project, as a column of a projects query. */
+function count(table: PgTable, column: AnyPgColumn) {
+  return sql<number>`(select count(*) from ${table} where ${column} = ${projects.key})`.mapWith(
+    Number,
+  );
 }
 
 function conflict(key: string): ConflictException {
