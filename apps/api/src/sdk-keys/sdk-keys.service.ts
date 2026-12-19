@@ -1,0 +1,92 @@
+import { randomBytes } from 'node:crypto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { type CreateSdkKeyDto, SDK_KEY_PREFIX, type SdkKeyDto } from '@switchyard/common';
+import { and, asc, eq } from 'drizzle-orm';
+import { type Observable, Subject } from 'rxjs';
+import type { Database } from '../database/database.js';
+import { isForeignKeyViolation } from '../database/errors.js';
+import { sdkKeys } from '../database/schema.js';
+import { EnvironmentsService } from '../environments/environments.service.js';
+
+type SdkKeyRow = typeof sdkKeys.$inferSelect;
+
+function toDto(row: SdkKeyRow): SdkKeyDto {
+  return {
+    id: row.id,
+    environment: row.environmentKey,
+    name: row.name,
+    key: row.key,
+    createdAt: row.createdAt.toISOString(),
+    lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
+  };
+}
+
+/**
+ * A new key, `sysdk_<id>_<secret>`: 64 random bits of public id and 256 of secret, the
+ * format `@nestjs/authentication`'s `ApiKeyProvider` reads.
+ */
+export function generateSdkKey(): { id: string; key: string } {
+  const id = randomBytes(8).toString('hex');
+  return { id, key: `${SDK_KEY_PREFIX}_${id}_${randomBytes(32).toString('base64url')}` };
+}
+
+@Injectable()
+export class SdkKeysService {
+  private readonly revoked = new Subject<string>();
+
+  /**
+   * The id of each key once its revocation is committed, so streams opened with it can
+   * close. In-process, like `FlagEvents`. Keys that go with their environment are not
+   * named here: `EnvironmentsService.removed$` covers them.
+   */
+  readonly revoked$: Observable<string> = this.revoked.asObservable();
+
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly environments: EnvironmentsService,
+  ) {}
+
+  /** The environment's keys, oldest first. */
+  async list(environment: string): Promise<SdkKeyDto[]> {
+    if (!(await this.environments.exists(environment))) {
+      throw noEnvironment(environment);
+    }
+    const rows = await this.db
+      .select()
+      .from(sdkKeys)
+      .where(eq(sdkKeys.environmentKey, environment))
+      .orderBy(asc(sdkKeys.createdAt), asc(sdkKeys.id));
+    return rows.map(toDto);
+  }
+
+  /** Issues a new key that reads `environment`. */
+  async create(environment: string, body: CreateSdkKeyDto): Promise<SdkKeyDto> {
+    const { id, key } = generateSdkKey();
+    try {
+      const [row] = await this.db
+        .insert(sdkKeys)
+        .values({ id, key, environmentKey: environment, name: body.name })
+        .returning();
+      return toDto(row);
+    } catch (error) {
+      throw isForeignKeyViolation(error) ? noEnvironment(environment) : error;
+    }
+  }
+
+  /** Deletes a key, which stops it working, and closes the streams opened with it. */
+  async revoke(environment: string, id: string): Promise<void> {
+    const deleted = await this.db
+      .delete(sdkKeys)
+      .where(and(eq(sdkKeys.id, id), eq(sdkKeys.environmentKey, environment)))
+      .returning({ id: sdkKeys.id });
+    if (deleted.length === 0) {
+      throw new NotFoundException(`The environment "${environment}" has no SDK key "${id}".`);
+    }
+    this.revoked.next(id);
+  }
+}
+
+function noEnvironment(key: string): NotFoundException {
+  return new NotFoundException(`There is no environment "${key}".`);
+}

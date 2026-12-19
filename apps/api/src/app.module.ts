@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { EnvironmentsModule } from './environments/environments.module.js';
 import { FlagsModule } from './flags/flags.module.js';
 import { HealthModule } from './health/health.module.js';
+import { SdkKeysModule } from './sdk-keys/sdk-keys.module.js';
 import { throttlerOptions } from './rate-limits.js';
 
 @Module({
@@ -20,6 +21,7 @@ import { throttlerOptions } from './rate-limits.js';
     HealthModule,
     EnvironmentsModule,
     FlagsModule,
+    SdkKeysModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
