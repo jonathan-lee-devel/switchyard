@@ -141,6 +141,37 @@ describe('SdkKeysService', () => {
     });
   });
 
+  describe('revocationOf', () => {
+    it("emits once when the key is revoked, and not for another key's revocation", async () => {
+      const watched = await service.create('staging', { name: 'Web app' });
+      const other = await service.create('staging', { name: 'Mobile app' });
+      const emitted = vi.fn<() => void>();
+      const completed = vi.fn<() => void>();
+      service.revocationOf(watched.id).subscribe({ next: emitted, complete: completed });
+
+      await service.revoke('staging', other.id);
+      expect(emitted).not.toHaveBeenCalled();
+
+      await service.revoke('staging', watched.id);
+      expect(emitted).toHaveBeenCalledTimes(1);
+      expect(completed).toHaveBeenCalled();
+    });
+
+    it('emits at once for a key that is already gone', async () => {
+      const created = await service.create('staging', { name: 'Web app' });
+      await service.revoke('staging', created.id);
+
+      await expect(firstValueFrom(service.revocationOf(created.id))).resolves.toBeUndefined();
+    });
+
+    it("emits when the key's environment is deleted before it checks", async () => {
+      const created = await service.create('staging', { name: 'Web app' });
+      await environments.remove('staging');
+
+      await expect(firstValueFrom(service.revocationOf(created.id))).resolves.toBeUndefined();
+    });
+  });
+
   describe('revoke', () => {
     it('deletes the key and says so on revoked$', async () => {
       const kept = await service.create('staging', { name: 'Web app' });

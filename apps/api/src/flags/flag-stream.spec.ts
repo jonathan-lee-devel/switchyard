@@ -142,6 +142,15 @@ describe('FlagStream', () => {
     expect(received).toHaveLength(1);
   });
 
+  it('fails the stream when until$ fails', () => {
+    const until = new Subject<void>();
+    const { failed } = subscribe(until);
+
+    until.error(new Error('Could not check the key.'));
+
+    expect(failed()).toEqual(new Error('Could not check the key.'));
+  });
+
   it('fails the stream when the snapshot cannot load', async () => {
     const { failed } = subscribe();
 

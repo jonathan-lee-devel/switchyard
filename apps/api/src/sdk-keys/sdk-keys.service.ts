@@ -3,7 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { type CreateSdkKeyDto, SDK_KEY_PREFIX, type SdkKeyDto } from '@switchyard/common';
 import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
-import { type Observable, Subject } from 'rxjs';
+import { type Observable, Subject, defer, filter, map, merge, take } from 'rxjs';
 import type { Database } from '../database/database.js';
 import { isForeignKeyViolation } from '../database/errors.js';
 import { sdkKeys } from '../database/schema.js';
@@ -82,6 +82,22 @@ export class SdkKeysService {
     } catch (error) {
       throw isForeignKeyViolation(error) ? noEnvironment(environment) : error;
     }
+  }
+
+  /**
+   * Emits once, when the key stops working: on its revocation, or at once if it already
+   * has, for a request that signed in just before. It listens before it checks, so a
+   * revocation in between is not missed. Deleting the key's environment deletes the key,
+   * which this covers too, though `removed$` usually says so first.
+   */
+  revocationOf(id: string): Observable<void> {
+    return merge(
+      this.revoked$.pipe(filter((revoked) => revoked === id)),
+      defer(() => this.findForAuth(id)).pipe(filter((stored) => stored === undefined)),
+    ).pipe(
+      take(1),
+      map(() => undefined),
+    );
   }
 
   /** The key with this id, for signing an app in, or undefined when there is none. */

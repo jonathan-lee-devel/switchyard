@@ -33,7 +33,8 @@ export class FlagStream {
 
   /**
    * The environment's events. They end when the environment is deleted, or when
-   * `until$` first emits, for whatever else ends a client's access.
+   * `until$` first emits, for whatever else ends a client's access. An error from `until$`
+   * fails the stream.
    */
   forEnvironment(
     environment: string,
@@ -75,7 +76,12 @@ export class FlagStream {
       };
       void sendSnapshot();
 
-      const end = end$.subscribe(() => subscriber.complete());
+      const end = end$.subscribe({
+        next: () => subscriber.complete(),
+        // A check of whether the client may stay that failed: fail the stream, and the
+        // client's reconnect asks again.
+        error: (error: unknown) => subscriber.error(error),
+      });
 
       const heartbeat = setInterval(() => subscriber.next({ comment: 'keep-alive' }), HEARTBEAT_MS);
 
