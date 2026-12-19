@@ -103,6 +103,23 @@ describe('SDK API (e2e)', () => {
       });
     });
 
+    it('streams new flags, with their state in the environment', async () => {
+      const next = eventReader(await openStream(stagingKey.key));
+      await next();
+
+      await admin('POST', '/api/flags', {
+        key: 'search-v2',
+        name: 'Search v2',
+        type: 'boolean',
+        enabledIn: ['production'],
+      });
+
+      expect(await next()).toMatchObject({
+        event: 'flag',
+        data: { key: 'search-v2', enabled: false },
+      });
+    });
+
     it('ends when the key is revoked, and a reconnect answers 401', async () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();

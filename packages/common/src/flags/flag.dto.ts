@@ -154,7 +154,8 @@ export function onValue(flag: Pick<FlagDto, 'values'>): FlagValue {
 
 /**
  * What an app needs to evaluate one flag in one environment: no names or descriptions,
- * which only the admin uses. Sent over the flag stream.
+ * which only the admin uses. Sent to SDKs, so anyone with the environment's SDK key, which
+ * ships inside apps, can read it, targeting rules included.
  */
 export interface FlagConfigDto {
   key: string;
@@ -169,8 +170,9 @@ export interface FlagConfigDto {
 }
 
 /**
- * Event names on `GET /api/environments/:environment/stream`. The stream opens with a
- * `snapshot` of every flag, then sends a `flag` event each time one changes.
+ * Event names on the SDK's stream (`SDK_STREAM_PATH`). The stream opens with a
+ * `snapshot` of every flag in the key's environment, then sends a `flag` event each time
+ * one changes.
  */
 export const FlagStreamEvent = {
   Snapshot: 'snapshot',
@@ -179,7 +181,10 @@ export const FlagStreamEvent = {
 
 export type FlagStreamEvent = (typeof FlagStreamEvent)[keyof typeof FlagStreamEvent];
 
-/** Data of a `snapshot` event: every flag in the environment. */
+/**
+ * Data of a `snapshot` event: every flag in the environment. `SDK_FLAGS_PATH` answers
+ * the same.
+ */
 export interface FlagSnapshotDto {
   environment: string;
   flags: FlagConfigDto[];

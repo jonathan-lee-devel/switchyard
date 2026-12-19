@@ -38,10 +38,27 @@ export class CheckoutComponent {
 }
 ```
 
-The stream the SDK will read exists: `GET /api/environments/:environment/stream` sends server-sent events. It opens with a `snapshot` event holding every flag's config in that environment, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@switchyard/common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone who can read the stream can see them. There is no sign-in or SDK key on it yet.
+The API the SDK will call exists. An app connects with an **SDK key**, `sysdk_<id>_<secret>`, which belongs to one environment and reads only that environment's flags. Admins issue and revoke keys with `POST` and `DELETE` on `/api/environments/:environment/sdk-keys`. SDK keys ship inside apps, so they are public: the admin can see a key again at any time, and a key opens only the SDK routes, never the admin API. The key goes in `Authorization: Bearer`, so the SDK reads the stream with `fetch`, as the browser's `EventSource` cannot send that header.
+
+- `GET /api/sdk/v1/flags` answers a `FlagSnapshotDto`: every flag's config in the key's environment, for an app to start with.
+- `GET /api/sdk/v1/stream` sends server-sent events. It opens with a `snapshot` event holding the same, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. Revoking the key or deleting its environment ends the stream, and a reconnect then answers 401.
+
+Any site may call these routes (CORS), and each address may make 600 requests a minute to each. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@switchyard/common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone with the key can see them.
+
+To try it, sign in as the admin from `apps/api/.env` and issue a key:
 
 ```sh
-curl -N http://localhost:3000/api/environments/production/stream
+curl -c cookies.txt -H 'content-type: application/json' \
+  -d '{"email":"admin@example.com","password":"…"}' http://localhost:3000/api/auth/sign-in
+curl -b cookies.txt -H 'content-type: application/json' \
+  -d '{"name":"Local test"}' http://localhost:3000/api/environments/production/sdk-keys
+```
+
+Then use the `key` it answers:
+
+```sh
+curl http://localhost:3000/api/sdk/v1/flags -H 'Authorization: Bearer sysdk_…'
+curl -N http://localhost:3000/api/sdk/v1/stream -H 'Authorization: Bearer sysdk_…'
 ```
 
 ### On a phone
