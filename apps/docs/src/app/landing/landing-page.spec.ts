@@ -46,7 +46,7 @@ describe('LandingPage', () => {
 
     expect(code).toContain("readonly newCheckout = this.sy.flag('new-checkout-flow');");
     expect(code).toContain("readonly cta = this.sy.variant('cta-copy');");
-    expect(host.querySelector('.stream')?.textContent).toContain('flag.updated');
+    expect(host.querySelector('.stream')?.textContent).toContain('/api/sdk/v1/stream');
   });
 
   it('points the main calls to action at the docs and the repository', () => {

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { FlagStreamEvent, SDK_STREAM_PATH } from '@switchyard/common';
 import { SECTION_IDS } from '../site-links';
 import { highlight } from './highlight';
 
@@ -63,10 +64,14 @@ export class SignalsSection {
   protected readonly compactLines = highlight(COMPACT_SAMPLE);
   protected readonly chips = ['ANGULAR', 'SIGNALS', 'SSE', 'TYPESCRIPT'];
 
+  /** The stream an app's SDK reads, with its SDK key; the key picks the environment. */
+  protected readonly streamPath = SDK_STREAM_PATH;
+
+  /** A `flag` event as the stream sends it when the kill switch is pulled, abridged. */
   protected readonly sseEvent = {
-    event: 'flag.updated',
-    data: '{"key":"new-checkout-flow","enabled":',
-    value: 'false',
-    end: '}',
+    event: FlagStreamEvent.Flag,
+    data: '{"key":"new-checkout-flow","killed":',
+    value: 'true',
+    end: ',…}',
   };
 }
