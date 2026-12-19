@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SDK_KEY_PATTERN } from '@switchyard/common';
 import { firstValueFrom } from 'rxjs';
 import { CLOCK } from '../clock';
 import { FAKE_API_LATENCY_MS, FakeFlagsApi } from './fake-flags-api';
@@ -29,6 +30,28 @@ describe('FakeFlagsApi', () => {
       'staging',
       'production',
     ]);
+  });
+
+  it('issues SDK keys in the API format, and revokes them only in their environment', async () => {
+    const created = await firstValueFrom(api.createSdkKey('staging', { name: ' Web app ' }));
+
+    expect(created).toMatchObject({ environment: 'staging', name: 'Web app', lastUsedAt: null });
+    expect(created.key).toMatch(SDK_KEY_PATTERN);
+    await expect(firstValueFrom(api.revokeSdkKey('production', created.id))).rejects.toThrow(
+      `The environment "production" has no SDK key "${created.id}".`,
+    );
+
+    await firstValueFrom(api.revokeSdkKey('staging', created.id), { defaultValue: undefined });
+    const staging = await firstValueFrom(api.listSdkKeys('staging'));
+    expect(staging.map((key) => key.id)).not.toContain(created.id);
+  });
+
+  it("drops an environment's keys with it", async () => {
+    await firstValueFrom(api.deleteEnvironment('production'), { defaultValue: undefined });
+
+    await expect(firstValueFrom(api.listSdkKeys('production'))).rejects.toThrow(
+      'There is no environment "production".',
+    );
   });
 
   it('hands out copies, so callers cannot change its data', async () => {

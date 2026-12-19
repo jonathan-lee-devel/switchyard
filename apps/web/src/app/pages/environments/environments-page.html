@@ -2,7 +2,7 @@
 
 <app-page-header
   heading="Environments"
-  description="Each place your app runs. Every flag keeps its own state per environment, and apps subscribe to one environment's SSE stream."
+  description="Each place your app runs. Every flag keeps its own state per environment, and an app connects to one with that environment's SDK key."
 >
   @if (hasEnvironments) {
     <button type="button" class="btn btn--primary" (click)="openNew()">+ New environment</button>
@@ -36,7 +36,7 @@
           <div class="envs-grid table__head" role="row">
             <span role="columnheader">Environment</span>
             <span role="columnheader">Flags on</span>
-            <span role="columnheader">SDK stream</span>
+            <span role="columnheader">SDK keys</span>
             <span role="columnheader"><span class="visually-hidden">Actions</span></span>
           </div>
           @for (row of rows(); track row.env.key) {
@@ -65,16 +65,15 @@
                   [label]="row.on + ' of ' + row.total + ' flags on in ' + row.env.name"
                 />
               </div>
-              <div class="stream" role="cell">
-                <code class="stream__path">{{ row.stream }}</code>
-                <button
-                  type="button"
-                  class="stream__copy"
-                  [attr.aria-label]="'Copy the ' + row.env.name + ' stream URL'"
-                  (click)="copyStream(row.env)"
-                >
-                  {{ copied() === row.env.key ? 'Copied' : 'Copy' }}
-                </button>
+              <div class="keys-summary" role="cell">
+                @if (keysStore.status() === 'ready') {
+                  <span class="keys-summary__count" [class.text-accent]="row.keys.missing">
+                    {{ row.keys.count }}
+                  </span>
+                  <span class="keys-summary__detail">{{ row.keys.detail }}</span>
+                } @else {
+                  <span class="keys-summary__detail">…</span>
+                }
               </div>
               <div class="env__actions" role="cell">
                 <button
@@ -89,11 +88,9 @@
             </div>
           }
         </div>
-        <p class="footnote">
-          Point the Angular SDK at an environment's stream. It opens with a snapshot of every flag
-          there, then sends each change as it happens.
-        </p>
       </section>
+
+      <app-sdk-keys-section />
     }
   }
 }

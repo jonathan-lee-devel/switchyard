@@ -71,7 +71,7 @@ describe('OverviewPage', () => {
     expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
       ['New environment', '/environments'],
       ['New flag', '/flags'],
-      ['Create SDK key', '/sdk-keys'],
+      ['Create SDK key', '/environments'],
     ]);
     expect(links[0]?.classList).toContain('btn--primary');
   });

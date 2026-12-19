@@ -111,42 +111,25 @@
   color: var(--color-muted);
 }
 
-.stream {
+.keys-summary {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
-  padding: 6px 6px 6px 12px;
-  border: 2px solid var(--color-line);
-  background-color: var(--color-surface);
 }
 
-.stream__path {
-  overflow: hidden;
-  font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stream__copy {
-  flex-shrink: 0;
-  padding: 4px 6px;
-  border: none;
-  background: none;
+.keys-summary__count {
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 16px;
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-muted);
-  cursor: pointer;
+}
 
-  &:hover {
-    color: var(--color-primary);
-  }
+.keys-summary__detail {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-muted);
 }
 
 .env__actions {
@@ -156,13 +139,6 @@
 
 .env__delete {
   width: 100%;
-}
-
-.footnote {
-  max-width: 720px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--color-muted);
 }
 
 .notice {
@@ -180,7 +156,7 @@
   color: var(--color-danger);
 }
 
-// Narrow tables move the stream onto its own line under the environment.
+// Narrow tables move the keys onto their own line under the environment.
 @container environments (max-width: 900px) {
   .envs-grid {
     grid-template-columns: minmax(0, 1fr) 180px 112px;
@@ -190,7 +166,7 @@
     display: none;
   }
 
-  .stream {
+  .keys-summary {
     grid-column: 1 / -1;
     grid-row: 2;
   }
@@ -210,7 +186,7 @@
     grid-row: 2;
   }
 
-  .stream {
+  .keys-summary {
     grid-row: 3;
   }
 }

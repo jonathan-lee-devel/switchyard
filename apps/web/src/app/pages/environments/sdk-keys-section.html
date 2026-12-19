@@ -1,0 +1,134 @@
+<section class="sdk-keys" aria-labelledby="sdk-keys-heading">
+  <header class="sdk-keys__header">
+    <div class="sdk-keys__titles">
+      <h2 class="sdk-keys__title" id="sdk-keys-heading">SDK keys</h2>
+      <p class="sdk-keys__description">
+        An app connects with one key, which picks its environment. Keys ship inside apps, so they're
+        public: they read flags and nothing else.
+      </p>
+    </div>
+    <button type="button" class="btn new-key" (click)="openNew()">+ New key</button>
+  </header>
+
+  <app-environment-switcher
+    name="sdk-keys-environment"
+    countNoun="keys"
+    [environments]="store.environments()"
+    [counts]="keysStore.status() === 'ready' ? counts() : null"
+    [(selected)]="environmentKey"
+  />
+
+  @switch (keysStore.status()) {
+    @case ('loading') {
+      <p class="notice" role="status">Loading keys…</p>
+    }
+    @case ('error') {
+      <div class="notice notice--error" role="alert">
+        <span>Could not load SDK keys. {{ keysStore.loadError() }}</span>
+        <button type="button" class="btn btn--sm" (click)="keysStore.reload()">Retry</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (environment(); as env) {
+        @if (rows().length === 0) {
+          <div class="no-keys">
+            <div class="no-keys__text">
+              <p class="no-keys__title">No keys for {{ env.name }} yet</p>
+              <p class="no-keys__body">
+                Apps can't connect to {{ env.name }} until it has one. Create a key, then put it in
+                the app's Switchyard config.
+              </p>
+            </div>
+            <button type="button" class="btn btn--primary" (click)="openNew()">
+              + Create the first key
+            </button>
+          </div>
+        } @else {
+          <div class="table" role="table" [attr.aria-label]="'SDK keys for ' + env.name">
+            <div class="keys-grid table__head" role="row">
+              <span role="columnheader">Name</span>
+              <span role="columnheader">Key</span>
+              <span role="columnheader">Last used</span>
+              <span role="columnheader"><span class="visually-hidden">Actions</span></span>
+            </div>
+            @for (row of rows(); track row.key.id) {
+              <div class="keys-grid sdk-key" role="row">
+                <div class="sdk-key__name" role="cell">
+                  <span class="sdk-key__title">{{ row.key.name }}</span>
+                  <span class="sdk-key__created">created {{ row.created }}</span>
+                </div>
+                <div class="sdk-key__value" role="cell">
+                  @if (row.shown) {
+                    <code class="sdk-key__code sdk-key__code--shown">{{ row.key.key }}</code>
+                  } @else {
+                    <code class="sdk-key__code"
+                      >{{ row.prefix
+                      }}<span class="sdk-key__dots" aria-hidden="true">{{ row.dots }}</span
+                      ><span class="visually-hidden">secret hidden</span></code
+                    >
+                  }
+                  <span class="sdk-key__buttons">
+                    <button
+                      type="button"
+                      class="sdk-key__action"
+                      [class.sdk-key__action--on]="row.shown"
+                      [attr.aria-pressed]="row.shown"
+                      [attr.aria-label]="'Show the ' + row.key.name + ' key'"
+                      (click)="toggleShown(row.key)"
+                    >
+                      {{ row.shown ? 'Hide' : 'Show' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="sdk-key__action"
+                      [attr.aria-label]="'Copy the ' + row.key.name + ' key'"
+                      (click)="copy(row.key)"
+                    >
+                      {{ copied() === row.key.id ? 'Copied' : 'Copy' }}
+                    </button>
+                  </span>
+                </div>
+                <div class="last-used" [class]="'last-used--' + row.lastUsed.tone" role="cell">
+                  <span class="last-used__mark" aria-hidden="true"></span>
+                  {{ row.lastUsed.text }}
+                </div>
+                <div class="sdk-key__actions" role="cell">
+                  <button
+                    type="button"
+                    class="btn btn--sm btn--danger sdk-key__revoke"
+                    [attr.aria-label]="'Revoke ' + row.key.name"
+                    (click)="openRevoke(row.key)"
+                  >
+                    Revoke
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    }
+  }
+
+  <p class="footnote">
+    Every app connects to the same stream, <code class="footnote__code">{{ streamPath }}</code>,
+    sending its key as a bearer token. Revoking a key ends its open streams at once, and its apps
+    are refused from then on.
+  </p>
+</section>
+
+@if (dialog(); as open) {
+  @if (open.kind === 'new') {
+    <app-new-sdk-key-dialog
+      [environmentKey]="environmentKey()"
+      (createdIn)="environmentKey.set($event)"
+      (closed)="closeDialog()"
+    />
+  } @else if (revoking(); as revoke) {
+    <app-revoke-sdk-key-dialog
+      [sdkKey]="revoke.key"
+      [environment]="revoke.environment"
+      (closed)="closeDialog()"
+    />
+  }
+}

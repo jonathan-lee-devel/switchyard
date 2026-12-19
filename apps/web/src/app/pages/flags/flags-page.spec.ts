@@ -388,6 +388,9 @@ function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
     listFlags: () => fake.listFlags(),
     createFlag: (body) => fake.createFlag(body),
     updateFlag: (key, body) => fake.updateFlag(key, body),
+    listSdkKeys: (environment) => fake.listSdkKeys(environment),
+    createSdkKey: (environment, body) => fake.createSdkKey(environment, body),
+    revokeSdkKey: (environment, id) => fake.revokeSdkKey(environment, id),
     ...overrides,
   };
 }

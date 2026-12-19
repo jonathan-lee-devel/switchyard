@@ -17,7 +17,7 @@ import { KillDialog } from './dialogs/kill-dialog';
 import { NewFlagDialog } from './dialogs/new-flag-dialog';
 import { RolloutDialog } from './dialogs/rollout-dialog';
 import { TargetingDialog } from './dialogs/targeting-dialog';
-import { EnvironmentSwitcher } from './environment-switcher';
+import { EnvironmentSwitcher } from '../../ui/environment-switcher';
 import { type FlagAction, FlagRow } from './flag-row';
 
 type OpenDialog =

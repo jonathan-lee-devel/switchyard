@@ -2,14 +2,19 @@ import { InjectionToken, inject } from '@angular/core';
 import type {
   CreateEnvironmentDto,
   CreateFlagDto,
+  CreateSdkKeyDto,
   EnvironmentDto,
   FlagDto,
+  SdkKeyDto,
   UpdateFlagDto,
 } from '@switchyard/common';
 import type { Observable } from 'rxjs';
 import { HttpFlagsApi } from './http-flags-api';
 
-/** The flags and environments endpoints of the API. Components reach them through `FlagsStore`. */
+/**
+ * The flags, environments and SDK keys endpoints of the API. Components reach them
+ * through `FlagsStore` and `SdkKeysStore`.
+ */
 export interface FlagsApi {
   /** `GET /api/environments` */
   listEnvironments(): Observable<EnvironmentDto[]>;
@@ -23,6 +28,12 @@ export interface FlagsApi {
   createFlag(body: CreateFlagDto): Observable<FlagDto>;
   /** `PATCH /api/flags/:key` */
   updateFlag(key: string, body: UpdateFlagDto): Observable<FlagDto>;
+  /** `GET /api/environments/:environment/sdk-keys` */
+  listSdkKeys(environment: string): Observable<SdkKeyDto[]>;
+  /** `POST /api/environments/:environment/sdk-keys` */
+  createSdkKey(environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto>;
+  /** `DELETE /api/environments/:environment/sdk-keys/:id` */
+  revokeSdkKey(environment: string, id: string): Observable<void>;
 }
 
 /**

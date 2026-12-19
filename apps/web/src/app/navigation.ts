@@ -16,8 +16,8 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Overview', path: 'overview' },
       { label: 'Flags', path: 'flags' },
+      // SDK keys are managed per environment, on the Environments page.
       { label: 'Environments', path: 'environments' },
-      { label: 'SDK keys', path: 'sdk-keys' },
     ],
   },
   {

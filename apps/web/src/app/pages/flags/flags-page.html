@@ -34,6 +34,7 @@
       <section class="flags" aria-label="Flags">
         <div class="toolbar">
           <app-environment-switcher
+            name="flags-environment"
             [environments]="store.environments()"
             [(selected)]="environmentKey"
           />

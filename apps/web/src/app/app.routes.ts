@@ -39,11 +39,6 @@ export const routes: Routes = [
           import('./pages/environments/environments-page').then((m) => m.EnvironmentsPage),
       },
       {
-        path: 'sdk-keys',
-        title: title('SDK keys'),
-        loadComponent: () => import('./pages/sdk-keys/sdk-keys-page').then((m) => m.SdkKeysPage),
-      },
-      {
         path: 'settings',
         title: title('Settings'),
         loadComponent: () => import('./pages/settings/settings-page').then((m) => m.SettingsPage),

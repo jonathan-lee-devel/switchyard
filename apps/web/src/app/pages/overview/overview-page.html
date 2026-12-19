@@ -29,7 +29,7 @@
   </header>
 
   <ol class="setup__steps">
-    @for (step of steps; track step.path; let i = $index) {
+    @for (step of steps; track step.title; let i = $index) {
       <li class="step">
         <span class="step__number" aria-hidden="true">0{{ i + 1 }}</span>
         <div class="step__text">

@@ -47,7 +47,6 @@ describe('Shell', () => {
       'Overview',
       'Flags',
       'Environments',
-      'SDK keys',
       'Settings',
     ]);
     expect(current?.textContent?.trim()).toBe('Flags');

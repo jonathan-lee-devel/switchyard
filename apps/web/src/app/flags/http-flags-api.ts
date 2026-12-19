@@ -3,14 +3,16 @@ import { Injectable, inject } from '@angular/core';
 import type {
   CreateEnvironmentDto,
   CreateFlagDto,
+  CreateSdkKeyDto,
   EnvironmentDto,
   FlagDto,
+  SdkKeyDto,
   UpdateFlagDto,
 } from '@switchyard/common';
 import { type Observable, catchError, throwError } from 'rxjs';
 
 /**
- * The flags and environments endpoints over HTTP. Failures become plain `Error`s
+ * The flags, environments and SDK keys endpoints over HTTP. Failures become plain `Error`s
  * carrying the API's message, which the dialogs show as they are.
  */
 @Injectable({ providedIn: 'root' })
@@ -44,6 +46,25 @@ export class HttpFlagsApi {
       .patch<FlagDto>(`/api/flags/${encodeURIComponent(key)}`, body)
       .pipe(catchError(toApiError));
   }
+
+  listSdkKeys(environment: string): Observable<SdkKeyDto[]> {
+    return this.http.get<SdkKeyDto[]>(sdkKeysPath(environment)).pipe(catchError(toApiError));
+  }
+
+  createSdkKey(environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto> {
+    return this.http.post<SdkKeyDto>(sdkKeysPath(environment), body).pipe(catchError(toApiError));
+  }
+
+  revokeSdkKey(environment: string, id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${sdkKeysPath(environment)}/${encodeURIComponent(id)}`)
+      .pipe(catchError(toApiError));
+  }
+}
+
+/** The admin's endpoint for an environment's SDK keys. */
+function sdkKeysPath(environment: string): string {
+  return `/api/environments/${encodeURIComponent(environment)}/sdk-keys`;
 }
 
 function toApiError(error: unknown): Observable<never> {

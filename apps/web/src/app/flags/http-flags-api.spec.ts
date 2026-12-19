@@ -50,6 +50,29 @@ describe('HttpFlagsApi', () => {
     expect((await updated).key).toBe('dark-mode');
   });
 
+  it("lists, creates and revokes an environment's SDK keys under it", async () => {
+    const listed = firstValueFrom(api.listSdkKeys('staging'));
+    http.expectOne({ method: 'GET', url: '/api/environments/staging/sdk-keys' }).flush([]);
+    expect(await listed).toEqual([]);
+
+    const created = firstValueFrom(api.createSdkKey('staging', { name: 'Web app' }));
+    const request = http.expectOne({ method: 'POST', url: '/api/environments/staging/sdk-keys' });
+    expect(request.request.body).toEqual({ name: 'Web app' });
+    request.flush({ id: '0123456789abcdef' });
+    expect((await created).id).toBe('0123456789abcdef');
+
+    const revoked = firstValueFrom(api.revokeSdkKey('staging', '0123456789abcdef'), {
+      defaultValue: undefined,
+    });
+    http
+      .expectOne({
+        method: 'DELETE',
+        url: '/api/environments/staging/sdk-keys/0123456789abcdef',
+      })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await revoked;
+  });
+
   it("fails with the API's message", async () => {
     const created = firstValueFrom(
       api.createFlag({ key: 'x', name: 'x', description: '', type: 'boolean', enabledIn: [] }),

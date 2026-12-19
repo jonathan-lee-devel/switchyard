@@ -2,8 +2,10 @@ import { Component, input, model } from '@angular/core';
 import type { EnvironmentDto } from '@switchyard/common';
 
 /**
- * Picks the environment the flags list shows, as segmented radio buttons. Production
- * environments are marked in red, since changes there reach real users.
+ * Picks an environment, as segmented radio buttons: the one the flags list shows, or
+ * whose SDK keys are listed. Production environments are marked in red, since changes
+ * there reach real users. `counts` adds a number to each, such as its keys, and a zero
+ * shows in amber.
  */
 @Component({
   selector: 'app-environment-switcher',
@@ -16,13 +18,19 @@ import type { EnvironmentDto } from '@switchyard/common';
       >
         <input
           type="radio"
-          name="flags-environment"
+          [name]="name()"
           [value]="env.key"
           [checked]="env.key === selected()"
           (change)="selected.set(env.key)"
         />
         <span class="segment__marker" aria-hidden="true"></span>
         {{ env.name }}
+        @if (counts(); as counted) {
+          @let count = counted[env.key] ?? 0;
+          <span class="segment__count" [class.segment__count--none]="count === 0">
+            {{ count }}<span class="visually-hidden"> {{ countNoun() }}</span>
+          </span>
+        }
       </label>
     }
   `,
@@ -67,6 +75,14 @@ import type { EnvironmentDto } from '@switchyard/common';
       }
     }
 
+    .segment__count {
+      color: var(--color-placeholder);
+    }
+
+    .segment__count--none {
+      color: var(--color-accent);
+    }
+
     .segment__marker {
       width: 8px;
       height: 8px;
@@ -96,4 +112,10 @@ export class EnvironmentSwitcher {
   readonly environments = input.required<readonly EnvironmentDto[]>();
   /** The key of the selected environment. */
   readonly selected = model.required<string>();
+  /** The radio group's name, unique on the page. */
+  readonly name = input('environment');
+  /** A number to show beside each environment, by key, or null for none. */
+  readonly counts = input<Readonly<Record<string, number>> | null>(null);
+  /** What the counts count, for screen readers: "Staging 2 keys". */
+  readonly countNoun = input('');
 }

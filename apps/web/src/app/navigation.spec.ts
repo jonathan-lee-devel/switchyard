@@ -2,10 +2,10 @@ import { NAV_GROUPS, findNavLocation } from './navigation';
 
 describe('findNavLocation', () => {
   it('finds the group and item for a section URL', () => {
-    const here = findNavLocation('/sdk-keys');
+    const here = findNavLocation('/environments');
 
     expect(here?.group.label).toBe('Instance');
-    expect(here?.item.label).toBe('SDK keys');
+    expect(here?.item.label).toBe('Environments');
   });
 
   it('ignores query strings, fragments and deeper segments', () => {

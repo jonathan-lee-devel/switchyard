@@ -79,9 +79,10 @@ export class OverviewPage {
     },
     {
       title: 'Connect your Angular app',
-      description: 'Generate an SDK key, then read flags as signals that update live.',
+      description:
+        'Create an SDK key for an environment, then read flags as signals that update live.',
       action: 'Create SDK key',
-      path: '/sdk-keys',
+      path: '/environments',
     },
   ];
 }

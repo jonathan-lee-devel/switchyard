@@ -25,14 +25,3 @@ export interface CreateEnvironmentDto {
  * starting with a letter.
  */
 export const ENVIRONMENT_KEY_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-
-/**
- * Where apps used to subscribe to an environment's flags, before SDK keys.
- *
- * @deprecated The API no longer serves this path. Apps connect to `SDK_STREAM_PATH` with
- * one of the environment's SDK keys, which picks the environment. Kept until the admin's
- * Environments page stops showing it.
- */
-export function environmentStreamPath(key: string): string {
-  return `/api/environments/${encodeURIComponent(key)}/stream`;
-}
