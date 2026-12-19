@@ -6,13 +6,20 @@ import {
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { CreateEnvironmentDto, EnvironmentDto } from '@switchyard/common';
-import { asc, eq, max, notExists } from 'drizzle-orm';
+import { and, asc, eq, max, notExists } from 'drizzle-orm';
 import { type Observable, Subject } from 'rxjs';
 import type { Database } from '../database/database.js';
-import { isUniqueViolation } from '../database/errors.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../database/errors.js';
 import { environments, flagStates, flags } from '../database/schema.js';
+import { environmentExists, noProject, requireProject } from '../projects/project-lookup.js';
 
 type EnvironmentRow = typeof environments.$inferSelect;
+
+/** An environment, named by its project and its key within it. */
+export interface EnvironmentRef {
+  project: string;
+  environment: string;
+}
 
 function toDto({ key, name, production }: EnvironmentRow): EnvironmentDto {
   return { key, name, production };
@@ -20,60 +27,56 @@ function toDto({ key, name, production }: EnvironmentRow): EnvironmentDto {
 
 @Injectable()
 export class EnvironmentsService {
-  private readonly removed = new Subject<string>();
+  private readonly removed = new Subject<EnvironmentRef>();
 
   /**
-   * The key of each environment once its deletion is committed, so its flag streams can
-   * close. In-process, like `FlagEvents`.
+   * Each environment once its deletion is committed, so its flag streams can close.
+   * In-process, like `FlagEvents`. Environments deleted with their project are not named
+   * here: `ProjectsService.removed$` covers them.
    */
-  readonly removed$: Observable<string> = this.removed.asObservable();
+  readonly removed$: Observable<EnvironmentRef> = this.removed.asObservable();
 
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  /** Every environment, in display order. */
-  async list(): Promise<EnvironmentDto[]> {
-    const rows = await this.db.select().from(environments).orderBy(asc(environments.position));
+  /** The project's environments, in display order. */
+  async list(project: string): Promise<EnvironmentDto[]> {
+    await requireProject(this.db, project);
+    const rows = await this.db
+      .select()
+      .from(environments)
+      .where(eq(environments.projectKey, project))
+      .orderBy(asc(environments.position));
     return rows.map(toDto);
   }
 
-  async exists(key: string): Promise<boolean> {
-    const [row] = await this.db
-      .select({ key: environments.key })
-      .from(environments)
-      .where(eq(environments.key, key));
-    return row !== undefined;
+  exists(project: string, key: string): Promise<boolean> {
+    return environmentExists(this.db, project, key);
   }
 
   /**
-   * Adds an environment after the others. It starts with a copy of every flag in
-   * `copyFrom`, or with no flags.
+   * Adds an environment after the project's others. It starts with a copy of every flag
+   * in `copyFrom`, another of the project's environments, or with no flags.
    */
-  async create(body: CreateEnvironmentDto): Promise<EnvironmentDto> {
+  async create(project: string, body: CreateEnvironmentDto): Promise<EnvironmentDto> {
     try {
       return await this.db.transaction(async (tx) => {
-        const [taken] = await tx
-          .select({ key: environments.key })
-          .from(environments)
-          .where(eq(environments.key, body.key));
-        if (taken) {
+        await requireProject(tx, project);
+        if (await environmentExists(tx, project, body.key)) {
           throw conflict(body.key);
         }
 
         let states: (typeof flagStates.$inferInsert)[] = [];
         if (body.copyFrom !== null) {
           const source = body.copyFrom;
-          const [found] = await tx
-            .select({ key: environments.key })
-            .from(environments)
-            .where(eq(environments.key, source));
-          if (!found) {
+          if (!(await environmentExists(tx, project, source))) {
             throw new BadRequestException(`There is no environment "${source}" to copy.`);
           }
           const rows = await tx
             .select()
             .from(flagStates)
-            .where(eq(flagStates.environmentKey, source));
+            .where(and(eq(flagStates.projectKey, project), eq(flagStates.environmentKey, source)));
           states = rows.map((state) => ({
+            projectKey: project,
             flagKey: state.flagKey,
             environmentKey: body.key,
             enabled: state.enabled,
@@ -82,10 +85,14 @@ export class EnvironmentsService {
           }));
         }
 
-        const [{ last }] = await tx.select({ last: max(environments.position) }).from(environments);
+        const [{ last }] = await tx
+          .select({ last: max(environments.position) })
+          .from(environments)
+          .where(eq(environments.projectKey, project));
         const [row] = await tx
           .insert(environments)
           .values({
+            projectKey: project,
             key: body.key,
             name: body.name,
             production: body.production,
@@ -99,38 +106,46 @@ export class EnvironmentsService {
       });
     } catch (error) {
       // Two creates for one key can both pass the check above; the primary key stops one.
-      throw isUniqueViolation(error) ? conflict(body.key) : error;
+      // And the project can be deleted after the check: its foreign key stops the insert.
+      if (isUniqueViolation(error)) {
+        throw conflict(body.key);
+      }
+      throw isForeignKeyViolation(error) ? noProject(project) : error;
     }
   }
 
   /**
-   * Removes an environment and every flag's state in it, deletes the flags that were in
-   * no other environment, and closes its flag streams.
+   * Removes an environment and every flag's state in it, deletes the project's flags
+   * that were in no other environment, and closes its flag streams.
    */
-  async remove(key: string): Promise<void> {
+  async remove(project: string, key: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       const deleted = await tx
         .delete(environments)
-        .where(eq(environments.key, key))
+        .where(and(eq(environments.projectKey, project), eq(environments.key, key)))
         .returning({ key: environments.key });
       if (deleted.length === 0) {
-        throw new NotFoundException(`There is no environment "${key}".`);
+        await requireProject(tx, project);
+        throw new NotFoundException(`The project "${project}" has no environment "${key}".`);
       }
-      await tx
-        .delete(flags)
-        .where(
+      await tx.delete(flags).where(
+        and(
+          eq(flags.projectKey, project),
           notExists(
             tx
               .select({ flagKey: flagStates.flagKey })
               .from(flagStates)
-              .where(eq(flagStates.flagKey, flags.key)),
+              .where(
+                and(eq(flagStates.projectKey, flags.projectKey), eq(flagStates.flagKey, flags.key)),
+              ),
           ),
-        );
+        ),
+      );
     });
-    this.removed.next(key);
+    this.removed.next({ project, environment: key });
   }
 }
 
 function conflict(key: string): ConflictException {
-  return new ConflictException(`An environment with the key "${key}" already exists.`);
+  return new ConflictException(`The project already has an environment with the key "${key}".`);
 }

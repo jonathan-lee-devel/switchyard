@@ -8,6 +8,7 @@ const ago = (ms: number) => new Date(NOW - ms).toISOString();
 function sdkKey(lastUsedAt: string | null): SdkKeyDto {
   return {
     id: '0123456789abcdef',
+    project: 'web',
     environment: 'staging',
     name: 'Web app',
     key: `sysdk_0123456789abcdef_${'x'.repeat(43)}`,

@@ -11,7 +11,7 @@ import { SDK_RATE_LIMIT } from '../rate-limits.js';
 
 /**
  * The routes apps' SDKs call, at `SDK_API_BASE` (`/api/sdk/v1`). An SDK key signs in on
- * them, and nothing else does; the environment comes from the key, never the URL. Any
+ * them, and nothing else does; the project and environment come from the key, never the URL. Any
  * site may call them (`SDK_CORS`), each address up to `SDK_RATE_LIMIT`.
  */
 @SdkRoute()
@@ -28,12 +28,12 @@ export class SdkController {
   @Get('flags')
   @Header('Cache-Control', 'no-store')
   flags(@CurrentSdkClient() client: SdkClient): Promise<FlagSnapshotDto> {
-    return this.flagsService.snapshot(client.environment);
+    return this.flagsService.snapshot(client.project, client.environment);
   }
 
   /**
    * `GET /api/sdk/v1/stream`: the key's environment as server-sent events (see
-   * `FlagStream`). It ends when the key is revoked or its environment deleted, and a
+   * `FlagStream`). It ends when the key is revoked or its environment or project deleted, and a
    * reconnect then answers 401.
    */
   @Sse('stream')
@@ -41,6 +41,7 @@ export class SdkController {
   @Header('X-Accel-Buffering', 'no')
   stream(@CurrentSdkClient() client: SdkClient): Observable<MessageEvent> {
     return this.flagStream.forEnvironment(
+      client.project,
       client.environment,
       this.sdkKeys.revocationOf(client.keyId),
     );

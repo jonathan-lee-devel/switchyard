@@ -66,13 +66,13 @@ describe('Rate limits (e2e)', () => {
 
     it('limits each other route too, more loosely, and leaves out the health check', async () => {
       const cookie = await signIn(app);
-      const flags = await Promise.all(
+      const listed = await Promise.all(
         Array.from({ length: DEFAULT_RATE_LIMIT.limit + 1 }, () =>
-          app.inject({ method: 'GET', url: '/api/flags', headers: { cookie } }),
+          app.inject({ method: 'GET', url: '/api/projects', headers: { cookie } }),
         ),
       );
-      expect(flags.filter((res) => res.statusCode === 200)).toHaveLength(DEFAULT_RATE_LIMIT.limit);
-      expect(flags.filter((res) => res.statusCode === 429)).toHaveLength(1);
+      expect(listed.filter((res) => res.statusCode === 200)).toHaveLength(DEFAULT_RATE_LIMIT.limit);
+      expect(listed.filter((res) => res.statusCode === 429)).toHaveLength(1);
 
       const health = await app.inject({ method: 'GET', url: '/api/health' });
       expect(health.statusCode).toBe(200);
@@ -87,7 +87,7 @@ describe('Rate limits (e2e)', () => {
     it('counts requests the sign-in check would refuse anyway', async () => {
       const answers = await Promise.all(
         Array.from({ length: DEFAULT_RATE_LIMIT.limit + 1 }, () =>
-          app.inject({ method: 'GET', url: '/api/flags' }),
+          app.inject({ method: 'GET', url: '/api/projects' }),
         ),
       );
 

@@ -63,3 +63,23 @@ export function sessionCookie(setCookie: string | string[] | undefined): string 
   }
   return header.split(';')[0];
 }
+
+/**
+ * Creates a project, with the default environments, as the admin `cookie` signs in.
+ * Everything else an admin manages lives in one, under `/api/projects/:project`.
+ */
+export async function createProject(
+  app: NestNodeApplication,
+  cookie: string,
+  key = 'web',
+): Promise<void> {
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/projects',
+    headers: { cookie },
+    payload: { key, name: key },
+  });
+  if (res.statusCode !== 201) {
+    throw new Error(`Creating the project answered ${res.statusCode}: ${res.body}`);
+  }
+}

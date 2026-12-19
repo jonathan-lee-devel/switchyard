@@ -1,7 +1,7 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
 import { SDK_FLAGS_PATH, SDK_STREAM_PATH, type SdkKeyDto } from '@switchyard/common';
 import { listenLocally } from './sse.js';
-import { createTestApp, signIn } from './test-app.js';
+import { createProject, createTestApp, signIn } from './test-app.js';
 
 /** A site an app runs on, calling the API from the browser. */
 const APP_ORIGIN = 'https://app.example.com';
@@ -23,9 +23,10 @@ describe('CORS (e2e)', () => {
   /** A staging SDK key, issued by the admin. */
   const issueKey = async () => {
     const cookie = await signIn(app);
+    await createProject(app, cookie);
     const created = await app.inject({
       method: 'POST',
-      url: '/api/environments/staging/sdk-keys',
+      url: '/api/projects/web/environments/staging/sdk-keys',
       headers: { cookie },
       payload: { name: 'Web app' },
     });
@@ -97,16 +98,17 @@ describe('CORS (e2e)', () => {
   });
 
   describe('on the admin routes', () => {
-    it.each(['/api/flags', '/api/environments/staging/sdk-keys', '/api/auth/sign-in'])(
-      'gives %s no CORS headers, so other sites cannot call it',
-      async (url) => {
-        const pre = await preflight(url);
-        const res = await app.inject({ method: 'GET', url, headers: { origin: APP_ORIGIN } });
+    it.each([
+      '/api/projects/web/flags',
+      '/api/projects/web/environments/staging/sdk-keys',
+      '/api/auth/sign-in',
+    ])('gives %s no CORS headers, so other sites cannot call it', async (url) => {
+      const pre = await preflight(url);
+      const res = await app.inject({ method: 'GET', url, headers: { origin: APP_ORIGIN } });
 
-        for (const answer of [pre, res]) {
-          expect(answer.headers['access-control-allow-origin']).toBeUndefined();
-        }
-      },
-    );
+      for (const answer of [pre, res]) {
+        expect(answer.headers['access-control-allow-origin']).toBeUndefined();
+      }
+    });
   });
 });

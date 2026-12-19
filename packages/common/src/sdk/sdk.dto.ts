@@ -1,12 +1,14 @@
 /**
- * A key an app's SDK connects with. It belongs to one environment and reads that
- * environment's flags, nothing else. Keys are public: they ship inside apps, so the
+ * A key an app's SDK connects with. It belongs to one environment of one project and
+ * reads that environment's flags, nothing else. Keys are public: they ship inside apps, so the
  * admin can show one again at any time.
  */
 export interface SdkKeyDto {
   /** The key's public id, the middle part of `key`. */
   id: string;
-  /** Key of the environment the key reads. */
+  /** Key of the project the key belongs to. */
+  project: string;
+  /** Key of the environment the key reads, within its project. */
   environment: string;
   /** What the admin calls it, such as `Web app`. */
   name: string;
@@ -18,7 +20,7 @@ export interface SdkKeyDto {
   lastUsedAt: string | null;
 }
 
-/** Body of `POST /api/environments/:environment/sdk-keys`. */
+/** Body of `POST /api/projects/:project/environments/:environment/sdk-keys`. */
 export interface CreateSdkKeyDto {
   name: string;
 }
@@ -29,7 +31,7 @@ export const SDK_KEY_PREFIX = 'sysdk';
 /** An SDK key: the prefix, a 16-hex-digit id and a 43-character base64url secret. */
 export const SDK_KEY_PATTERN = /^sysdk_[0-9a-f]{16}_[A-Za-z0-9_-]{43}$/;
 
-/** Where every route an SDK calls lives. They read the environment from the key. */
+/** Where every route an SDK calls lives. They read the project and environment from the key. */
 export const SDK_API_BASE = '/api/sdk/v1';
 
 /** `GET`: a `FlagSnapshotDto` of the key's environment, for an app to start with. */

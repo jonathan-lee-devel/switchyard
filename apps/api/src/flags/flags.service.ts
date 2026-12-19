@@ -17,8 +17,9 @@ import {
 } from '@switchyard/common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
-import { isUniqueViolation } from '../database/errors.js';
+import { isForeignKeyViolation, isUniqueViolation } from '../database/errors.js';
 import { environments, flagStates, flags } from '../database/schema.js';
+import { environmentExists, noProject, requireProject } from '../projects/project-lookup.js';
 import { FlagEvents } from './flag-events.js';
 import { strategyProblem } from './flag-rules.js';
 
@@ -33,14 +34,21 @@ export class FlagsService {
     private readonly events: FlagEvents,
   ) {}
 
-  /** Every flag, oldest first, with its state in each environment. */
-  async list(): Promise<FlagDto[]> {
-    const rows = await this.db.select().from(flags).orderBy(asc(flags.createdAt), asc(flags.key));
-    return this.withStates(this.db, rows);
+  /** The project's flags, oldest first, each with its state in every environment. */
+  async list(project: string): Promise<FlagDto[]> {
+    await requireProject(this.db, project);
+    const rows = await this.db
+      .select()
+      .from(flags)
+      .where(eq(flags.projectKey, project))
+      .orderBy(asc(flags.createdAt), asc(flags.key));
+    return this.withStates(this.db, project, rows);
   }
 
-  async get(key: string): Promise<FlagDto> {
-    const [flag] = await this.withStates(this.db, [await this.findRow(this.db, key)]);
+  async get(project: string, key: string): Promise<FlagDto> {
+    const [flag] = await this.withStates(this.db, project, [
+      await this.findRow(this.db, project, key),
+    ]);
     return flag;
   }
 
@@ -49,7 +57,7 @@ export class FlagsService {
    * them, and nothing of the admin's. Reads only that environment's states. Empty for an
    * environment that does not exist.
    */
-  async snapshot(environment: string): Promise<FlagSnapshotDto> {
+  async snapshot(project: string, environment: string): Promise<FlagSnapshotDto> {
     const rows = await this.db
       .select({
         key: flags.key,
@@ -63,11 +71,16 @@ export class FlagsService {
       .from(flags)
       .innerJoin(
         flagStates,
-        and(eq(flagStates.flagKey, flags.key), eq(flagStates.environmentKey, environment)),
+        and(
+          eq(flagStates.projectKey, flags.projectKey),
+          eq(flagStates.flagKey, flags.key),
+          eq(flagStates.environmentKey, environment),
+        ),
       )
+      .where(eq(flags.projectKey, project))
       .orderBy(asc(flags.createdAt), asc(flags.key));
-
     return {
+      project,
       environment,
       // The same shape as `toFlagConfig`, which the stream's changes go through.
       flags: rows.map((row) => ({
@@ -82,53 +95,66 @@ export class FlagsService {
     };
   }
 
-  /** Creates a flag in every environment: on in `enabledIn` and off in the others. */
-  async create(body: CreateFlagDto): Promise<FlagDto> {
-    return this.published(await this.insert(body));
+  /**
+   * Creates a flag in every environment of the project: on in `enabledIn` and off in the
+   * others.
+   */
+  async create(project: string, body: CreateFlagDto): Promise<FlagDto> {
+    return this.published(project, await this.insert(project, body));
   }
 
   /** Changes a flag in one environment: on or off, its kill switch, its strategy or its values. */
-  async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
-    return this.published(await this.change(key, body));
+  async update(project: string, key: string, body: UpdateFlagDto): Promise<FlagDto> {
+    return this.published(project, await this.change(project, key, body));
   }
 
   /**
    * Takes a flag out of one environment, deleting its state there, and deletes the flag
    * itself once no environment has it. Tells that environment's stream once committed.
    */
-  async removeFromEnvironment(key: string, environment: string): Promise<void> {
+  async removeFromEnvironment(project: string, key: string, environment: string): Promise<void> {
     await this.db.transaction(async (tx) => {
-      await this.findRow(tx, key, { lock: true });
+      await this.findRow(tx, project, key, { lock: true });
       const deleted = await tx
         .delete(flagStates)
-        .where(and(eq(flagStates.flagKey, key), eq(flagStates.environmentKey, environment)))
+        .where(
+          and(
+            eq(flagStates.projectKey, project),
+            eq(flagStates.flagKey, key),
+            eq(flagStates.environmentKey, environment),
+          ),
+        )
         .returning({ key: flagStates.flagKey });
       if (deleted.length === 0) {
-        throw await notInEnvironment(tx, key, environment);
+        throw await notInEnvironment(tx, project, key, environment);
       }
       const [left] = await tx
         .select({ key: flagStates.flagKey })
         .from(flagStates)
-        .where(eq(flagStates.flagKey, key))
+        .where(and(eq(flagStates.projectKey, project), eq(flagStates.flagKey, key)))
         .limit(1);
       if (!left) {
-        await tx.delete(flags).where(eq(flags.key, key));
+        await tx.delete(flags).where(and(eq(flags.projectKey, project), eq(flags.key, key)));
       }
     });
-    this.events.publishRemoval({ key, environment });
+    this.events.publishRemoval({ project, key, environment });
   }
 
   /** Tells the stream about a change once it is committed, and hands the flag back. */
-  private published(flag: FlagDto): FlagDto {
-    this.events.publish(flag);
+  private published(project: string, flag: FlagDto): FlagDto {
+    this.events.publish(project, flag);
     return flag;
   }
 
-  private async insert(body: CreateFlagDto): Promise<FlagDto> {
+  private async insert(project: string, body: CreateFlagDto): Promise<FlagDto> {
     try {
       return await this.db.transaction(async (tx) => {
-        const envs = await tx.select({ key: environments.key }).from(environments);
+        const envs = await tx
+          .select({ key: environments.key })
+          .from(environments)
+          .where(eq(environments.projectKey, project));
         if (envs.length === 0) {
+          await requireProject(tx, project);
           throw new BadRequestException('Create an environment before adding flags.');
         }
         const unknown = body.enabledIn.find((key) => !envs.some((env) => env.key === key));
@@ -138,7 +164,7 @@ export class FlagsService {
         const [taken] = await tx
           .select({ key: flags.key })
           .from(flags)
-          .where(eq(flags.key, body.key));
+          .where(and(eq(flags.projectKey, project), eq(flags.key, body.key)));
         if (taken) {
           throw conflict(body.key);
         }
@@ -148,6 +174,7 @@ export class FlagsService {
         const [row] = await tx
           .insert(flags)
           .values({
+            projectKey: project,
             key: body.key,
             name: body.name,
             description: body.description,
@@ -159,28 +186,36 @@ export class FlagsService {
           .returning();
         await tx.insert(flagStates).values(
           envs.map((env) => ({
+            projectKey: project,
             flagKey: body.key,
             environmentKey: env.key,
             enabled: body.enabledIn.includes(env.key),
             strategy: { kind: 'everyone' as const, serve: onValue({ values }) },
           })),
         );
-        const [flag] = await this.withStates(tx, [row]);
+        const [flag] = await this.withStates(tx, project, [row]);
         return flag;
       });
     } catch (error) {
       // Two creates for one key can both pass the check above; the primary key stops one.
-      throw isUniqueViolation(error) ? conflict(body.key) : error;
+      // And the project can be deleted after the check: its foreign key stops the insert.
+      if (isUniqueViolation(error)) {
+        throw conflict(body.key);
+      }
+      throw isForeignKeyViolation(error) ? noProject(project) : error;
     }
   }
 
-  private change(key: string, body: UpdateFlagDto): Promise<FlagDto> {
+  private change(project: string, key: string, body: UpdateFlagDto): Promise<FlagDto> {
     return this.db.transaction(async (tx) => {
-      const row = await this.findRow(tx, key, { lock: true });
-      const states = await tx.select().from(flagStates).where(eq(flagStates.flagKey, key));
+      const row = await this.findRow(tx, project, key, { lock: true });
+      const states = await tx
+        .select()
+        .from(flagStates)
+        .where(and(eq(flagStates.projectKey, project), eq(flagStates.flagKey, key)));
       const state = states.find((candidate) => candidate.environmentKey === body.environment);
       if (!state) {
-        throw await notInEnvironment(tx, key, body.environment);
+        throw await notInEnvironment(tx, project, key, body.environment);
       }
       if (body.values && row.type !== FlagType.Variants) {
         throw new BadRequestException('Only variant flags have editable values.');
@@ -202,47 +237,73 @@ export class FlagsService {
       const now = new Date();
       const killedAt =
         body.killed === undefined ? state.killedAt : body.killed ? (state.killedAt ?? now) : null;
-      await tx.update(flags).set({ values, updatedAt: now }).where(eq(flags.key, key));
+      await tx
+        .update(flags)
+        .set({ values, updatedAt: now })
+        .where(and(eq(flags.projectKey, project), eq(flags.key, key)));
       await tx
         .update(flagStates)
         .set({ enabled: body.enabled ?? state.enabled, killedAt, strategy })
-        .where(and(eq(flagStates.flagKey, key), eq(flagStates.environmentKey, body.environment)));
-
-      const [flag] = await this.withStates(tx, [{ ...row, values, updatedAt: now }]);
+        .where(
+          and(
+            eq(flagStates.projectKey, project),
+            eq(flagStates.flagKey, key),
+            eq(flagStates.environmentKey, body.environment),
+          ),
+        );
+      const [flag] = await this.withStates(tx, project, [{ ...row, values, updatedAt: now }]);
       return flag;
     });
   }
 
+  /** The flag's row, or not found naming the project or the flag, whichever is missing. */
   private async findRow(
     db: Executor,
+    project: string,
     key: string,
     { lock = false }: { lock?: boolean } = {},
   ): Promise<FlagRow> {
-    const query = db.select().from(flags).where(eq(flags.key, key));
+    const query = db
+      .select()
+      .from(flags)
+      .where(and(eq(flags.projectKey, project), eq(flags.key, key)));
     const [row] = await (lock ? query.for('update') : query);
     if (!row) {
+      await requireProject(db, project);
       throw new NotFoundException(`There is no flag with the key "${key}".`);
     }
     return row;
   }
 
   /** Adds each flag's state in every environment, in environment order. */
-  private async withStates(db: Executor, rows: readonly FlagRow[]): Promise<FlagDto[]> {
+  private async withStates(
+    db: Executor,
+    project: string,
+    rows: readonly FlagRow[],
+  ): Promise<FlagDto[]> {
     if (rows.length === 0) {
       return [];
     }
     const states = await db
       .select({ state: flagStates })
       .from(flagStates)
-      .innerJoin(environments, eq(flagStates.environmentKey, environments.key))
+      .innerJoin(
+        environments,
+        and(
+          eq(flagStates.projectKey, environments.projectKey),
+          eq(flagStates.environmentKey, environments.key),
+        ),
+      )
       .where(
-        inArray(
-          flagStates.flagKey,
-          rows.map((row) => row.key),
+        and(
+          eq(flagStates.projectKey, project),
+          inArray(
+            flagStates.flagKey,
+            rows.map((row) => row.key),
+          ),
         ),
       )
       .orderBy(asc(environments.position));
-
     return rows.map((row) => ({
       key: row.key,
       name: row.name,
@@ -268,23 +329,20 @@ export class FlagsService {
 }
 
 /**
- * The error for a flag with no state in `environment`: a bad request when the
- * environment does not exist, and not found when it does but the flag is not in it.
+ * The error for a flag with no state in `environment`: a bad request when the project
+ * has no such environment, and not found when it does but the flag is not in it.
  */
 async function notInEnvironment(
   db: Executor,
+  project: string,
   key: string,
   environment: string,
 ): Promise<BadRequestException | NotFoundException> {
-  const [found] = await db
-    .select({ key: environments.key })
-    .from(environments)
-    .where(eq(environments.key, environment));
-  return found
+  return (await environmentExists(db, project, environment))
     ? new NotFoundException(`The flag "${key}" is not in the environment "${environment}".`)
     : new BadRequestException(`There is no environment "${environment}".`);
 }
 
 function conflict(key: string): ConflictException {
-  return new ConflictException(`A flag with the key "${key}" already exists.`);
+  return new ConflictException(`The project already has a flag with the key "${key}".`);
 }

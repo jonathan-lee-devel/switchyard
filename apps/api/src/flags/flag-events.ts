@@ -2,15 +2,16 @@ import { Injectable } from '@nestjs/common';
 import type { FlagDto } from '@switchyard/common';
 import { type Observable, Subject } from 'rxjs';
 
-/** A flag taken out of one environment. */
+/** A flag taken out of one of its project's environments. */
 export interface FlagRemoval {
+  project: string;
   key: string;
   environment: string;
 }
 
 /** A change to the flags, in the order they were committed. */
 export type FlagEvent =
-  | { readonly kind: 'changed'; readonly flag: FlagDto }
+  | { readonly kind: 'changed'; readonly project: string; readonly flag: FlagDto }
   | { readonly kind: 'removed'; readonly removal: FlagRemoval };
 
 /**
@@ -28,8 +29,8 @@ export class FlagEvents {
    */
   readonly events$: Observable<FlagEvent> = this.events.asObservable();
 
-  publish(flag: FlagDto): void {
-    this.events.next({ kind: 'changed', flag });
+  publish(project: string, flag: FlagDto): void {
+    this.events.next({ kind: 'changed', project, flag });
   }
 
   publishRemoval(removal: FlagRemoval): void {

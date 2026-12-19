@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { EnvironmentsModule } from './environments/environments.module.js';
 import { FlagsModule } from './flags/flags.module.js';
 import { HealthModule } from './health/health.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
 import { SdkKeysModule } from './sdk-keys/sdk-keys.module.js';
 import { SdkModule } from './sdk/sdk.module.js';
 import { throttlerOptions } from './rate-limits.js';
@@ -20,6 +21,7 @@ import { throttlerOptions } from './rate-limits.js';
     DatabaseModule,
     AuthModule,
     HealthModule,
+    ProjectsModule,
     EnvironmentsModule,
     FlagsModule,
     SdkKeysModule,

@@ -21,13 +21,15 @@ function isSdkClient(user: unknown): user is SdkClient {
     user !== null &&
     'keyId' in user &&
     typeof user.keyId === 'string' &&
+    'project' in user &&
+    typeof user.project === 'string' &&
     'environment' in user &&
     typeof user.environment === 'string'
   );
 }
 
 /**
- * The SDK key a request signed in with, and its environment. `@CurrentUser()` is typed
+ * The SDK key a request signed in with, and its project and environment. `@CurrentUser()` is typed
  * for admins, so SDK routes read their caller with this instead.
  */
 export const CurrentSdkClient = createParamDecorator(

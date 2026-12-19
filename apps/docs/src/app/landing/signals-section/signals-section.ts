@@ -64,7 +64,7 @@ export class SignalsSection {
   protected readonly compactLines = highlight(COMPACT_SAMPLE);
   protected readonly chips = ['ANGULAR', 'SIGNALS', 'SSE', 'TYPESCRIPT'];
 
-  /** The stream an app's SDK reads, with its SDK key; the key picks the environment. */
+  /** The stream an app's SDK reads, with its SDK key; the key picks the project and environment. */
   protected readonly streamPath = SDK_STREAM_PATH;
 
   /** A `flag` event as the stream sends it when the kill switch is pulled, abridged. */

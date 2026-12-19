@@ -7,7 +7,7 @@ import {
   type SdkKeyDto,
 } from '@switchyard/common';
 import { eventReader, listenLocally } from './sse.js';
-import { createTestApp, signIn } from './test-app.js';
+import { createProject, createTestApp, signIn } from './test-app.js';
 
 const darkModeOff: FlagConfigDto = {
   key: 'dark-mode',
@@ -31,7 +31,9 @@ describe('SDK API (e2e)', () => {
 
   const issueKey = async (environment: string) =>
     (
-      await admin('POST', `/api/environments/${environment}/sdk-keys`, { name: 'Web app' })
+      await admin('POST', `/api/projects/web/environments/${environment}/sdk-keys`, {
+        name: 'Web app',
+      })
     ).json<SdkKeyDto>();
 
   const openStream = (key: string) =>
@@ -45,8 +47,9 @@ describe('SDK API (e2e)', () => {
     base = await listenLocally(app);
     abort = new AbortController();
     cookie = await signIn(app);
+    await createProject(app, cookie);
     // On in production only, so a staging key's answers show which environment it read.
-    await admin('POST', '/api/flags', {
+    await admin('POST', '/api/projects/web/flags', {
       key: 'dark-mode',
       name: 'Dark mode',
       description: 'Only the admin sees this.',
@@ -72,9 +75,43 @@ describe('SDK API (e2e)', () => {
       expect(res.statusCode).toBe(200);
       expect(res.headers['cache-control']).toBe('no-store');
       expect(res.json()).toEqual({
+        project: 'web',
         environment: 'staging',
         flags: [darkModeOff],
       } satisfies FlagSnapshotDto);
+    });
+
+    it("answers only the key's project", async () => {
+      await createProject(app, cookie, 'mobile');
+      await admin('POST', '/api/projects/mobile/flags', {
+        key: 'search-v2',
+        name: 'Search v2',
+        type: 'boolean',
+        enabledIn: ['staging'],
+      });
+      const mobileKey = (
+        await admin('POST', '/api/projects/mobile/environments/staging/sdk-keys', {
+          name: 'Mobile app',
+        })
+      ).json<SdkKeyDto>();
+
+      const read = async (key: string) =>
+        (
+          await app.inject({
+            method: 'GET',
+            url: SDK_FLAGS_PATH,
+            headers: { authorization: `Bearer ${key}` },
+          })
+        ).json<FlagSnapshotDto>();
+
+      expect(await read(stagingKey.key)).toMatchObject({
+        project: 'web',
+        flags: [{ key: 'dark-mode' }],
+      });
+      expect(await read(mobileKey.key)).toMatchObject({
+        project: 'mobile',
+        flags: [{ key: 'search-v2', enabled: true }],
+      });
     });
 
     it('answers 401 without a key', async () => {
@@ -92,10 +129,17 @@ describe('SDK API (e2e)', () => {
       expect(response.headers.get('x-accel-buffering')).toBe('no');
       expect(await next()).toEqual({
         event: 'snapshot',
-        data: { environment: 'staging', flags: [darkModeOff] } satisfies FlagSnapshotDto,
+        data: {
+          project: 'web',
+          environment: 'staging',
+          flags: [darkModeOff],
+        } satisfies FlagSnapshotDto,
       });
 
-      await admin('PATCH', '/api/flags/dark-mode', { environment: 'staging', enabled: true });
+      await admin('PATCH', '/api/projects/web/flags/dark-mode', {
+        environment: 'staging',
+        enabled: true,
+      });
 
       expect(await next()).toEqual({
         event: 'flag',
@@ -107,7 +151,7 @@ describe('SDK API (e2e)', () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();
 
-      await admin('POST', '/api/flags', {
+      await admin('POST', '/api/projects/web/flags', {
         key: 'search-v2',
         name: 'Search v2',
         type: 'boolean',
@@ -124,7 +168,7 @@ describe('SDK API (e2e)', () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();
 
-      await admin('DELETE', '/api/flags/dark-mode/environments/staging');
+      await admin('DELETE', '/api/projects/web/flags/dark-mode/environments/staging');
 
       expect(await next()).toEqual({ event: 'flag-removed', data: { key: 'dark-mode' } });
     });
@@ -133,7 +177,7 @@ describe('SDK API (e2e)', () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();
 
-      await admin('DELETE', `/api/environments/staging/sdk-keys/${stagingKey.id}`);
+      await admin('DELETE', `/api/projects/web/environments/staging/sdk-keys/${stagingKey.id}`);
 
       await expect(next()).rejects.toThrow('The stream ended.');
       expect((await openStream(stagingKey.key)).status).toBe(401);
@@ -144,8 +188,11 @@ describe('SDK API (e2e)', () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();
 
-      await admin('DELETE', `/api/environments/staging/sdk-keys/${otherKey.id}`);
-      await admin('PATCH', '/api/flags/dark-mode', { environment: 'staging', killed: true });
+      await admin('DELETE', `/api/projects/web/environments/staging/sdk-keys/${otherKey.id}`);
+      await admin('PATCH', '/api/projects/web/flags/dark-mode', {
+        environment: 'staging',
+        killed: true,
+      });
 
       expect(await next()).toMatchObject({ event: 'flag', data: { killed: true } });
     });
@@ -154,10 +201,43 @@ describe('SDK API (e2e)', () => {
       const next = eventReader(await openStream(stagingKey.key));
       await next();
 
-      await admin('DELETE', '/api/environments/staging');
+      await admin('DELETE', '/api/projects/web/environments/staging');
 
       await expect(next()).rejects.toThrow('The stream ended.');
       expect((await openStream(stagingKey.key)).status).toBe(401);
+    });
+
+    it("ends when the key's project is deleted, and a reconnect answers 401", async () => {
+      const next = eventReader(await openStream(stagingKey.key));
+      await next();
+
+      await admin('DELETE', '/api/projects/web');
+
+      await expect(next()).rejects.toThrow('The stream ended.');
+      expect((await openStream(stagingKey.key)).status).toBe(401);
+    });
+
+    it("sends nothing of another project's flags, even in an environment of the same key", async () => {
+      await createProject(app, cookie, 'mobile');
+      const next = eventReader(await openStream(stagingKey.key));
+      await next();
+
+      await admin('POST', '/api/projects/mobile/flags', {
+        key: 'dark-mode',
+        name: 'Dark mode',
+        type: 'boolean',
+        enabledIn: ['staging'],
+      });
+      await admin('DELETE', '/api/projects/mobile/flags/dark-mode/environments/staging');
+      await admin('PATCH', '/api/projects/web/flags/dark-mode', {
+        environment: 'staging',
+        killed: true,
+      });
+
+      expect(await next()).toMatchObject({
+        event: 'flag',
+        data: { key: 'dark-mode', killed: true, enabled: false },
+      });
     });
 
     it('answers 401 without a key', async () => {

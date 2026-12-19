@@ -2,7 +2,8 @@ import type { MessageEvent } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { FlagDto, FlagSnapshotDto } from '@switchyard/common';
 import { type Observable, Subject } from 'rxjs';
-import { EnvironmentsService } from '../environments/environments.service.js';
+import { type EnvironmentRef, EnvironmentsService } from '../environments/environments.service.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { FlagEvents } from './flag-events.js';
 import { FlagStream, HEARTBEAT_MS } from './flag-stream.js';
 import { FlagsService } from './flags.service.js';
@@ -22,16 +23,18 @@ function flag(key: string, enabled: boolean): FlagDto {
   };
 }
 
-const emptySnapshot: FlagSnapshotDto = { environment: 'production', flags: [] };
+const emptySnapshot: FlagSnapshotDto = { project: 'web', environment: 'production', flags: [] };
 
 describe('FlagStream', () => {
   let events: FlagEvents;
-  let removed: Subject<string>;
+  let removed: Subject<EnvironmentRef>;
+  let projectRemoved: Subject<string>;
   let snapshot: { resolve: (value: FlagSnapshotDto) => void; reject: (error: Error) => void };
   let stream: FlagStream;
 
   beforeEach(async () => {
-    removed = new Subject<string>();
+    removed = new Subject<EnvironmentRef>();
+    projectRemoved = new Subject<string>();
     const moduleRef = await Test.createTestingModule({
       providers: [
         FlagStream,
@@ -53,6 +56,13 @@ describe('FlagStream', () => {
             'removed$'
           >,
         },
+        {
+          provide: ProjectsService,
+          useValue: { removed$: projectRemoved.asObservable() } satisfies Pick<
+            ProjectsService,
+            'removed$'
+          >,
+        },
       ],
     }).compile();
     stream = moduleRef.get(FlagStream);
@@ -66,7 +76,7 @@ describe('FlagStream', () => {
     const received: MessageEvent[] = [];
     let completed = false;
     let failed: unknown;
-    const subscription = stream.forEnvironment('production', until$).subscribe({
+    const subscription = stream.forEnvironment('web', 'production', until$).subscribe({
       next: (event) => received.push(event),
       complete: () => {
         completed = true;
@@ -81,7 +91,7 @@ describe('FlagStream', () => {
   it('holds a change made while the snapshot loads, and sends it after', async () => {
     const { received } = subscribe();
 
-    events.publish(flag('dark-mode', true));
+    events.publish('web', flag('dark-mode', true));
     expect(received).toEqual([]);
 
     snapshot.resolve(emptySnapshot);
@@ -96,13 +106,13 @@ describe('FlagStream', () => {
   it('sends a removal from its environment, in order with the changes it holds', async () => {
     const { received } = subscribe();
 
-    events.publish(flag('dark-mode', true));
-    events.publishRemoval({ key: 'dark-mode', environment: 'production' });
-    events.publishRemoval({ key: 'dark-mode', environment: 'staging' });
+    events.publish('web', flag('dark-mode', true));
+    events.publishRemoval({ project: 'web', key: 'dark-mode', environment: 'production' });
+    events.publishRemoval({ project: 'web', key: 'dark-mode', environment: 'staging' });
     snapshot.resolve(emptySnapshot);
     await vi.waitFor(() => expect(received).toHaveLength(3));
 
-    events.publishRemoval({ key: 'search', environment: 'production' });
+    events.publishRemoval({ project: 'web', key: 'search', environment: 'production' });
 
     expect(received).toEqual([
       { type: 'snapshot', data: emptySnapshot },
@@ -112,12 +122,23 @@ describe('FlagStream', () => {
     ]);
   });
 
+  it("skips another project's changes and removals in an environment of the same key", async () => {
+    const { received } = subscribe();
+    snapshot.resolve(emptySnapshot);
+    await vi.waitFor(() => expect(received).toHaveLength(1));
+
+    events.publish('mobile', flag('dark-mode', true));
+    events.publishRemoval({ project: 'mobile', key: 'dark-mode', environment: 'production' });
+
+    expect(received).toHaveLength(1);
+  });
+
   it('skips a change to a flag with no state in the environment', async () => {
     const { received } = subscribe();
     snapshot.resolve(emptySnapshot);
     await vi.waitFor(() => expect(received).toHaveLength(1));
 
-    events.publish({ ...flag('elsewhere', true), environments: {} });
+    events.publish('web', { ...flag('elsewhere', true), environments: {} });
 
     expect(received).toHaveLength(1);
   });
@@ -131,7 +152,7 @@ describe('FlagStream', () => {
     expect(received.at(-1)).toEqual({ comment: 'keep-alive' });
 
     subscription.unsubscribe();
-    events.publish(flag('dark-mode', true));
+    events.publish('web', flag('dark-mode', true));
     vi.advanceTimersByTime(HEARTBEAT_MS * 2);
 
     expect(received).toHaveLength(2);
@@ -140,10 +161,21 @@ describe('FlagStream', () => {
   it('ends when its environment is deleted, and only then', () => {
     const { completed } = subscribe();
 
-    removed.next('staging');
+    removed.next({ project: 'web', environment: 'staging' });
+    removed.next({ project: 'mobile', environment: 'production' });
     expect(completed()).toBe(false);
 
-    removed.next('production');
+    removed.next({ project: 'web', environment: 'production' });
+    expect(completed()).toBe(true);
+  });
+
+  it('ends when its project is deleted, and only then', () => {
+    const { completed } = subscribe();
+
+    projectRemoved.next('mobile');
+    expect(completed()).toBe(false);
+
+    projectRemoved.next('web');
     expect(completed()).toBe(true);
   });
 
@@ -154,7 +186,7 @@ describe('FlagStream', () => {
     await vi.waitFor(() => expect(received).toHaveLength(1));
 
     until.next();
-    events.publish(flag('dark-mode', true));
+    events.publish('web', flag('dark-mode', true));
     vi.advanceTimersByTime(HEARTBEAT_MS * 2);
 
     expect(completed()).toBe(true);

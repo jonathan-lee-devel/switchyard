@@ -96,9 +96,12 @@ export interface FlagEnvironmentStateDto {
   strategy: FlagStrategyDto;
 }
 
-/** A feature flag, as `GET /api/flags` lists it. */
+/** A feature flag, as `GET /api/projects/:project/flags` lists it. */
 export interface FlagDto {
-  /** Identifier used in code, such as `checkout-v2`. Lowercase letters, digits and dashes. */
+  /**
+   * Identifier used in code, such as `checkout-v2`. Lowercase letters, digits and dashes;
+   * unique within its project.
+   */
   key: string;
   name: string;
   description: string;
@@ -119,7 +122,7 @@ export interface FlagDto {
   environments: Record<string, FlagEnvironmentStateDto>;
 }
 
-/** Body of `POST /api/flags`. */
+/** Body of `POST /api/projects/:project/flags`. */
 export interface CreateFlagDto {
   key: string;
   name: string;
@@ -128,13 +131,14 @@ export interface CreateFlagDto {
   /** The string values of a variant flag, control first. Ignored for boolean flags. */
   values?: string[];
   /**
-   * Keys of the environments the flag starts on in. It is added to every environment,
+   * Keys of the environments the flag starts on in. It is added to every environment of
+   * its project,
    * and starts off everywhere else.
    */
   enabledIn: string[];
 }
 
-/** Body of `PATCH /api/flags/:key`: a change to the flag in one environment. */
+/** Body of `PATCH /api/projects/:project/flags/:key`: a change to the flag in one environment. */
 export interface UpdateFlagDto {
   environment: string;
   enabled?: boolean;
@@ -202,6 +206,8 @@ export interface FlagRemovedDto {
  * the same.
  */
 export interface FlagSnapshotDto {
+  /** Key of the project the SDK key belongs to. */
+  project: string;
   environment: string;
   flags: FlagConfigDto[];
 }

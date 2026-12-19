@@ -1,0 +1,641 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9eb9c8b6-db2c-4f7a-8430-f97f3be053b1",
+  "prevIds": ["bc5261fc-87a6-46bc-a4b0-3a889c7b9679"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "projects"],
+      "writes": [
+        "s|tbl|public.projects",
+        "n|tbl|public.projects",
+        "e|tbl|public.projects",
+        "n|rel|public.projects",
+        "n|type|public.projects",
+        "n|rel|public.projects_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "n|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "e|fk|public.flag_states.flag_states_flag_key_flags_key_fkey",
+        "n|con|public.flag_states.flag_states_flag_key_flags_key_fkey"
+      ],
+      "reads": ["n|tbl|public.flag_states", "n|sch|public", "e|col|public.flag_states.flag_key"]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "n|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "e|fk|public.flag_states.flag_states_environment_key_environments_key_fkey",
+        "n|con|public.flag_states.flag_states_environment_key_environments_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "e|col|public.flag_states.environment_key"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "sdk_keys"],
+      "writes": [
+        "s|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "n|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "e|fk|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey",
+        "n|con|public.sdk_keys.sdk_keys_environment_key_environments_key_fkey"
+      ],
+      "reads": ["n|tbl|public.sdk_keys", "n|sch|public", "e|col|public.sdk_keys.environment_key"]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": ["index", "public", "sdk_keys", "sdk_keys_environment_key_idx"],
+      "writes": [
+        "s|idx|public.sdk_keys_environment_key_idx",
+        "n|idx|public.sdk_keys_environment_key_idx",
+        "e|idx|public.sdk_keys_environment_key_idx",
+        "n|rel|public.sdk_keys_environment_key_idx"
+      ],
+      "reads": ["e|tbl|public.sdk_keys", "n|sch|public", "e|col|public.sdk_keys.environment_key"],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "environments", "project_key"],
+      "writes": [
+        "s|col|public.environments.project_key",
+        "n|col|public.environments.project_key",
+        "e|col|public.environments.project_key"
+      ],
+      "reads": ["n|tbl|public.environments", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "flag_states", "project_key"],
+      "writes": [
+        "s|col|public.flag_states.project_key",
+        "n|col|public.flag_states.project_key",
+        "e|col|public.flag_states.project_key"
+      ],
+      "reads": ["n|tbl|public.flag_states", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "flags", "project_key"],
+      "writes": [
+        "s|col|public.flags.project_key",
+        "n|col|public.flags.project_key",
+        "e|col|public.flags.project_key"
+      ],
+      "reads": ["n|tbl|public.flags", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "sdk_keys", "project_key"],
+      "writes": [
+        "s|col|public.sdk_keys.project_key",
+        "n|col|public.sdk_keys.project_key",
+        "e|col|public.sdk_keys.project_key"
+      ],
+      "reads": ["n|tbl|public.sdk_keys", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": ["s|pk|public.flag_states"],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|col|public.flag_states.project_key",
+        "n|col|public.flag_states.flag_key",
+        "n|col|public.flag_states.environment_key"
+      ],
+      "sharedWrites": ["e|uniqueness|public.flag_states.environment_key.flag_key"],
+      "sqlHash": "0560d53cfe38e68e"
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "environments"],
+      "writes": ["s|pk|public.environments"],
+      "reads": [
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|col|public.environments.project_key",
+        "n|col|public.environments.key"
+      ],
+      "sharedWrites": ["e|uniqueness|public.environments.key"],
+      "sqlHash": "29956d643c095658"
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "flags"],
+      "writes": ["s|pk|public.flags"],
+      "reads": [
+        "n|tbl|public.flags",
+        "n|sch|public",
+        "n|col|public.flags.project_key",
+        "n|col|public.flags.key"
+      ],
+      "sharedWrites": ["e|uniqueness|public.flags.key"],
+      "sqlHash": "21009999477d488d"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "flag_states", "flag_states_environment_idx"],
+      "writes": [
+        "s|idx|public.flag_states_environment_idx",
+        "n|idx|public.flag_states_environment_idx",
+        "e|idx|public.flag_states_environment_idx",
+        "n|rel|public.flag_states_environment_idx"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|col|public.flag_states.project_key",
+        "n|col|public.flag_states.environment_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "flags", "flags_project_key_created_at_idx"],
+      "writes": [
+        "s|idx|public.flags_project_key_created_at_idx",
+        "n|idx|public.flags_project_key_created_at_idx",
+        "e|idx|public.flags_project_key_created_at_idx",
+        "n|rel|public.flags_project_key_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.flags",
+        "n|sch|public",
+        "n|col|public.flags.project_key",
+        "n|col|public.flags.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "sdk_keys", "sdk_keys_environment_idx"],
+      "writes": [
+        "s|idx|public.sdk_keys_environment_idx",
+        "n|idx|public.sdk_keys_environment_idx",
+        "e|idx|public.sdk_keys_environment_idx",
+        "n|rel|public.sdk_keys_environment_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sdk_keys",
+        "n|sch|public",
+        "n|col|public.sdk_keys.project_key",
+        "n|col|public.sdk_keys.environment_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "environments"],
+      "writes": [
+        "s|fk|public.environments.environments_project_key_projects_key_fkey",
+        "n|fk|public.environments.environments_project_key_projects_key_fkey",
+        "e|fk|public.environments.environments_project_key_projects_key_fkey",
+        "n|con|public.environments.environments_project_key_projects_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.environments.project_key",
+        "n|col|public.projects.key",
+        "e|uniqueness|public.projects.key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_flag_fkey",
+        "n|fk|public.flag_states.flag_states_flag_fkey",
+        "e|fk|public.flag_states.flag_states_flag_fkey",
+        "n|con|public.flag_states.flag_states_flag_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|tbl|public.flags",
+        "n|sch|public",
+        "n|col|public.flag_states.project_key",
+        "n|col|public.flag_states.flag_key",
+        "n|col|public.flags.project_key",
+        "n|col|public.flags.key",
+        "e|uniqueness|public.flags.key.project_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flag_states"],
+      "writes": [
+        "s|fk|public.flag_states.flag_states_environment_fkey",
+        "n|fk|public.flag_states.flag_states_environment_fkey",
+        "e|fk|public.flag_states.flag_states_environment_fkey",
+        "n|con|public.flag_states.flag_states_environment_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flag_states",
+        "n|sch|public",
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|col|public.flag_states.project_key",
+        "n|col|public.flag_states.environment_key",
+        "n|col|public.environments.project_key",
+        "n|col|public.environments.key",
+        "e|uniqueness|public.environments.key.project_key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "flags"],
+      "writes": [
+        "s|fk|public.flags.flags_project_key_projects_key_fkey",
+        "n|fk|public.flags.flags_project_key_projects_key_fkey",
+        "e|fk|public.flags.flags_project_key_projects_key_fkey",
+        "n|con|public.flags.flags_project_key_projects_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.flags",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.flags.project_key",
+        "n|col|public.projects.key",
+        "e|uniqueness|public.projects.key"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "sdk_keys"],
+      "writes": [
+        "s|fk|public.sdk_keys.sdk_keys_environment_fkey",
+        "n|fk|public.sdk_keys.sdk_keys_environment_fkey",
+        "e|fk|public.sdk_keys.sdk_keys_environment_fkey",
+        "n|con|public.sdk_keys.sdk_keys_environment_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sdk_keys",
+        "n|sch|public",
+        "n|tbl|public.environments",
+        "n|sch|public",
+        "n|col|public.sdk_keys.project_key",
+        "n|col|public.sdk_keys.environment_key",
+        "n|col|public.environments.project_key",
+        "n|col|public.environments.key",
+        "e|uniqueness|public.environments.key.project_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "projects",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "environments",
+        "name": "project_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flag_states",
+        "name": "project_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flags",
+        "name": "project_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "project_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flag_states",
+        "name": "flag_states_environment_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "environment_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flags",
+        "name": "flags_project_key_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_environment_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "project_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "environment_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "environments",
+        "name": "environments_project_key_projects_key_fkey",
+        "nameExplicit": false,
+        "columns": ["project_key"],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": ["key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flag_states",
+        "name": "flag_states_flag_fkey",
+        "nameExplicit": true,
+        "columns": ["project_key", "flag_key"],
+        "schemaTo": "public",
+        "tableTo": "flags",
+        "columnsTo": ["project_key", "key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flag_states",
+        "name": "flag_states_environment_fkey",
+        "nameExplicit": true,
+        "columns": ["project_key", "environment_key"],
+        "schemaTo": "public",
+        "tableTo": "environments",
+        "columnsTo": ["project_key", "key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "flags",
+        "name": "flags_project_key_projects_key_fkey",
+        "nameExplicit": false,
+        "columns": ["project_key"],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": ["key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sdk_keys",
+        "name": "sdk_keys_environment_fkey",
+        "nameExplicit": true,
+        "columns": ["project_key", "environment_key"],
+        "schemaTo": "public",
+        "tableTo": "environments",
+        "columnsTo": ["project_key", "key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "projects",
+        "name": "projects_pkey",
+        "columns": ["key"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"sdk_keys_environment_key_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"flag_states\",\"flag_states_flag_key_flags_key_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"flag_states\",\"flag_states_environment_key_environments_key_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"sdk_keys\",\"sdk_keys_environment_key_environments_key_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"flag_states\",\"flag_states_pkey\"]",
+      "set": {
+        "columns": ["project_key", "flag_key", "environment_key"]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"environments\",\"environments_pkey\"]",
+      "set": {
+        "columns": ["project_key", "key"]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"flags\",\"flags_pkey\"]",
+      "set": {
+        "columns": ["project_key", "key"]
+      }
+    }
+  ]
+}

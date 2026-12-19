@@ -204,6 +204,7 @@ export class FakeFlagsApi {
       const id = `f${String(this.keysIssued).padStart(15, '0')}`;
       const sdkKey: SdkKeyDto = {
         id,
+        project: FAKE_PROJECT,
         environment,
         name,
         key: fakeKey(id),
@@ -262,6 +263,9 @@ function fakeKey(id: string): string {
   return `${SDK_KEY_PREFIX}_${id}_${`Fk${id}`.padEnd(43, 'x')}`;
 }
 
+/** The one project the fake serves, until the admin manages projects. */
+const FAKE_PROJECT = 'demo';
+
 /** The example keys from the design: one in development, two in staging, three in production. */
 function seedSdkKeys(now: number): SdkKeyDto[] {
   const at = (offsetMs: number) => new Date(now + offsetMs).toISOString();
@@ -273,6 +277,7 @@ function seedSdkKeys(now: number): SdkKeyDto[] {
     usedAgoMs: number | null,
   ): SdkKeyDto => ({
     id,
+    project: FAKE_PROJECT,
     environment,
     name,
     key: fakeKey(id),

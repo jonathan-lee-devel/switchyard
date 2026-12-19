@@ -38,20 +38,24 @@ export class CheckoutComponent {
 }
 ```
 
-The API the SDK will call exists. An app connects with an **SDK key**, `sysdk_<id>_<secret>`, which belongs to one environment and reads only that environment's flags. Admins issue and revoke keys with `POST` and `DELETE` on `/api/environments/:environment/sdk-keys`. SDK keys ship inside apps, so they are public: the admin can see a key again at any time, and a key opens only the SDK routes, never the admin API. The key goes in `Authorization: Bearer`, so the SDK reads the stream with `fetch`, as the browser's `EventSource` cannot send that header.
+The API the SDK will call exists. One instance serves any number of **projects**, and each has its own environments, flags and SDK keys. A new project starts with development, staging and production. The admin API keeps everything under `/api/projects/:project`.
 
-- `GET /api/sdk/v1/flags` answers a `FlagSnapshotDto`: every flag's config in the key's environment, for an app to start with.
-- `GET /api/sdk/v1/stream` sends server-sent events. It opens with a `snapshot` event holding the same, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. Revoking the key or deleting its environment ends the stream, and a reconnect then answers 401.
+An app connects with an **SDK key**, `sysdk_<id>_<secret>`, which belongs to one environment of one project and reads only that environment's flags. Admins issue and revoke keys with `POST` and `DELETE` on `/api/projects/:project/environments/:environment/sdk-keys`. SDK keys ship inside apps, so they are public: the admin can see a key again at any time, and a key opens only the SDK routes, never the admin API. The key goes in `Authorization: Bearer`, so the SDK reads the stream with `fetch`, as the browser's `EventSource` cannot send that header.
+
+- `GET /api/sdk/v1/flags` answers a `FlagSnapshotDto`: every flag's config in the key's environment, for an app to start with. The project and environment come from the key, never the URL.
+- `GET /api/sdk/v1/stream` sends server-sent events. It opens with a `snapshot` event holding the same, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. Revoking the key or deleting its environment or project ends the stream, and a reconnect then answers 401.
 
 Any site may call these routes (CORS), and each address may make 600 requests a minute to each. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@switchyard/common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone with the key can see them.
 
-To try it, sign in as the admin from `apps/api/.env` and issue a key:
+To try it, sign in as the admin from `apps/api/.env`, create a project and issue a key:
 
 ```sh
 curl -c cookies.txt -H 'content-type: application/json' \
   -d '{"email":"admin@example.com","password":"…"}' http://localhost:3000/api/auth/sign-in
 curl -b cookies.txt -H 'content-type: application/json' \
-  -d '{"name":"Local test"}' http://localhost:3000/api/environments/production/sdk-keys
+  -d '{"key":"demo","name":"Demo"}' http://localhost:3000/api/projects
+curl -b cookies.txt -H 'content-type: application/json' \
+  -d '{"name":"Local test"}' http://localhost:3000/api/projects/demo/environments/production/sdk-keys
 ```
 
 Then use the `key` it answers:

@@ -1,27 +1,33 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
 import type { CreateEnvironmentDto, EnvironmentDto } from '@switchyard/common';
+import { ProjectKey } from '../projects/project.schemas.js';
 import { createEnvironmentSchema, environmentKeySchema } from './environment.schemas.js';
 import { EnvironmentsService } from './environments.service.js';
 
-@Controller('environments')
+/** A project's environments. */
+@Controller('projects/:project/environments')
 export class EnvironmentsController {
   constructor(private readonly environmentsService: EnvironmentsService) {}
 
   @Get()
-  list(): Promise<EnvironmentDto[]> {
-    return this.environmentsService.list();
+  list(@ProjectKey() project: string): Promise<EnvironmentDto[]> {
+    return this.environmentsService.list(project);
   }
 
   @Post()
   create(
+    @ProjectKey() project: string,
     @Body({ schema: createEnvironmentSchema }) body: CreateEnvironmentDto,
   ): Promise<EnvironmentDto> {
-    return this.environmentsService.create(body);
+    return this.environmentsService.create(project, body);
   }
 
   @Delete(':key')
   @HttpCode(204)
-  remove(@Param('key', { schema: environmentKeySchema }) key: string): Promise<void> {
-    return this.environmentsService.remove(key);
+  remove(
+    @ProjectKey() project: string,
+    @Param('key', { schema: environmentKeySchema }) key: string,
+  ): Promise<void> {
+    return this.environmentsService.remove(project, key);
   }
 }

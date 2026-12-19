@@ -2,6 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { type CreateFlagDto, toFlagConfig } from '@switchyard/common';
 import { createTestDatabase } from '../../test/test-database.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { FlagEvents, type FlagRemoval } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
 
@@ -26,18 +27,22 @@ describe('FlagsService', () => {
   let client: PGlite;
   let service: FlagsService;
   let events: FlagEvents;
+  let projects: ProjectsService;
 
   beforeEach(async () => {
     client = new PGlite();
     events = new FlagEvents();
-    service = new FlagsService(await createTestDatabase(client), events);
+    const db = await createTestDatabase(client);
+    service = new FlagsService(db, events);
+    projects = new ProjectsService(db);
+    await projects.create({ key: 'web', name: 'Web' });
   });
 
   afterEach(() => client.close());
 
   describe('create', () => {
     it('creates a flag in every environment, on only where asked', async () => {
-      const flag = await service.create(darkMode);
+      const flag = await service.create('web', darkMode);
 
       expect(flag).toMatchObject({ key: 'dark-mode', type: 'boolean', values: [false, true] });
       expect(Object.keys(flag.environments)).toEqual(['development', 'staging', 'production']);
@@ -51,41 +56,41 @@ describe('FlagsService', () => {
     });
 
     it('serves the first non-control value of a variant flag when on', async () => {
-      const flag = await service.create(heroCopy);
+      const flag = await service.create('web', heroCopy);
 
       expect(flag.values).toEqual(['control', 'short', 'long']);
       expect(flag.environments['staging']?.strategy).toEqual({ kind: 'everyone', serve: 'short' });
     });
 
     it('refuses a key that is taken', async () => {
-      await service.create(darkMode);
+      await service.create('web', darkMode);
 
-      await expect(service.create(darkMode)).rejects.toThrow(ConflictException);
+      await expect(service.create('web', darkMode)).rejects.toThrow(ConflictException);
     });
 
     it('refuses an environment that does not exist, and creates nothing', async () => {
-      await expect(service.create({ ...darkMode, enabledIn: ['qa'] })).rejects.toThrow(
+      await expect(service.create('web', { ...darkMode, enabledIn: ['qa'] })).rejects.toThrow(
         'There is no environment "qa".',
       );
-      expect(await service.list()).toEqual([]);
+      expect(await service.list('web')).toEqual([]);
     });
   });
 
   it('lists flags oldest first and reads one by key', async () => {
-    await service.create(darkMode);
-    await service.create(heroCopy);
+    await service.create('web', darkMode);
+    await service.create('web', heroCopy);
 
-    expect((await service.list()).map((flag) => flag.key)).toEqual(['dark-mode', 'hero-copy']);
-    expect((await service.get('hero-copy')).name).toBe('Hero copy');
-    await expect(service.get('nope')).rejects.toThrow(NotFoundException);
+    expect((await service.list('web')).map((flag) => flag.key)).toEqual(['dark-mode', 'hero-copy']);
+    expect((await service.get('web', 'hero-copy')).name).toBe('Hero copy');
+    await expect(service.get('web', 'nope')).rejects.toThrow(NotFoundException);
   });
 
   describe('snapshot', () => {
     it("matches each flag's toFlagConfig in the environment, oldest first", async () => {
-      await service.create(darkMode);
-      await service.create(heroCopy);
-      await service.update('dark-mode', { environment: 'staging', killed: true });
-      await service.update('hero-copy', {
+      await service.create('web', darkMode);
+      await service.create('web', heroCopy);
+      await service.update('web', 'dark-mode', { environment: 'staging', killed: true });
+      await service.update('web', 'hero-copy', {
         environment: 'staging',
         enabled: true,
         strategy: {
@@ -99,11 +104,12 @@ describe('FlagsService', () => {
         },
       });
 
-      const snapshot = await service.snapshot('staging');
+      const snapshot = await service.snapshot('web', 'staging');
 
       expect(snapshot).toEqual({
+        project: 'web',
         environment: 'staging',
-        flags: (await service.list()).map((flag) => toFlagConfig(flag, 'staging')),
+        flags: (await service.list('web')).map((flag) => toFlagConfig(flag, 'staging')),
       });
       expect(snapshot.flags.map((flag) => [flag.key, flag.killed, flag.enabled])).toEqual([
         ['dark-mode', true, false],
@@ -112,22 +118,26 @@ describe('FlagsService', () => {
     });
 
     it('is empty for an environment that does not exist', async () => {
-      await service.create(darkMode);
+      await service.create('web', darkMode);
 
-      expect(await service.snapshot('qa')).toEqual({ environment: 'qa', flags: [] });
+      expect(await service.snapshot('web', 'qa')).toEqual({
+        project: 'web',
+        environment: 'qa',
+        flags: [],
+      });
     });
   });
 
   describe('update', () => {
     beforeEach(async () => {
-      await service.create(darkMode);
-      await service.create(heroCopy);
+      await service.create('web', darkMode);
+      await service.create('web', heroCopy);
     });
 
     it('changes one environment and stamps the flag', async () => {
-      const before = await service.get('dark-mode');
+      const before = await service.get('web', 'dark-mode');
 
-      const flag = await service.update('dark-mode', {
+      const flag = await service.update('web', 'dark-mode', {
         environment: 'production',
         enabled: true,
         strategy: {
@@ -145,24 +155,33 @@ describe('FlagsService', () => {
       });
       expect(flag.environments['staging']).toEqual(before.environments['staging']);
       expect(Date.parse(flag.updatedAt)).toBeGreaterThanOrEqual(Date.parse(before.updatedAt));
-      expect(await service.get('dark-mode')).toEqual(flag);
+      expect(await service.get('web', 'dark-mode')).toEqual(flag);
     });
 
     it('pulls the kill switch, keeps the first kill time, and restores', async () => {
-      const killed = await service.update('dark-mode', { environment: 'staging', killed: true });
+      const killed = await service.update('web', 'dark-mode', {
+        environment: 'staging',
+        killed: true,
+      });
       const killedAt = killed.environments['staging']?.killedAt;
       expect(killedAt).toEqual(expect.any(String));
 
-      const again = await service.update('dark-mode', { environment: 'staging', killed: true });
+      const again = await service.update('web', 'dark-mode', {
+        environment: 'staging',
+        killed: true,
+      });
       expect(again.environments['staging']?.killedAt).toBe(killedAt);
 
-      const restored = await service.update('dark-mode', { environment: 'staging', killed: false });
+      const restored = await service.update('web', 'dark-mode', {
+        environment: 'staging',
+        killed: false,
+      });
       expect(restored.environments['staging']?.killedAt).toBeNull();
     });
 
     it('refuses a strategy that serves a value the flag does not have', async () => {
       await expect(
-        service.update('hero-copy', {
+        service.update('web', 'hero-copy', {
           environment: 'production',
           strategy: { kind: 'everyone', serve: 'medium' },
         }),
@@ -170,7 +189,7 @@ describe('FlagsService', () => {
     });
 
     it('changes the values of a variant flag', async () => {
-      const flag = await service.update('hero-copy', {
+      const flag = await service.update('web', 'hero-copy', {
         environment: 'production',
         values: ['control', 'short', 'medium'],
       });
@@ -180,23 +199,87 @@ describe('FlagsService', () => {
 
     it('will not drop a value another environment still serves', async () => {
       await expect(
-        service.update('hero-copy', { environment: 'production', values: ['control', 'long'] }),
+        service.update('web', 'hero-copy', {
+          environment: 'production',
+          values: ['control', 'long'],
+        }),
       ).rejects.toThrow('The flag has no value "short". development still serves it.');
     });
 
     it('only lets variant flags change values', async () => {
       await expect(
-        service.update('dark-mode', { environment: 'production', values: ['a', 'b'] }),
+        service.update('web', 'dark-mode', { environment: 'production', values: ['a', 'b'] }),
       ).rejects.toThrow(BadRequestException);
     });
 
     it('refuses unknown flags and environments', async () => {
-      await expect(service.update('nope', { environment: 'production' })).rejects.toThrow(
+      await expect(service.update('web', 'nope', { environment: 'production' })).rejects.toThrow(
         NotFoundException,
       );
-      await expect(service.update('dark-mode', { environment: 'qa' })).rejects.toThrow(
+      await expect(service.update('web', 'dark-mode', { environment: 'qa' })).rejects.toThrow(
         'There is no environment "qa".',
       );
+    });
+  });
+
+  describe('projects', () => {
+    beforeEach(async () => {
+      await projects.create({ key: 'mobile', name: 'Mobile' });
+    });
+
+    it("keeps each project's flags apart, even under the same key", async () => {
+      await service.create('web', darkMode);
+      await service.create('mobile', { ...darkMode, enabledIn: [] });
+      await service.update('mobile', 'dark-mode', { environment: 'staging', killed: true });
+      await service.create('mobile', heroCopy);
+
+      expect((await service.list('web')).map((flag) => flag.key)).toEqual(['dark-mode']);
+      expect((await service.get('web', 'dark-mode')).environments['staging']?.killedAt).toBeNull();
+      expect((await service.snapshot('web', 'development')).flags).toEqual([
+        expect.objectContaining({ key: 'dark-mode', enabled: true }),
+      ]);
+      expect((await service.snapshot('mobile', 'development')).flags).toEqual([
+        expect.objectContaining({ key: 'dark-mode', enabled: false }),
+        expect.objectContaining({ key: 'hero-copy' }),
+      ]);
+      await expect(service.get('web', 'hero-copy')).rejects.toThrow(NotFoundException);
+
+      await service.removeFromEnvironment('mobile', 'dark-mode', 'development');
+      expect(Object.keys((await service.get('web', 'dark-mode')).environments)).toHaveLength(3);
+    });
+
+    it("creates a flag only in its own project's environments", async () => {
+      await service.create('mobile', darkMode);
+
+      expect(Object.keys((await service.get('mobile', 'dark-mode')).environments)).toEqual([
+        'development',
+        'staging',
+        'production',
+      ]);
+    });
+
+    it('answers not found for a project that does not exist', async () => {
+      const noProject = new NotFoundException('There is no project "nope".');
+
+      await expect(service.list('nope')).rejects.toThrow(noProject);
+      await expect(service.get('nope', 'dark-mode')).rejects.toThrow(noProject);
+      await expect(service.create('nope', darkMode)).rejects.toThrow(noProject);
+      await expect(service.update('nope', 'dark-mode', { environment: 'staging' })).rejects.toThrow(
+        noProject,
+      );
+      await expect(service.removeFromEnvironment('nope', 'dark-mode', 'staging')).rejects.toThrow(
+        noProject,
+      );
+    });
+
+    it('goes with its project', async () => {
+      await service.create('web', darkMode);
+      await service.create('mobile', darkMode);
+
+      await projects.remove('web');
+
+      expect((await service.list('mobile')).map((flag) => flag.key)).toEqual(['dark-mode']);
+      expect((await service.snapshot('web', 'development')).flags).toEqual([]);
     });
   });
 
@@ -204,7 +287,7 @@ describe('FlagsService', () => {
     let removals: FlagRemoval[];
 
     beforeEach(async () => {
-      await service.create(darkMode);
+      await service.create('web', darkMode);
       removals = [];
       events.events$.subscribe((event) => {
         if (event.kind === 'removed') {
@@ -214,39 +297,39 @@ describe('FlagsService', () => {
     });
 
     it('takes the flag out of one environment and announces it', async () => {
-      await service.removeFromEnvironment('dark-mode', 'staging');
+      await service.removeFromEnvironment('web', 'dark-mode', 'staging');
 
-      expect(Object.keys((await service.get('dark-mode')).environments)).toEqual([
+      expect(Object.keys((await service.get('web', 'dark-mode')).environments)).toEqual([
         'development',
         'production',
       ]);
-      expect((await service.snapshot('staging')).flags).toEqual([]);
-      expect(removals).toEqual([{ key: 'dark-mode', environment: 'staging' }]);
+      expect((await service.snapshot('web', 'staging')).flags).toEqual([]);
+      expect(removals).toEqual([{ project: 'web', key: 'dark-mode', environment: 'staging' }]);
     });
 
     it('deletes the flag once no environment has it', async () => {
-      await service.removeFromEnvironment('dark-mode', 'development');
-      await service.removeFromEnvironment('dark-mode', 'staging');
-      await service.removeFromEnvironment('dark-mode', 'production');
+      await service.removeFromEnvironment('web', 'dark-mode', 'development');
+      await service.removeFromEnvironment('web', 'dark-mode', 'staging');
+      await service.removeFromEnvironment('web', 'dark-mode', 'production');
 
-      await expect(service.get('dark-mode')).rejects.toThrow(NotFoundException);
-      await service.create(darkMode);
+      await expect(service.get('web', 'dark-mode')).rejects.toThrow(NotFoundException);
+      await service.create('web', darkMode);
     });
 
     it('refuses a flag that is not in the environment, and announces nothing', async () => {
-      await service.removeFromEnvironment('dark-mode', 'staging');
+      await service.removeFromEnvironment('web', 'dark-mode', 'staging');
       removals = [];
 
-      await expect(service.removeFromEnvironment('dark-mode', 'staging')).rejects.toThrow(
+      await expect(service.removeFromEnvironment('web', 'dark-mode', 'staging')).rejects.toThrow(
         'The flag "dark-mode" is not in the environment "staging".',
       );
-      await expect(service.update('dark-mode', { environment: 'staging' })).rejects.toThrow(
+      await expect(service.update('web', 'dark-mode', { environment: 'staging' })).rejects.toThrow(
         NotFoundException,
       );
-      await expect(service.removeFromEnvironment('dark-mode', 'qa')).rejects.toThrow(
+      await expect(service.removeFromEnvironment('web', 'dark-mode', 'qa')).rejects.toThrow(
         BadRequestException,
       );
-      await expect(service.removeFromEnvironment('nope', 'staging')).rejects.toThrow(
+      await expect(service.removeFromEnvironment('web', 'nope', 'staging')).rejects.toThrow(
         NotFoundException,
       );
       expect(removals).toEqual([]);

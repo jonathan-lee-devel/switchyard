@@ -14,9 +14,10 @@ import { SdkKeysService } from './sdk-keys.service.js';
 /** Metadata `@SdkRoute()` sets: the only routes an SDK key signs in on. */
 export const SDK_ROUTE = 'switchyard:sdk-route';
 
-/** Who an SDK key signs in as: the key, and the one environment it reads. */
+/** Who an SDK key signs in as: the key, and the one environment of one project it reads. */
 export interface SdkClient {
   keyId: string;
+  project: string;
   environment: string;
 }
 
@@ -71,7 +72,7 @@ export class SdkKeyAuth extends ApiKeyProvider<SdkClient> {
     // Stored whole, as the admin can show it again; the provider compares hashes.
     return {
       hash: createHash('sha256').update(stored.key).digest('base64url'),
-      user: { keyId: stored.id, environment: stored.environment },
+      user: { keyId: stored.id, project: stored.project, environment: stored.environment },
     };
   }
 

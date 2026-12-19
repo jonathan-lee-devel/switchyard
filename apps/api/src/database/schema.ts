@@ -3,6 +3,7 @@ import type { MfaState } from '@nestjs/authentication';
 import type { FlagStrategyDto, FlagType, FlagValue } from '@switchyard/common';
 import {
   boolean,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -12,45 +13,88 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-/** Places apps run, such as staging. Seeded by the first migration. */
-export const environments = pgTable('environments', {
+/**
+ * Products or apps the instance serves flags to. Each owns its environments, flags and SDK
+ * keys, and deleting it deletes them all.
+ */
+export const projects = pgTable('projects', {
   key: text('key').primaryKey(),
   name: text('name').notNull(),
-  production: boolean('production').notNull().default(false),
-  /** Display order, lowest first. */
-  position: integer('position').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const flags = pgTable('flags', {
-  key: text('key').primaryKey(),
-  name: text('name').notNull(),
-  description: text('description').notNull().default(''),
-  type: text('type').$type<FlagType>().notNull(),
-  /** Every value the flag can serve; the first is its off value. */
-  values: jsonb('values').$type<FlagValue[]>().notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
-});
+const projectKey = () =>
+  text('project_key')
+    .notNull()
+    .references(() => projects.key, { onDelete: 'cascade', onUpdate: 'cascade' });
+
+/** Places a project's apps run, such as staging. New projects start with three. */
+export const environments = pgTable(
+  'environments',
+  {
+    projectKey: projectKey(),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    production: boolean('production').notNull().default(false),
+    /** Display order within the project, lowest first. */
+    position: integer('position').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.projectKey, table.key] })],
+);
+
+export const flags = pgTable(
+  'flags',
+  {
+    projectKey: projectKey(),
+    key: text('key').notNull(),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    type: text('type').$type<FlagType>().notNull(),
+    /** Every value the flag can serve; the first is its off value. */
+    values: jsonb('values').$type<FlagValue[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.projectKey, table.key] }),
+    index('flags_project_key_created_at_idx').on(table.projectKey, table.createdAt),
+  ],
+);
 
 /**
  * A flag's state in one environment. A flag is in the environments it has a row for,
- * and in at least one.
+ * and in at least one. The foreign keys share `project_key`, so a flag only ever has
+ * states in its own project's environments.
  */
 export const flagStates = pgTable(
   'flag_states',
   {
-    flagKey: text('flag_key')
-      .notNull()
-      .references(() => flags.key, { onDelete: 'cascade', onUpdate: 'cascade' }),
-    environmentKey: text('environment_key')
-      .notNull()
-      .references(() => environments.key, { onDelete: 'cascade', onUpdate: 'cascade' }),
+    projectKey: text('project_key').notNull(),
+    flagKey: text('flag_key').notNull(),
+    environmentKey: text('environment_key').notNull(),
     enabled: boolean('enabled').notNull().default(false),
     killedAt: timestamp('killed_at', { withTimezone: true }),
     /** Validated on the way in, so it always holds a `FlagStrategyDto`. */
     strategy: jsonb('strategy').$type<FlagStrategyDto>().notNull(),
   },
-  (table) => [primaryKey({ columns: [table.flagKey, table.environmentKey] })],
+  (table) => [
+    primaryKey({ columns: [table.projectKey, table.flagKey, table.environmentKey] }),
+    foreignKey({
+      name: 'flag_states_flag_fkey',
+      columns: [table.projectKey, table.flagKey],
+      foreignColumns: [flags.projectKey, flags.key],
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    foreignKey({
+      name: 'flag_states_environment_fkey',
+      columns: [table.projectKey, table.environmentKey],
+      foreignColumns: [environments.projectKey, environments.key],
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    index('flag_states_environment_idx').on(table.projectKey, table.environmentKey),
+  ],
 );
 
 /**
@@ -61,18 +105,29 @@ export const flagStates = pgTable(
 export const sdkKeys = pgTable(
   'sdk_keys',
   {
-    /** The key's public id: the middle part of `sysdk_<id>_<secret>`. */
+    /**
+     * The key's public id: the middle part of `sysdk_<id>_<secret>`. Unique across the
+     * instance, so signing in finds the key, and its project, by id alone.
+     */
     id: text('id').primaryKey(),
-    environmentKey: text('environment_key')
-      .notNull()
-      .references(() => environments.key, { onDelete: 'cascade', onUpdate: 'cascade' }),
+    projectKey: text('project_key').notNull(),
+    environmentKey: text('environment_key').notNull(),
     name: text('name').notNull(),
     key: text('key').notNull().unique(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     /** Last time an app connected with the key, updated at most once a minute. */
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
   },
-  (table) => [index('sdk_keys_environment_key_idx').on(table.environmentKey)],
+  (table) => [
+    foreignKey({
+      name: 'sdk_keys_environment_fkey',
+      columns: [table.projectKey, table.environmentKey],
+      foreignColumns: [environments.projectKey, environments.key],
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    index('sdk_keys_environment_idx').on(table.projectKey, table.environmentKey),
+  ],
 );
 
 /** People who can sign in to the admin portal. */

@@ -21,12 +21,12 @@ describe('Authentication (e2e)', () => {
   });
 
   it('answers 401 on every route but the public ones without a session', async () => {
-    const urls = ['/api/flags', '/api/environments', '/api/auth/me'];
+    const urls = ['/api/projects', '/api/projects/web/environments', '/api/auth/me'];
     const answers = await Promise.all(urls.map(async (url) => [url, (await get(url)).statusCode]));
     expect(answers).toEqual(urls.map((url) => [url, 401]));
-    expect((await app.inject({ method: 'POST', url: '/api/flags', payload: {} })).statusCode).toBe(
-      401,
-    );
+    expect(
+      (await app.inject({ method: 'POST', url: '/api/projects', payload: {} })).statusCode,
+    ).toBe(401);
     expect((await get('/api/health')).statusCode).toBe(200);
   });
 
@@ -43,7 +43,7 @@ describe('Authentication (e2e)', () => {
 
     const cookie = sessionCookie(res.headers['set-cookie']);
     expect((await get('/api/auth/me', cookie)).json()).toEqual(res.json<UserDto>());
-    expect((await get('/api/flags', cookie)).statusCode).toBe(200);
+    expect((await get('/api/projects', cookie)).statusCode).toBe(200);
   });
 
   it('ignores the case of the email', async () => {

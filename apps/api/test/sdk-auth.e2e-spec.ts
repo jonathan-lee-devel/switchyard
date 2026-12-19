@@ -3,7 +3,7 @@ import type { NestNodeApplication } from '@nestjs/platform-node';
 import type { SdkKeyDto } from '@switchyard/common';
 import type { SdkClient } from '../src/sdk-keys/sdk-key-auth.js';
 import { CurrentSdkClient, SdkRoute } from '../src/sdk-keys/sdk-route.js';
-import { createTestApp, signIn } from './test-app.js';
+import { createProject, createTestApp, signIn } from './test-app.js';
 
 /** A stand-in SDK route that says who signed in. */
 @SdkRoute()
@@ -30,9 +30,10 @@ describe('Signing in with an SDK key (e2e)', () => {
   beforeEach(async () => {
     app = await createTestApp({}, { controllers: [SdkProbeController] });
     cookie = await signIn(app);
+    await createProject(app, cookie);
     const created = await app.inject({
       method: 'POST',
-      url: '/api/environments/staging/sdk-keys',
+      url: '/api/projects/web/environments/staging/sdk-keys',
       headers: { cookie },
       payload: { name: 'Web app' },
     });
@@ -48,10 +49,14 @@ describe('Signing in with an SDK key (e2e)', () => {
       const res = await get('/api/sdk-probe', bearer(sdkKey.key));
 
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toEqual({ keyId: sdkKey.id, environment: 'staging' } satisfies SdkClient);
+      expect(res.json()).toEqual({
+        keyId: sdkKey.id,
+        project: 'web',
+        environment: 'staging',
+      } satisfies SdkClient);
       await expect
         .poll(async () => {
-          const listed = await get('/api/environments/staging/sdk-keys', { cookie });
+          const listed = await get('/api/projects/web/environments/staging/sdk-keys', { cookie });
           return listed.json<SdkKeyDto[]>()[0]?.lastUsedAt;
         })
         .toEqual(expect.any(String));
@@ -60,7 +65,7 @@ describe('Signing in with an SDK key (e2e)', () => {
     it('refuses a revoked key', async () => {
       await app.inject({
         method: 'DELETE',
-        url: `/api/environments/staging/sdk-keys/${sdkKey.id}`,
+        url: `/api/projects/web/environments/staging/sdk-keys/${sdkKey.id}`,
         headers: { cookie },
       });
 
@@ -91,15 +96,16 @@ describe('Signing in with an SDK key (e2e)', () => {
   });
 
   describe('on an admin route', () => {
-    it.each(['/api/flags', '/api/auth/me', '/api/environments/staging/sdk-keys'])(
-      'counts an SDK key on %s as no credentials',
-      async (url) => {
-        const res = await get(url, bearer(sdkKey.key));
+    it.each([
+      '/api/projects/web/flags',
+      '/api/auth/me',
+      '/api/projects/web/environments/staging/sdk-keys',
+    ])('counts an SDK key on %s as no credentials', async (url) => {
+      const res = await get(url, bearer(sdkKey.key));
 
-        expect(res.statusCode).toBe(401);
-        expect(res.headers['www-authenticate'] ?? '').not.toContain('realm="sdk"');
-      },
-    );
+      expect(res.statusCode).toBe(401);
+      expect(res.headers['www-authenticate'] ?? '').not.toContain('realm="sdk"');
+    });
 
     it('still signs an admin in when an SDK key comes along', async () => {
       const res = await get('/api/auth/me', { cookie, ...bearer(sdkKey.key) });
