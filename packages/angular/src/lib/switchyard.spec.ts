@@ -1,9 +1,11 @@
-import { PLATFORM_ID } from '@angular/core';
+import { ApplicationInitStatus, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FlagConfigDto } from '@switchyard/common';
+import type { MockInstance } from 'vitest';
 import { FakeServer, FakeTimers, flagConfig, settle, snapshot } from '../test-helpers/fakes';
 import { provideSwitchyard } from './provide-switchyard';
-import { SWITCHYARD_CLOCK, SWITCHYARD_FETCH, SWITCHYARD_TIMERS, Switchyard } from './switchyard';
+import { Switchyard } from './switchyard';
+import { SWITCHYARD_CLOCK, SWITCHYARD_FETCH, SWITCHYARD_TIMERS } from './tokens';
 
 const KEY = `sysdk_0123456789abcdef_${'k'.repeat(43)}`;
 const HOUR = 3_600_000;
@@ -20,10 +22,11 @@ describe('Switchyard', () => {
   function setUp({
     platform = 'browser',
     baseUrl = 'https://flags.example.com/',
+    waitForFlagsMs = undefined as number | undefined,
   } = {}): Switchyard {
     TestBed.configureTestingModule({
       providers: [
-        provideSwitchyard({ sdkKey: KEY, baseUrl, context: { userId: 'user-1' } }),
+        provideSwitchyard({ sdkKey: KEY, baseUrl, waitForFlagsMs, context: { userId: 'user-1' } }),
         { provide: SWITCHYARD_FETCH, useValue: server.fetch },
         { provide: SWITCHYARD_TIMERS, useValue: timers },
         { provide: SWITCHYARD_CLOCK, useValue: () => timers.now },
@@ -201,5 +204,130 @@ describe('Switchyard', () => {
     expect(server.requests).toHaveLength(0);
     expect(sy.status()).toBe('stopped');
     expect(sy.flag('dark-mode', true)()).toBe(true);
+  });
+
+  describe('whenReady', () => {
+    it('resolves true once flags load', async () => {
+      const open = server.stream();
+      const sy = setUp();
+      const ready = sy.whenReady();
+
+      open.send('snapshot', snapshot());
+
+      await expect(ready).resolves.toBe(true);
+    });
+
+    it('resolves false when the key is refused, rather than waiting forever', async () => {
+      server.status(401);
+      const sy = setUp();
+
+      await expect(sy.whenReady()).resolves.toBe(false);
+    });
+
+    it('resolves false on the server', async () => {
+      await expect(setUp({ platform: 'server' }).whenReady()).resolves.toBe(false);
+    });
+
+    it('resolves false once the timeout passes first', async () => {
+      server.stream();
+      const sy = setUp();
+      const ready = sy.whenReady(500);
+
+      timers.advance(500);
+
+      await expect(ready).resolves.toBe(false);
+    });
+
+    it('clears its timeout when flags load first', async () => {
+      const open = server.stream();
+      const sy = setUp();
+      await settle();
+      const timersBefore = timers.count;
+      const ready = sy.whenReady(500);
+
+      open.send('snapshot', snapshot());
+
+      await expect(ready).resolves.toBe(true);
+      expect(timers.count).toBe(timersBefore);
+    });
+  });
+
+  describe('waitForFlagsMs', () => {
+    it('holds the app’s start until flags load', async () => {
+      const open = server.stream();
+      setUp({ waitForFlagsMs: 1_000 });
+      let started = false;
+      const init = TestBed.inject(ApplicationInitStatus);
+      void init.donePromise.then(() => {
+        started = true;
+        return started;
+      });
+      await settle();
+      expect(started).toBe(false);
+
+      open.send('snapshot', snapshot(flagConfig('dark-mode')));
+      await settle();
+
+      expect(started).toBe(true);
+      expect(TestBed.inject(Switchyard).flag('dark-mode')()).toBe(true);
+    });
+
+    it('starts the app without flags once the wait runs out', async () => {
+      server.stream();
+      setUp({ waitForFlagsMs: 1_000 });
+      const init = TestBed.inject(ApplicationInitStatus);
+      await settle();
+
+      timers.advance(1_000);
+      await settle();
+
+      expect(init.done).toBe(true);
+    });
+  });
+
+  describe('in development', () => {
+    let warn: MockInstance<typeof console.warn>;
+
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => warn.mockRestore());
+
+    it('warns once about a key the environment lacks, after flags load', async () => {
+      const open = server.stream();
+      const sy = setUp();
+      expect(sy.flag('dark-mood')()).toBe(false);
+      expect(warn).not.toHaveBeenCalled();
+
+      open.send('snapshot', snapshot(flagConfig('dark-mode')));
+      await settle();
+      sy.flag('dark-mood')();
+      sy.flag('dark-mood', true)();
+
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn).toHaveBeenCalledWith(
+        'Switchyard: the environment has no flag "dark-mood", so flag("dark-mood") serves its default. Check the key, or add the flag to this environment.',
+      );
+    });
+
+    it('warns when a flag is read as the wrong kind', async () => {
+      const { sy } = await connect(
+        flagConfig('cta-copy', {
+          type: 'variants',
+          values: ['a', 'b'],
+          strategy: { kind: 'everyone', serve: 'b' },
+        }),
+        flagConfig('dark-mode'),
+      );
+
+      sy.flag('cta-copy')();
+      sy.variant('dark-mode')();
+
+      expect(warn.mock.calls.map(([message]) => message)).toEqual([
+        'Switchyard: "cta-copy" is a variant flag, so flag("cta-copy") serves its default. Read it with variant("cta-copy").',
+        'Switchyard: "dark-mode" is a boolean flag, so variant("dark-mode") serves its default. Read it with flag("dark-mode").',
+      ]);
+    });
   });
 });

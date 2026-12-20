@@ -41,7 +41,7 @@
     "dev": "ng build --watch --configuration development",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "typecheck": "ngc -p tsconfig.lib.json --noEmit",
+    "typecheck": "ngc -p tsconfig.lib.json --noEmit && tsc -p tsconfig.type-test.json",
     "test": "ng test --watch=false",
     "test:watch": "ng test --watch",
     "test:cov": "ng test --watch=false --coverage",

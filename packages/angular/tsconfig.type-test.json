@@ -1,0 +1,9 @@
+/* Compile-time checks of the public types, with flags declared (src/type-tests). */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vitest/globals"]
+  },
+  "include": ["src/type-tests/**/*.ts"]
+}

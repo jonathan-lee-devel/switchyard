@@ -2,10 +2,12 @@ import {
   type EnvironmentProviders,
   inject,
   makeEnvironmentProviders,
+  provideAppInitializer,
   provideEnvironmentInitializer,
 } from '@angular/core';
 import { SDK_KEY_PATTERN, SDK_KEY_PREFIX } from '@switchyard/common';
 import { SWITCHYARD_CONFIG, type SwitchyardConfig } from './config';
+import { SWITCHYARD_SOURCE, streamSource } from './flag-source';
 import { Switchyard } from './switchyard';
 
 /**
@@ -28,10 +30,18 @@ export function provideSwitchyard(config: SwitchyardConfig): EnvironmentProvider
   }
   return makeEnvironmentProviders([
     { provide: SWITCHYARD_CONFIG, useValue: config },
+    { provide: SWITCHYARD_SOURCE, useFactory: streamSource },
     Switchyard,
     // Connect as the app starts, rather than when a component first asks for a flag.
     provideEnvironmentInitializer(() => {
       inject(Switchyard);
     }),
+    ...(config.waitForFlagsMs === undefined
+      ? []
+      : [
+          provideAppInitializer(async () => {
+            await inject(Switchyard).whenReady(config.waitForFlagsMs);
+          }),
+        ]),
   ]);
 }

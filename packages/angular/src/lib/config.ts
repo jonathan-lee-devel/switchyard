@@ -18,6 +18,12 @@ export interface SwitchyardConfig {
    * `{ userId: '42', plan: 'pro' }`.
    */
   readonly context?: EvaluationContext;
+  /**
+   * How long the app's first render may wait for flags, in milliseconds, so it doesn't
+   * show defaults and then change. Unset, the app renders at once and flags follow.
+   * The wait ends early if the SDK key is refused, and on the server.
+   */
+  readonly waitForFlagsMs?: number;
 }
 
 /** The app's `SwitchyardConfig`, as `provideSwitchyard()` registered it. */

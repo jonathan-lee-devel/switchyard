@@ -1,42 +1,27 @@
 import {
   DestroyRef,
   Injectable,
-  InjectionToken,
-  NgZone,
   PLATFORM_ID,
   type Signal,
   computed,
   inject,
+  isDevMode,
   signal,
 } from '@angular/core';
 import {
   type Evaluation,
   type EvaluationContext,
-  SDK_STREAM_PATH,
+  type FlagConfigDto,
+  FlagType,
   evaluate,
   nextChangeAt,
 } from '@switchyard/common';
 import { SWITCHYARD_CONFIG } from './config';
+import { SWITCHYARD_SOURCE } from './flag-source';
 import { FlagStore } from './flag-store';
-import { BROWSER_TIMERS, FlagStream, type SwitchyardStatus, type Timers } from './flag-stream';
-
-/** The `fetch` the SDK reads the stream with. Tests provide a fake. */
-export const SWITCHYARD_FETCH = new InjectionToken<typeof globalThis.fetch>('SWITCHYARD_FETCH', {
-  providedIn: 'root',
-  factory: () => (input, init) => globalThis.fetch(input, init),
-});
-
-/** The SDK's timers: reconnect backoff, the idle watchdog and scheduled flag changes. */
-export const SWITCHYARD_TIMERS = new InjectionToken<Timers>('SWITCHYARD_TIMERS', {
-  providedIn: 'root',
-  factory: () => BROWSER_TIMERS,
-});
-
-/** The current time in epoch milliseconds, for rollout steps and A/B test starts. */
-export const SWITCHYARD_CLOCK = new InjectionToken<() => number>('SWITCHYARD_CLOCK', {
-  providedIn: 'root',
-  factory: () => () => Date.now(),
-});
+import type { SwitchyardStatus } from './flag-stream';
+import { SWITCHYARD_CLOCK, SWITCHYARD_TIMERS } from './tokens';
+import type { BooleanFlagKey, FlagKey, VariantFlagKey, VariantValue } from './typed-flags';
 
 /** The longest wait `setTimeout` takes (about 24.8 days); later changes wait in steps. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -54,7 +39,8 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
  * In the browser it reads the SDK key's environment from the API's stream, so each
  * signal changes the moment a flag does, and works out the value for the current user
  * (`identify()`) itself. Until the first snapshot arrives, and for a flag the
- * environment does not have, signals hold their default.
+ * environment does not have, signals hold their default. On the server it does not
+ * connect, and signals hold their defaults.
  */
 @Injectable()
 export class Switchyard {
@@ -69,7 +55,12 @@ export class Switchyard {
   private readonly flags = new Map<string, Signal<boolean>>();
   private readonly variants = new Map<string, Signal<string | undefined>>();
   private readonly evaluations = new Map<string, Signal<Evaluation | null>>();
+  private readonly warned = new Set<string>();
   private tick: number | null = null;
+  private settle: ((loaded: boolean) => void) | null = null;
+  private readonly settled = new Promise<boolean>((resolve) => {
+    this.settle = resolve;
+  });
 
   /** Where the connection stands. */
   readonly status = this.connection.asReadonly();
@@ -79,41 +70,35 @@ export class Switchyard {
   readonly context = this.user.asReadonly();
 
   constructor() {
-    // On the server there is no stream to keep open: signals hold their defaults.
     if (inject(PLATFORM_ID) !== 'browser') {
+      this.finish(false);
       return;
     }
-    const base = (this.config.baseUrl ?? '').replace(/\/+$/, '');
-    const stream = new FlagStream(
-      {
-        url: `${base}${SDK_STREAM_PATH}`,
-        sdkKey: this.config.sdkKey,
-        fetch: inject(SWITCHYARD_FETCH),
-        timers: this.timers,
+    const disconnect = inject(SWITCHYARD_SOURCE).connect({
+      snapshot: (snapshot) => {
+        this.store.applySnapshot(snapshot);
+        this.schedule();
+        this.finish(true);
       },
-      {
-        snapshot: (snapshot) => {
-          this.store.applySnapshot(snapshot);
-          this.schedule();
-        },
-        flag: (config) => {
-          this.store.applyFlag(config);
-          this.schedule();
-        },
-        removed: ({ key }) => {
-          this.store.remove(key);
-          this.schedule();
-        },
-        status: (status) => this.connection.set(status),
+      flag: (config) => {
+        this.store.applyFlag(config);
+        this.schedule();
       },
-    );
-    // Outside Angular's zone, a stream that never ends doesn't keep the app from settling.
-    inject(NgZone).runOutsideAngular(() => {
-      void stream.start();
+      removed: ({ key }) => {
+        this.store.remove(key);
+        this.schedule();
+      },
+      status: (status) => {
+        this.connection.set(status);
+        if (status === 'unauthorized' || status === 'stopped') {
+          this.finish(false);
+        }
+      },
     });
     inject(DestroyRef).onDestroy(() => {
-      stream.stop();
+      disconnect();
       this.cancelTick();
+      this.finish(false);
     });
   }
 
@@ -122,10 +107,10 @@ export class Switchyard {
    * (false unless given) stands in before flags load, and for a flag the environment
    * does not have or that is not a boolean flag.
    */
-  flag(key: string, defaultValue = false): Signal<boolean> {
+  flag(key: BooleanFlagKey, defaultValue = false): Signal<boolean> {
     return memo(this.flags, `${key}:${defaultValue}`, () =>
       computed(() => {
-        const value = this.evaluate(key)?.value;
+        const value = this.evaluate(key, FlagType.Boolean)?.value;
         return typeof value === 'boolean' ? value : defaultValue;
       }),
     );
@@ -137,12 +122,12 @@ export class Switchyard {
    * environment does not have or that is not a variant flag; without one, that is
    * `undefined`.
    */
-  variant(key: string): Signal<string | undefined>;
-  variant(key: string, defaultValue: string): Signal<string>;
+  variant<K extends VariantFlagKey>(key: K): Signal<VariantValue<K> | undefined>;
+  variant<K extends VariantFlagKey>(key: K, defaultValue: VariantValue<K>): Signal<VariantValue<K>>;
   variant(key: string, defaultValue?: string): Signal<string | undefined> {
     return memo(this.variants, JSON.stringify([key, defaultValue ?? null]), () =>
       computed(() => {
-        const value = this.evaluate(key)?.value;
+        const value = this.evaluate(key, FlagType.Variants)?.value;
         return typeof value === 'string' ? value : defaultValue;
       }),
     );
@@ -153,7 +138,7 @@ export class Switchyard {
    * kind: 'rollout', included: true } }`, or null while the environment does not have
    * it. For debugging and analytics.
    */
-  evaluation(key: string): Signal<Evaluation | null> {
+  evaluation(key: FlagKey): Signal<Evaluation | null> {
     return memo(this.evaluations, key, () => computed(() => this.evaluate(key)));
   }
 
@@ -165,9 +150,64 @@ export class Switchyard {
     this.user.set(context);
   }
 
-  private evaluate(key: string): Evaluation | null {
+  /**
+   * Resolves once flags have loaded (true), or once they won't: the SDK key was refused,
+   * the app was destroyed, it runs on the server, or `timeoutMs` passed first (false).
+   * Signals hold their defaults in every false case, so an app can carry on either way.
+   */
+  async whenReady(timeoutMs?: number): Promise<boolean> {
+    if (timeoutMs === undefined) {
+      return this.settled;
+    }
+    let timer: number | null = null;
+    const timeout = new Promise<boolean>((resolve) => {
+      timer = this.timers.setTimeout(() => resolve(false), timeoutMs);
+    });
+    try {
+      return await Promise.race([this.settled, timeout]);
+    } finally {
+      if (timer !== null) {
+        this.timers.clearTimeout(timer);
+      }
+    }
+  }
+
+  private evaluate(key: string, expected?: FlagType): Evaluation | null {
     const config = this.store.flags().get(key);
+    if (isDevMode()) {
+      this.check(key, config, expected);
+    }
     return config ? evaluate(config, this.user(), this.now()) : null;
+  }
+
+  /** In development, says once per mistake when a flag is missing or asked for wrongly. */
+  private check(key: string, config: FlagConfigDto | undefined, expected?: FlagType): void {
+    if (!this.store.ready() || !expected) {
+      return;
+    }
+    const call = expected === FlagType.Boolean ? 'flag' : 'variant';
+    const other = expected === FlagType.Boolean ? 'variant' : 'flag';
+    if (!config) {
+      this.warn(
+        `Switchyard: the environment has no flag "${key}", so ${call}("${key}") serves its default. Check the key, or add the flag to this environment.`,
+      );
+    } else if (config.type !== expected) {
+      this.warn(
+        `Switchyard: "${key}" is a ${config.type === FlagType.Boolean ? 'boolean' : 'variant'} flag, so ${call}("${key}") serves its default. Read it with ${other}("${key}").`,
+      );
+    }
+  }
+
+  private warn(message: string): void {
+    if (!this.warned.has(message)) {
+      this.warned.add(message);
+      console.warn(message);
+    }
+  }
+
+  private finish(loaded: boolean): void {
+    this.settle?.(loaded);
+    this.settle = null;
   }
 
   /**
