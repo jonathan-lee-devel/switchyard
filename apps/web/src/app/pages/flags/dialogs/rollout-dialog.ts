@@ -1,11 +1,15 @@
 import { Component, computed, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { type RolloutStepDto, type RolloutStrategyDto, onValue } from '@switchyard/common';
+import {
+  type RolloutStepDto,
+  type RolloutStrategyDto,
+  onValue,
+  rolloutProgress,
+} from '@switchyard/common';
 import {
   type RolloutStepStatus,
   type Tone,
   formatValue,
-  rolloutProgress,
   stepStatus,
 } from '../../../flags/flag-serving';
 import {
@@ -63,7 +67,9 @@ export class RolloutDialog extends FlagEditDialog {
   protected readonly serves = computed(() => formatValue(onValue(this.flag())));
 
   protected readonly bucketBy = linkedSignal(() => this.existing()?.bucketBy ?? 'userId');
-  protected readonly paused = computed(() => this.existing()?.paused ?? false);
+  /** When the saved rollout was paused, or null while it runs. */
+  private readonly pausedAt = computed(() => this.existing()?.pausedAt ?? null);
+  protected readonly paused = computed(() => this.pausedAt() !== null);
 
   /** The steps as the API takes them, or null while one has no valid time. */
   private readonly parsedSteps = computed((): RolloutStepDto[] | null => {
@@ -75,7 +81,7 @@ export class RolloutDialog extends FlagEditDialog {
   });
 
   protected readonly progress = computed(() =>
-    rolloutProgress({ steps: this.parsedSteps() ?? [], paused: this.paused() }, this.now()),
+    rolloutProgress({ steps: this.parsedSteps() ?? [], pausedAt: this.pausedAt() }, this.now()),
   );
 
   protected readonly filledBlocks = computed(() =>
@@ -191,15 +197,14 @@ export class RolloutDialog extends FlagEditDialog {
         serve: onValue(this.flag()),
         steps: this.parsedSteps() ?? [],
         bucketBy: this.bucketBy(),
-        paused: this.paused(),
       },
     });
   }
 
+  /** Resuming moves the steps that had not started later by as long as it was paused. */
   protected togglePause(): void {
-    const existing = this.existing();
-    if (existing) {
-      void this.save({ strategy: { ...existing, paused: !existing.paused } });
+    if (this.existing()) {
+      void this.save({ paused: !this.paused() });
     }
   }
 }

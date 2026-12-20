@@ -250,6 +250,17 @@ describe('FlagsPage', () => {
       expect(text(row('checkout-v2'))).toContain('paused');
     });
 
+    it('resumes a paused rollout', async () => {
+      await openFor('checkout-v2', 'Rollout');
+      await act(() => button('Pause').click());
+
+      const open = await openFor('checkout-v2', 'Rollout');
+      expect(text(open.querySelector('.dialog-badge'))).toBe('Paused');
+      await act(() => button('Resume').click());
+
+      expect(text(row('checkout-v2'))).toContain('50% in 2d');
+    });
+
     it('starts a rollout on a flag that serves everyone, replacing that', async () => {
       const open = await openFor('search-backend-v2', 'Rollout');
 

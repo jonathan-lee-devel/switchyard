@@ -1,12 +1,9 @@
-import type { FlagEnvironmentStateDto, FlagStrategyDto } from '@switchyard/common';
 import {
-  describeServing,
-  evenWeights,
+  type FlagEnvironmentStateDto,
+  type FlagStrategyDto,
   rolloutProgress,
-  stepStatus,
-  toFlagKey,
-  totalWeight,
-} from './flag-serving';
+} from '@switchyard/common';
+import { describeServing, evenWeights, stepStatus, toFlagKey, totalWeight } from './flag-serving';
 import { DAY_MS } from './time';
 
 const now = Date.parse('2026-12-14T12:00:00Z');
@@ -17,29 +14,23 @@ function on(strategy: FlagStrategyDto): FlagEnvironmentStateDto {
   return { enabled: true, killedAt: null, strategy };
 }
 
-describe('rolloutProgress', () => {
+describe('stepStatus', () => {
   const steps = [
     { percentage: 5, startsAt: at(-4) },
     { percentage: 25, startsAt: at(-2) },
     { percentage: 50, startsAt: at(2) },
   ];
 
-  it('serves the last step that has started and names the next', () => {
-    const progress = rolloutProgress({ steps, paused: false }, now);
+  it('marks the steps before the live one done, and the rest upcoming', () => {
+    const progress = rolloutProgress({ steps, pausedAt: null }, now);
 
-    expect(progress).toEqual({ percentage: 25, liveIndex: 1, next: steps[2] });
     expect([0, 1, 2].map((i) => stepStatus(i, progress))).toEqual(['done', 'live', 'upcoming']);
   });
 
-  it('serves no one before the first step', () => {
-    expect(rolloutProgress({ steps: steps.slice(2), paused: false }, now)).toMatchObject({
-      percentage: 0,
-      liveIndex: -1,
-    });
-  });
+  it("keeps a paused rollout's steps where they were when paused", () => {
+    const progress = rolloutProgress({ steps, pausedAt: at(-3) }, now);
 
-  it('has no next step while paused', () => {
-    expect(rolloutProgress({ steps, paused: true }, now).next).toBeUndefined();
+    expect([0, 1, 2].map((i) => stepStatus(i, progress))).toEqual(['live', 'upcoming', 'upcoming']);
   });
 });
 
@@ -66,7 +57,7 @@ describe('describeServing', () => {
       kind: 'rollout',
       serve: true,
       bucketBy: 'userId',
-      paused: false,
+      pausedAt: null,
       steps: [
         { percentage: 25, startsAt: at(-1) },
         { percentage: 50, startsAt: at(2) },

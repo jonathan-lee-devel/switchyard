@@ -38,6 +38,10 @@ describe('FlagsService', () => {
     await projects.create({ key: 'web', name: 'Web' });
   });
 
+  /** The dark-mode flag's strategy in `environment`. */
+  const strategyIn = async (environment: string) =>
+    (await service.get('web', 'dark-mode')).environments[environment]?.strategy;
+
   afterEach(() => client.close());
 
   describe('create', () => {
@@ -144,14 +148,13 @@ describe('FlagsService', () => {
           kind: 'rollout',
           serve: true,
           bucketBy: 'userId',
-          paused: false,
           steps: [{ percentage: 10, startsAt: '2026-12-14T00:00:00.000Z' }],
         },
       });
 
       expect(flag.environments['production']).toMatchObject({
         enabled: true,
-        strategy: { kind: 'rollout' },
+        strategy: { kind: 'rollout', pausedAt: null },
       });
       expect(flag.environments['staging']).toEqual(before.environments['staging']);
       expect(Date.parse(flag.updatedAt)).toBeGreaterThanOrEqual(Date.parse(before.updatedAt));
@@ -177,6 +180,83 @@ describe('FlagsService', () => {
         killed: false,
       });
       expect(restored.environments['staging']?.killedAt).toBeNull();
+    });
+
+    describe('pausing a rollout', () => {
+      const HOUR = 3_600_000;
+      const T0 = Date.parse('2026-12-20T00:00:00.000Z');
+      const at = (hours: number) => new Date(T0 + hours * HOUR).toISOString();
+      const steps = [
+        { percentage: 10, startsAt: at(0) },
+        { percentage: 50, startsAt: at(10) },
+      ];
+
+      beforeEach(async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(T0 + HOUR);
+        await service.update('web', 'dark-mode', {
+          environment: 'production',
+          strategy: { kind: 'rollout', serve: true, bucketBy: 'userId', steps },
+        });
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('stamps when it was paused, and keeps that time if paused again', async () => {
+        vi.setSystemTime(T0 + 2 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: true });
+        vi.setSystemTime(T0 + 3 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: true });
+
+        expect(await strategyIn('production')).toMatchObject({ pausedAt: at(2), steps });
+      });
+
+      it('moves the steps that had not started when it resumes', async () => {
+        vi.setSystemTime(T0 + 2 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: true });
+        vi.setSystemTime(T0 + 5 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: false });
+
+        expect(await strategyIn('production')).toEqual({
+          kind: 'rollout',
+          serve: true,
+          bucketBy: 'userId',
+          pausedAt: null,
+          steps: [steps[0], { percentage: 50, startsAt: at(13) }],
+        });
+      });
+
+      it('keeps a new schedule for a paused rollout paused, from now', async () => {
+        vi.setSystemTime(T0 + 2 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: true });
+        vi.setSystemTime(T0 + 4 * HOUR);
+        await service.update('web', 'dark-mode', {
+          environment: 'production',
+          strategy: { kind: 'rollout', serve: true, bucketBy: 'email', steps },
+        });
+
+        expect(await strategyIn('production')).toMatchObject({
+          bucketBy: 'email',
+          pausedAt: at(4),
+        });
+      });
+
+      it('refuses to pause a strategy that is not a rollout', async () => {
+        await expect(
+          service.update('web', 'dark-mode', { environment: 'staging', paused: true }),
+        ).rejects.toThrow(new BadRequestException('Only a rollout can be paused.'));
+      });
+
+      it('sends the paused rollout to apps', async () => {
+        vi.setSystemTime(T0 + 2 * HOUR);
+        await service.update('web', 'dark-mode', { environment: 'production', paused: true });
+
+        const snapshot = await service.snapshot('web', 'production');
+        const config = snapshot.flags.find((flag) => flag.key === 'dark-mode');
+        expect(config?.strategy).toMatchObject({ kind: 'rollout', pausedAt: at(2) });
+      });
     });
 
     it('refuses a strategy that serves a value the flag does not have', async () => {

@@ -18,7 +18,9 @@ import {
   type SdkKeyDto,
   type UpdateFlagDto,
   type UpdateProjectDto,
+  changeStrategy,
   onValue,
+  pauseProblem,
 } from '@switchyard/common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
@@ -220,6 +222,10 @@ export class FakeFlagsApi implements FlagsApi {
       if (body.values && flag.type !== FlagType.Variants) {
         throw new Error('Only variant flags have editable values.');
       }
+      const pausing = pauseProblem(state.strategy, body);
+      if (pausing) {
+        throw new Error(pausing);
+      }
 
       const now = new Date(this.now()).toISOString();
       const updated: FlagDto = {
@@ -231,7 +237,7 @@ export class FakeFlagsApi implements FlagsApi {
           [body.environment]: {
             enabled: body.enabled ?? state.enabled,
             killedAt: body.killed === undefined ? state.killedAt : body.killed ? now : null,
-            strategy: body.strategy ?? state.strategy,
+            strategy: changeStrategy(state.strategy, body, now),
           },
         },
       };
@@ -490,7 +496,7 @@ function seedFlags(now: number): FlagDto[] {
           kind: 'rollout',
           serve: true,
           bucketBy: 'userId',
-          paused: false,
+          pausedAt: null,
           steps: [
             { percentage: 5, startsAt: at(-4 * DAY_MS) },
             { percentage: 25, startsAt: at(-2 * DAY_MS) },

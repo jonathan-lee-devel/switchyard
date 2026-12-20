@@ -48,7 +48,6 @@ describe('strategySchema', () => {
       kind: 'rollout',
       serve: true,
       bucketBy: 'userId',
-      paused: false,
       steps: [
         { percentage: 50, startsAt: '2026-12-14T00:00:00Z' },
         { percentage: 25, startsAt: '2026-12-15T00:00:00Z' },
@@ -58,6 +57,18 @@ describe('strategySchema', () => {
     expect(messages(result)).toEqual([
       'Each step needs a higher percentage and a later start than the one before.',
     ]);
+  });
+
+  it('leaves pausing to the API', () => {
+    const result = strategySchema.safeParse({
+      kind: 'rollout',
+      serve: true,
+      bucketBy: 'userId',
+      pausedAt: '2026-12-14T00:00:00Z',
+      steps: [{ percentage: 50, startsAt: '2026-12-14T00:00:00Z' }],
+    });
+
+    expect(result.success).toBe(false);
   });
 
   it('needs A/B weights that add up to 100', () => {

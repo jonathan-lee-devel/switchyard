@@ -3,11 +3,11 @@ import {
   type FlagEnvironmentStateDto,
   type FlagStrategyKind,
   type FlagValue,
-  type RolloutStepDto,
-  type RolloutStrategyDto,
+  type RolloutProgress,
   TargetingOperator,
   offValue,
   onValue,
+  rolloutProgress,
 } from '@switchyard/common';
 import type { MeterSegment } from '../ui/meter';
 import { timeUntil } from './time';
@@ -111,26 +111,6 @@ export function formatValue(value: FlagValue): string {
 
 export type RolloutStepStatus = 'done' | 'live' | 'upcoming';
 
-export interface RolloutProgress {
-  /** Share of users served now: the live step's percentage, or 0 before the first step. */
-  readonly percentage: number;
-  /** Index of the step in effect now, or -1 before the first one starts. */
-  readonly liveIndex: number;
-  /** The next step to take effect, unless the rollout is paused or complete. */
-  readonly next?: RolloutStepDto;
-}
-
-export function rolloutProgress(
-  strategy: Pick<RolloutStrategyDto, 'steps' | 'paused'>,
-  now: number,
-): RolloutProgress {
-  // Steps start in order, so the live one is the last that has started.
-  const liveIndex = strategy.steps.filter((step) => Date.parse(step.startsAt) <= now).length - 1;
-  const percentage = strategy.steps[liveIndex]?.percentage ?? 0;
-  const next = strategy.paused ? undefined : strategy.steps[liveIndex + 1];
-  return next ? { percentage, liveIndex, next } : { percentage, liveIndex };
-}
-
 export function stepStatus(index: number, progress: RolloutProgress): RolloutStepStatus {
   if (index < progress.liveIndex) {
     return 'done';
@@ -205,11 +185,12 @@ export function describeServing(
     }
     case 'rollout': {
       const progress = rolloutProgress(strategy, now);
-      const detail = strategy.paused
-        ? 'paused'
-        : progress.next
-          ? `${progress.next.percentage}% ${timeUntil(progress.next.startsAt, now)}`
-          : 'complete';
+      const detail =
+        strategy.pausedAt !== null
+          ? 'paused'
+          : progress.next
+            ? `${progress.next.percentage}% ${timeUntil(progress.next.startsAt, now)}`
+            : 'complete';
       return {
         kind: 'rollout',
         label: `Rollout ${progress.percentage}%`,

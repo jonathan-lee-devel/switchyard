@@ -57,9 +57,17 @@ export interface RolloutStrategyDto {
   steps: RolloutStepDto[];
   /** The user attribute hashed to pick who is in, so a user keeps their answer as it grows. */
   bucketBy: string;
-  /** A paused rollout holds its current percentage and skips later steps until resumed. */
-  paused: boolean;
+  /**
+   * ISO-8601 time the rollout was paused, or null while it runs. A paused rollout serves
+   * the step that was live then, and its later steps wait: resuming moves each step that
+   * had not started later by as long as the pause lasted. Only the API sets it, through
+   * `UpdateFlagDto.paused`.
+   */
+  pausedAt: string | null;
 }
+
+/** A rollout as the admin sends it: the API keeps track of pausing itself. */
+export type RolloutStrategyInputDto = Omit<RolloutStrategyDto, 'pausedAt'>;
 
 /** Splits users between variants by weight. */
 export interface AbTestStrategyDto {
@@ -82,6 +90,10 @@ export interface TargetingStrategyDto {
 export type FlagStrategyDto =
   EveryoneStrategyDto | RolloutStrategyDto | AbTestStrategyDto | TargetingStrategyDto;
 
+/** A strategy as the admin sends it, which for a rollout leaves out `pausedAt`. */
+export type FlagStrategyInputDto =
+  EveryoneStrategyDto | RolloutStrategyInputDto | AbTestStrategyDto | TargetingStrategyDto;
+
 export type FlagStrategyKind = FlagStrategyDto['kind'];
 
 /** A flag's state in one environment. */
@@ -90,7 +102,7 @@ export interface FlagEnvironmentStateDto {
   enabled: boolean;
   /**
    * When the kill switch was pulled, or null. A killed flag serves its off value until
-   * restored, and a rollout's schedule waits.
+   * restored. A rollout's steps keep their times meanwhile; pausing it holds them.
    */
   killedAt: string | null;
   strategy: FlagStrategyDto;
@@ -144,7 +156,16 @@ export interface UpdateFlagDto {
   enabled?: boolean;
   /** True pulls the kill switch; false restores the flag. */
   killed?: boolean;
-  strategy?: FlagStrategyDto;
+  /**
+   * Replaces the strategy. A new schedule for a paused rollout stays paused, from now:
+   * its times were chosen as of now.
+   */
+  strategy?: FlagStrategyInputDto;
+  /**
+   * True pauses the environment's rollout; false resumes it, moving its steps that had not
+   * started later by as long as it was paused. Only a rollout can be paused.
+   */
+  paused?: boolean;
   /** New string values of a variant flag, control first. */
   values?: string[];
 }

@@ -13,7 +13,9 @@ import {
   FlagType,
   type FlagValue,
   type UpdateFlagDto,
+  changeStrategy,
   onValue,
+  pauseProblem,
 } from '@switchyard/common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
@@ -221,8 +223,14 @@ export class FlagsService {
         throw new BadRequestException('Only variant flags have editable values.');
       }
 
+      const pausing = pauseProblem(state.strategy, body);
+      if (pausing) {
+        throw new BadRequestException(pausing);
+      }
+
+      const now = new Date();
       const values = body.values ?? row.values;
-      const strategy = body.strategy ?? state.strategy;
+      const strategy = changeStrategy(state.strategy, body, now.toISOString());
       // New values must still cover what every environment serves, not only this one.
       for (const other of states) {
         const changing = other.environmentKey === body.environment;
@@ -234,7 +242,6 @@ export class FlagsService {
         }
       }
 
-      const now = new Date();
       const killedAt =
         body.killed === undefined ? state.killedAt : body.killed ? (state.killedAt ?? now) : null;
       await tx

@@ -1,7 +1,7 @@
 import {
   type CreateFlagDto,
   FLAG_KEY_PATTERN,
-  type FlagStrategyDto,
+  type FlagStrategyInputDto,
   FlagType,
   TargetingOperator,
   type UpdateFlagDto,
@@ -42,7 +42,6 @@ const rolloutSchema = z
       .min(1)
       .max(20),
     bucketBy: attributeSchema,
-    paused: z.boolean(),
   })
   .refine(
     ({ steps }) =>
@@ -96,7 +95,7 @@ export const strategySchema = z.discriminatedUnion('kind', [
   rolloutSchema,
   abTestSchema,
   targetingSchema,
-]) satisfies z.ZodType<FlagStrategyDto>;
+]) satisfies z.ZodType<FlagStrategyInputDto>;
 
 export const createFlagSchema = z
   .strictObject({
@@ -117,5 +116,6 @@ export const updateFlagSchema = z.strictObject({
   enabled: z.boolean().optional(),
   killed: z.boolean().optional(),
   strategy: strategySchema.optional(),
+  paused: z.boolean().optional(),
   values: variantValuesSchema.optional(),
 }) satisfies z.ZodType<UpdateFlagDto>;

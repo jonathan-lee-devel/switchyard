@@ -1,12 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { offValue } from '@switchyard/common';
-import {
-  STRATEGY_LABELS,
-  describeServing,
-  formatValue,
-  rolloutProgress,
-} from '../../../flags/flag-serving';
+import { offValue, rolloutProgress } from '@switchyard/common';
+import { STRATEGY_LABELS, describeServing, formatValue } from '../../../flags/flag-serving';
 import { Modal } from '../../../ui/modal';
 import { FlagEditDialog } from './dialog-form';
 import { DialogHint, FlagContext } from './dialog-parts';
