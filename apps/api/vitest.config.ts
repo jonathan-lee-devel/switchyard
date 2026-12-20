@@ -7,6 +7,10 @@ export default defineConfig({
   test: {
     globals: true,
     include: ['src/**/*.spec.ts'],
+    // Many specs start an in-process Postgres (PGlite) and migrate it: seconds on a
+    // small CI runner while Turborepo runs every package's tests at once.
+    hookTimeout: 60_000,
+    testTimeout: 30_000,
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
