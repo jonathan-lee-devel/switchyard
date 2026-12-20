@@ -37,7 +37,7 @@
     "directory": "dist"
   },
   "scripts": {
-    "build": "ng build",
+    "build": "ng build && node scripts/finish-dist.mjs",
     "dev": "ng build --watch --configuration development",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

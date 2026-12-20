@@ -46,6 +46,7 @@ Run `pnpm check` from the root. It runs Prettier's check, then lint, typecheck, 
 - A published package's exports are a public API that apps and other SDKs depend on. Removing or changing one is a breaking change.
 - It ships only what its `files` lists, plus `package.json`, `README.md` and `LICENSE`. The README is the npm page.
 - Its `check:pack` script (`scripts/check-pack.mjs`) packs it as `pnpm publish` would and runs `publint` and `@arethetypeswrong/cli` on the tarball. `pnpm check` runs it, and a new published package needs it too.
+- Versions come from [Changesets](docs/releasing.md); never edit a published package's `version` by hand. A change to a published package that its users would notice needs a changeset in the same commit: write one in `.changeset/` (as `pnpm changeset` would), choosing patch, minor or major. Changes to the apps, tests or tooling need none.
 - `@switchyard/angular` is built by `ng build` (`@angular/build:library`, partial compilation) into `dist/`, which `publishConfig.directory` publishes. Its source `exports` points at `src/public-api.ts`; the build writes the published one. It supports Angular 22 (`peerDependencies`).
 
 ## Package rules

@@ -1,0 +1,49 @@
+# Releases @switchyard/common and @switchyard/angular from main with Changesets.
+#
+# - While changesets are pending, it opens or updates a "Version packages" pull request
+#   that bumps versions and writes the changelogs (`pnpm version-packages`).
+# - Once that pull request is merged, it publishes every version npm doesn't have yet
+#   (`pnpm release`), tags it and creates a GitHub release.
+#
+# Publishing signs in with npm trusted publishing (OIDC): no npm token is stored, and
+# each version gets provenance. Each package must name this repository and this
+# workflow file (release.yml) as its trusted publisher on npmjs.com. See
+# docs/releasing.md.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    name: Version or publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@^12
+      - run: pnpm install --frozen-lockfile
+      # Nothing is published from a commit that fails the checks.
+      - run: pnpm check
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          version-script: pnpm version-packages
+          publish-script: pnpm release
+          commit-message: Version packages
+          pr-title: Version packages

@@ -20,9 +20,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && turbo run lint typecheck test test:e2e check:pack",
-    "check:pack": "turbo run check:pack"
+    "check:pack": "turbo run check:pack",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "turbo run build --filter=./packages/* && node scripts/release.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "prettier": "catalog:",

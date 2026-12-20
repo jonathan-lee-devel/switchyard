@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "main",
+  "access": "public",
+  "fixed": [["@switchyard/common", "@switchyard/angular"]],
+  "linked": [],
+  "ignore": [],
+  "updateInternalDependencies": "patch",
+  "format": "prettier",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false
+}
