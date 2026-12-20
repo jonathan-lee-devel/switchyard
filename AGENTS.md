@@ -37,7 +37,15 @@ Tool versions used by more than one package (Vitest, coverage, Vite, oxlint, Typ
 
 ## Before you finish
 
-Run `pnpm check` from the root. It runs Prettier's check, then lint, typecheck, unit tests and e2e tests across the repo. It must pass.
+Run `pnpm check` from the root. It runs Prettier's check, then lint, typecheck, unit tests, e2e tests and the npm package checks across the repo. It must pass.
+
+## Publishing to npm
+
+`packages/common` (`@switchyard/common`) is published to npm, and the Angular SDK will be. Every other workspace package stays `private`.
+
+- A published package's exports are a public API that apps and other SDKs depend on. Removing or changing one is a breaking change.
+- It ships only what its `files` lists, plus `package.json`, `README.md` and `LICENSE`. The README is the npm page.
+- Its `check:pack` script runs `publint` and `@arethetypeswrong/cli` against the packed tarball, and `pnpm check` runs it. A new published package needs the same script.
 
 ## Package rules
 

@@ -6,10 +6,12 @@ packages:
 # Tooling standards (testing: Vitest, linting: oxlint) are pinned here so every
 # package runs the same versions.
 catalog:
+  '@arethetypeswrong/cli': ^0.18.6
   '@vitest/coverage-v8': ^5.1.2
   oxlint: ^1.97.0
   oxlint-tsgolint: ^7.0.2009
   prettier: ^3.10.2
+  publint: ^0.3.25
   rxjs: ~7.8.0
   typescript: ~6.0.2
   vite: ^8.4.2

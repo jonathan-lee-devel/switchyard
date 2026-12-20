@@ -19,7 +19,8 @@
     "clean": "turbo run clean",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && turbo run lint typecheck test test:e2e"
+    "check": "pnpm format:check && turbo run lint typecheck test test:e2e check:pack",
+    "check:pack": "turbo run check:pack"
   },
   "devDependencies": {
     "oxlint": "catalog:",

@@ -35,6 +35,10 @@
     "typecheck": {
       "dependsOn": ["^build"]
     },
+    "check:pack": {
+      "dependsOn": ["build"],
+      "outputs": []
+    },
     "clean": {
       "cache": false
     }

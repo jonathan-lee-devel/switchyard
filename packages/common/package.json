@@ -1,20 +1,43 @@
 {
   "name": "@switchyard/common",
   "version": "0.0.0",
-  "description": "Shared request/response DTOs and domain types for Switchyard apps.",
-  "private": true,
+  "description": "Shared types and flag evaluation for Switchyard, the self-hosted feature flag service: API request and response shapes, and the rules every SDK uses to decide what a flag serves.",
+  "keywords": [
+    "switchyard",
+    "feature-flags",
+    "feature-toggles",
+    "rollout",
+    "ab-testing"
+  ],
+  "homepage": "https://github.com/jonathan-lee-devel/switchyard#readme",
+  "bugs": {
+    "url": "https://github.com/jonathan-lee-devel/switchyard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jonathan-lee-devel/switchyard.git",
+    "directory": "packages/common"
+  },
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.spec.ts"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
@@ -24,12 +47,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "clean": "rm -rf dist .turbo coverage"
+    "clean": "rm -rf dist .turbo coverage",
+    "check:pack": "publint --strict && attw --pack . --profile esm-only"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "publint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
