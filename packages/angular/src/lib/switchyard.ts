@@ -2,16 +2,20 @@ import {
   DestroyRef,
   Injectable,
   PLATFORM_ID,
+  PendingTasks,
   type Signal,
+  TransferState,
   computed,
   inject,
   isDevMode,
+  makeStateKey,
   signal,
 } from '@angular/core';
 import {
   type Evaluation,
   type EvaluationContext,
   type FlagConfigDto,
+  type FlagSnapshotDto,
   FlagType,
   evaluate,
   nextChangeAt,
@@ -20,11 +24,18 @@ import { SWITCHYARD_CONFIG } from './config';
 import { SWITCHYARD_SOURCE } from './flag-source';
 import { FlagStore } from './flag-store';
 import type { SwitchyardStatus } from './flag-stream';
-import { SWITCHYARD_CLOCK, SWITCHYARD_TIMERS } from './tokens';
+import { isAbsoluteUrl, serverFlags } from './server-flags';
+import { SWITCHYARD_CLOCK, SWITCHYARD_FETCH, SWITCHYARD_TIMERS } from './tokens';
 import type { BooleanFlagKey, FlagKey, VariantFlagKey, VariantValue } from './typed-flags';
 
 /** The longest wait `setTimeout` takes (about 24.8 days); later changes wait in steps. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/** How long a server render waits for flags unless `serverTimeoutMs` says otherwise. */
+export const SERVER_TIMEOUT_MS = 1_000;
+
+/** The flags a server rendered with, which the browser starts from. */
+export const SERVER_FLAGS = makeStateKey<FlagSnapshotDto>('switchyard.flags');
 
 /**
  * Feature flags as signals. Inject it anywhere in an app that calls
@@ -39,8 +50,8 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
  * In the browser it reads the SDK key's environment from the API's stream, so each
  * signal changes the moment a flag does, and works out the value for the current user
  * (`identify()`) itself. Until the first snapshot arrives, and for a flag the
- * environment does not have, signals hold their default. On the server it does not
- * connect, and signals hold their defaults.
+ * environment does not have, signals hold their default. A server render fetches the
+ * flags once instead, and the browser starts from them.
  */
 @Injectable()
 export class Switchyard {
@@ -70,9 +81,23 @@ export class Switchyard {
   readonly context = this.user.asReadonly();
 
   constructor() {
-    if (inject(PLATFORM_ID) !== 'browser') {
+    const platform = inject(PLATFORM_ID);
+    const transfer = inject(TransferState);
+    if (platform === 'server') {
+      this.renderOnServer(transfer);
+      return;
+    }
+    if (platform !== 'browser') {
       this.finish(false);
       return;
+    }
+    // Start from the flags the server rendered with, so hydration finds what it expects.
+    const rendered = transfer.get(SERVER_FLAGS, null);
+    if (rendered) {
+      transfer.remove(SERVER_FLAGS);
+      this.store.applySnapshot(rendered);
+      this.schedule();
+      this.finish(true);
     }
     const disconnect = inject(SWITCHYARD_SOURCE).connect({
       snapshot: (snapshot) => {
@@ -100,6 +125,47 @@ export class Switchyard {
       this.cancelTick();
       this.finish(false);
     });
+  }
+
+  /**
+   * On the server: fetches the flags to render with, holding the render until they
+   * arrive or the timeout passes, and passes them on to the browser.
+   */
+  private renderOnServer(transfer: TransferState): void {
+    const timeoutMs = this.config.serverTimeoutMs ?? SERVER_TIMEOUT_MS;
+    const baseUrl = this.config.serverBaseUrl ?? this.config.baseUrl ?? '';
+    if (timeoutMs <= 0) {
+      this.finish(false);
+      return;
+    }
+    if (!isAbsoluteUrl(baseUrl)) {
+      if (isDevMode()) {
+        this.warn(
+          'Switchyard: the server renders with default flags, as it has no absolute URL for the API. Set serverBaseUrl (or an absolute baseUrl) in provideSwitchyard().',
+        );
+      }
+      this.finish(false);
+      return;
+    }
+    const done = inject(PendingTasks).add();
+    void serverFlags({
+      baseUrl,
+      sdkKey: this.config.sdkKey,
+      fetch: inject(SWITCHYARD_FETCH),
+      timers: this.timers,
+      now: this.clock(),
+      timeoutMs,
+    })
+      .then((snapshot) => {
+        if (snapshot) {
+          this.store.applySnapshot(snapshot);
+          this.now.set(this.clock());
+          transfer.set(SERVER_FLAGS, snapshot);
+        }
+        this.finish(snapshot !== null);
+        return snapshot;
+      })
+      .finally(done);
   }
 
   /**

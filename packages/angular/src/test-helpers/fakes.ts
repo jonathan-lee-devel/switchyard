@@ -86,6 +86,7 @@ export interface FakeRequest {
 }
 
 type Answer =
+  | { kind: 'json'; body: unknown; status: number }
   | { kind: 'stream'; stream: FakeStream }
   | { kind: 'status'; status: number; headers?: Record<string, string> }
   | { kind: 'network-error' };
@@ -106,6 +107,12 @@ export class FakeServer {
     if (answer.kind === 'network-error') {
       throw new TypeError('Failed to fetch');
     }
+    if (answer.kind === 'json') {
+      return new Response(JSON.stringify(answer.body), {
+        status: answer.status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (answer.kind === 'status') {
       return new Response(null, { status: answer.status, headers: answer.headers });
     }
@@ -121,6 +128,16 @@ export class FakeServer {
     const stream = new FakeStream();
     this.answer({ kind: 'stream', stream });
     return stream;
+  }
+
+  /** Answers the next request with a JSON body. */
+  json(body: unknown, status = 200): void {
+    this.answer({ kind: 'json', body, status });
+  }
+
+  /** How many requests wait for an answer. */
+  get pending(): number {
+    return this.waiting.length;
   }
 
   status(status: number, headers?: Record<string, string>): void {

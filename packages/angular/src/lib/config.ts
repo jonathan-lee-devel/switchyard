@@ -24,6 +24,19 @@ export interface SwitchyardConfig {
    * The wait ends early if the SDK key is refused, and on the server.
    */
   readonly waitForFlagsMs?: number;
+  /**
+   * When rendering on the server, how long to wait for flags before rendering with
+   * defaults, in milliseconds: 1000 unless set. 0 renders with defaults without asking.
+   * The browser starts from the flags the server rendered with, so the page doesn't
+   * change as it hydrates.
+   */
+  readonly serverTimeoutMs?: number;
+  /**
+   * Where the server reaches the API, when that differs from the browser, such as an
+   * internal address. Defaults to `baseUrl`, which must then be absolute: a server has
+   * no page to resolve a path against.
+   */
+  readonly serverBaseUrl?: string;
 }
 
 /** The app's `SwitchyardConfig`, as `provideSwitchyard()` registered it. */

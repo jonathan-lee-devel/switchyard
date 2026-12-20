@@ -197,15 +197,6 @@ describe('Switchyard', () => {
     expect(timers.count).toBe(0);
   });
 
-  it('does not connect on the server, where flags hold their defaults', async () => {
-    const sy = setUp({ platform: 'server' });
-    await settle();
-
-    expect(server.requests).toHaveLength(0);
-    expect(sy.status()).toBe('stopped');
-    expect(sy.flag('dark-mode', true)()).toBe(true);
-  });
-
   describe('whenReady', () => {
     it('resolves true once flags load', async () => {
       const open = server.stream();
@@ -222,10 +213,6 @@ describe('Switchyard', () => {
       const sy = setUp();
 
       await expect(sy.whenReady()).resolves.toBe(false);
-    });
-
-    it('resolves false on the server', async () => {
-      await expect(setUp({ platform: 'server' }).whenReady()).resolves.toBe(false);
     });
 
     it('resolves false once the timeout passes first', async () => {
