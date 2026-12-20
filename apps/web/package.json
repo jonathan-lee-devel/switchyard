@@ -17,22 +17,22 @@
     "clean": "rm -rf dist .angular .turbo coverage"
   },
   "dependencies": {
-    "@angular/common": "^22.3.0",
-    "@angular/compiler": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@angular/forms": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
+    "@angular/common": "catalog:",
+    "@angular/compiler": "catalog:",
+    "@angular/core": "catalog:",
+    "@angular/forms": "catalog:",
+    "@angular/platform-browser": "catalog:",
+    "@angular/router": "catalog:",
     "@switchyard/common": "workspace:*",
     "rxjs": "catalog:",
-    "tslib": "^2.3.0"
+    "tslib": "catalog:"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.1",
-    "@angular/cli": "^22.3.1",
-    "@angular/compiler-cli": "^22.3.0",
+    "@angular/build": "catalog:",
+    "@angular/cli": "catalog:",
+    "@angular/compiler-cli": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "jsdom": "^31.0.0",
+    "jsdom": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",

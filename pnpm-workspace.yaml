@@ -4,18 +4,30 @@ packages:
 
 # Versions shared by more than one workspace package. Reference with "catalog:".
 # Tooling standards (testing: Vitest, linting: oxlint) are pinned here so every
-# package runs the same versions.
+# package runs the same versions. Angular's packages move together: keep them on
+# the same minor.
 catalog:
+  '@angular/build': ^22.3.1
+  '@angular/cli': ^22.3.1
+  '@angular/common': ^22.3.0
+  '@angular/compiler': ^22.3.0
+  '@angular/compiler-cli': ^22.3.0
+  '@angular/core': ^22.3.0
+  '@angular/forms': ^22.3.0
+  '@angular/platform-browser': ^22.3.0
+  '@angular/router': ^22.3.0
   '@arethetypeswrong/cli': ^0.18.6
-  '@vitest/coverage-v8': ^5.1.2
+  jsdom: ^31.0.0
   oxlint: ^1.97.0
   oxlint-tsgolint: ^7.0.2009
   prettier: ^3.10.2
   publint: ^0.3.25
   rxjs: ~7.8.0
+  tslib: ^2.3.0
   typescript: ~6.0.2
   vite: ^8.4.2
   vitest: ^5.1.2
+  '@vitest/coverage-v8': ^5.1.2
 
 allowBuilds:
   '@parcel/watcher': false

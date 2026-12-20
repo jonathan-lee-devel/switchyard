@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Switchyard is a Turborepo + pnpm monorepo: `apps/web` (Angular 22 admin portal for a self-hosted instance), `apps/docs` (Angular 22 docs site, landing page at `/`), `apps/api` (NestJS 12 API) and `packages/common` (`@switchyard/common`, the request/response DTOs and domain types all three apps share). `apps/api/AGENTS.md` has NestJS-specific notes.
+Switchyard is a Turborepo + pnpm monorepo: `apps/web` (Angular 22 admin portal for a self-hosted instance), `apps/docs` (Angular 22 docs site, landing page at `/`), `apps/api` (NestJS 12 API) `packages/common` (`@switchyard/common`, the request/response DTOs, domain types and flag evaluation all three apps share) and `packages/angular` (`@switchyard/angular`, the Angular SDK apps install from npm). `apps/api/AGENTS.md` has NestJS-specific notes.
 
 ## Project standards
 
@@ -41,11 +41,12 @@ Run `pnpm check` from the root. It runs Prettier's check, then lint, typecheck, 
 
 ## Publishing to npm
 
-`packages/common` (`@switchyard/common`) is published to npm, and the Angular SDK will be. Every other workspace package stays `private`.
+`packages/common` (`@switchyard/common`) and `packages/angular` (`@switchyard/angular`) are published to npm. Every other workspace package stays `private`.
 
 - A published package's exports are a public API that apps and other SDKs depend on. Removing or changing one is a breaking change.
 - It ships only what its `files` lists, plus `package.json`, `README.md` and `LICENSE`. The README is the npm page.
-- Its `check:pack` script runs `publint` and `@arethetypeswrong/cli` against the packed tarball, and `pnpm check` runs it. A new published package needs the same script.
+- Its `check:pack` script (`scripts/check-pack.mjs`) packs it as `pnpm publish` would and runs `publint` and `@arethetypeswrong/cli` on the tarball. `pnpm check` runs it, and a new published package needs it too.
+- `@switchyard/angular` is built by `ng build` (`@angular/build:library`, partial compilation) into `dist/`, which `publishConfig.directory` publishes. Its source `exports` points at `src/public-api.ts`; the build writes the published one. It supports Angular 22 (`peerDependencies`).
 
 ## Package rules
 

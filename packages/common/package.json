@@ -48,7 +48,7 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "clean": "rm -rf dist .turbo coverage",
-    "check:pack": "publint --strict && attw --pack . --profile esm-only"
+    "check:pack": "node ../../scripts/check-pack.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

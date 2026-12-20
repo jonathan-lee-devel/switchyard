@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "env": { "browser": true },
+  "rules": {
+    // Angular services and directives are decorated classes.
+    "typescript/no-extraneous-class": ["error", { "allowWithDecorator": true }]
+  }
+}
