@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { SWITCHYARD_CONFIG, provideSwitchyard } from './config';
+import { SWITCHYARD_CONFIG } from './config';
+import { provideSwitchyard } from './provide-switchyard';
 
 const SDK_KEY = `sysdk_0123456789abcdef_${'k'.repeat(43)}`;
 

@@ -1,5 +1,10 @@
 import { Injectable, type MessageEvent } from '@nestjs/common';
-import { type FlagRemovedDto, FlagStreamEvent, toFlagConfig } from '@switchyard/common';
+import {
+  type FlagRemovedDto,
+  FlagStreamEvent,
+  SDK_STREAM_HEARTBEAT_MS,
+  toFlagConfig,
+} from '@switchyard/common';
 import { EMPTY, Observable, filter, merge } from 'rxjs';
 import { EnvironmentsService } from '../environments/environments.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
@@ -7,7 +12,7 @@ import { type FlagEvent, FlagEvents } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
 
 /** Under the ~60s idle cutoff of common proxies, Railway's included. */
-export const HEARTBEAT_MS = 25_000;
+export const HEARTBEAT_MS = SDK_STREAM_HEARTBEAT_MS;
 
 /**
  * What the stream of `project`'s `environment` sends for `event`, or null when it is

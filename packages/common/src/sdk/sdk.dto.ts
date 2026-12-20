@@ -43,3 +43,10 @@ export const SDK_FLAGS_PATH = `${SDK_API_BASE}/flags`;
  * the environment (`FlagStreamEvent`).
  */
 export const SDK_STREAM_PATH = `${SDK_API_BASE}/stream`;
+
+/**
+ * How often the stream sends a comment while nothing else happens: under the ~60s idle
+ * cutoff of common proxies, and often enough for an SDK to tell a dead connection from a
+ * quiet one.
+ */
+export const SDK_STREAM_HEARTBEAT_MS = 25_000;
