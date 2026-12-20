@@ -1,4 +1,4 @@
-import { ApplicationRef, PLATFORM_ID, TransferState } from '@angular/core';
+import { ApplicationRef, PLATFORM_ID, REQUEST, TransferState } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { MockInstance } from 'vitest';
 import { FakeServer, FakeTimers, flagConfig, settle, snapshot } from '../test-helpers/fakes';
@@ -25,6 +25,7 @@ describe('Switchyard in server-side rendering', () => {
   function render(
     config: Partial<SwitchyardConfig> = {},
     platform = 'server',
+    request: Request | null = new Request('https://app.example.com/'),
   ): { sy: Switchyard; transfer: TransferState } {
     TestBed.configureTestingModule({
       providers: [
@@ -38,6 +39,7 @@ describe('Switchyard in server-side rendering', () => {
         { provide: SWITCHYARD_TIMERS, useValue: timers },
         { provide: SWITCHYARD_CLOCK, useValue: () => timers.now },
         { provide: PLATFORM_ID, useValue: platform },
+        { provide: REQUEST, useValue: request },
       ],
     });
     return { sy: TestBed.inject(Switchyard), transfer: TestBed.inject(TransferState) };
@@ -104,6 +106,14 @@ describe('Switchyard in server-side rendering', () => {
 
       await expect(sy.whenReady()).resolves.toBe(false);
       expect(sy.flag('dark-mode')()).toBe(false);
+    });
+
+    it('renders defaults without asking when there is no request: a build, or prerendering', async () => {
+      const { sy } = render({}, 'server', null);
+
+      await expect(sy.whenReady()).resolves.toBe(false);
+      expect(server.requests).toHaveLength(0);
+      expect(sy.flag('dark-mode', true)()).toBe(true);
     });
 
     it('does not ask when told not to wait', async () => {

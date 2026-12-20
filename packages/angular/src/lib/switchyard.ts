@@ -3,6 +3,7 @@ import {
   Injectable,
   PLATFORM_ID,
   PendingTasks,
+  REQUEST,
   type Signal,
   TransferState,
   computed,
@@ -128,13 +129,15 @@ export class Switchyard {
   }
 
   /**
-   * On the server: fetches the flags to render with, holding the render until they
-   * arrive or the timeout passes, and passes them on to the browser.
+   * On the server: fetches the flags to render a request with, holding the render until
+   * they arrive or the timeout passes, and passes them on to the browser. Work without a
+   * request (`ng build` extracting routes, prerendering) renders defaults with no
+   * network, so a build never depends on the API.
    */
   private renderOnServer(transfer: TransferState): void {
     const timeoutMs = this.config.serverTimeoutMs ?? SERVER_TIMEOUT_MS;
     const baseUrl = this.config.serverBaseUrl ?? this.config.baseUrl ?? '';
-    if (timeoutMs <= 0) {
+    if (timeoutMs <= 0 || !inject(REQUEST, { optional: true })) {
       this.finish(false);
       return;
     }

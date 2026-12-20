@@ -25,10 +25,11 @@ export interface SwitchyardConfig {
    */
   readonly waitForFlagsMs?: number;
   /**
-   * When rendering on the server, how long to wait for flags before rendering with
-   * defaults, in milliseconds: 1000 unless set. 0 renders with defaults without asking.
-   * The browser starts from the flags the server rendered with, so the page doesn't
-   * change as it hydrates.
+   * When rendering a request on the server, how long to wait for flags before rendering
+   * with defaults, in milliseconds: 1000 unless set. 0 renders with defaults without
+   * asking. The browser starts from the flags the server rendered with, so the page
+   * doesn't change as it hydrates. Prerendered pages, and anything else rendered without
+   * a request (Angular's `REQUEST` token), use defaults: a build never calls the API.
    */
   readonly serverTimeoutMs?: number;
   /**

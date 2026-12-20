@@ -8,5 +8,7 @@
     // The SDK reads its stream chunk by chunk and reconnects one attempt at a time: each
     // await depends on the one before, so there is nothing to run in parallel.
     "no-await-in-loop": "off"
-  }
+  },
+  // The consumer test's app has its own dependencies, installed only when the test runs.
+  "ignorePatterns": ["e2e/fixture/**"]
 }
