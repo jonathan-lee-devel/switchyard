@@ -12,6 +12,8 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
+    // ES2023 for Array#toSorted, which every browser Angular 22 supports has.
+    "lib": ["ES2023", "dom"],
     "module": "preserve"
   },
   "angularCompilerOptions": {

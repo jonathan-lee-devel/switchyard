@@ -12,7 +12,7 @@ import { PixelAlien } from '../../ui/pixel-alien';
 
 /**
  * The page signed-out visitors land on: email and password for the admin account,
- * then back to the page they asked for (`?next=`), or the overview.
+ * then back to the page they asked for (`?next=`), or the project they were last in.
  */
 @Component({
   selector: 'app-sign-in-page',

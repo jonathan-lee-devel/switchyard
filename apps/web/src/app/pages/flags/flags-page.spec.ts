@@ -2,8 +2,8 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { FlagDto } from '@switchyard/common';
 import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
-import { FakeFlagsApi, provideFakeFlagsApi } from '../../flags/fake-flags-api';
-import { FLAGS_API, type FlagsApi } from '../../flags/flags-api';
+import { fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';
+import type { FlagsApi } from '../../flags/flags-api';
 import { FlagsStore } from '../../flags/flags-store';
 import { FlagsPage } from './flags-page';
 
@@ -29,7 +29,7 @@ describe('FlagsPage', () => {
       providers: [
         { provide: CLOCK, useValue: () => NOW },
         provideFakeFlagsApi(),
-        ...(api ? [{ provide: FLAGS_API, useFactory: () => withOverrides(api) }] : []),
+        ...(api ? [fakeFlagsApiWith(api)] : []),
       ],
     });
     fixture = TestBed.createComponent(FlagsPage);
@@ -455,21 +455,3 @@ describe('FlagsPage', () => {
     });
   });
 });
-
-/** The fake API with some endpoints replaced. */
-function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
-  const fake = TestBed.inject(FakeFlagsApi);
-  return {
-    listEnvironments: () => fake.listEnvironments(),
-    createEnvironment: (body) => fake.createEnvironment(body),
-    deleteEnvironment: (key) => fake.deleteEnvironment(key),
-    listFlags: () => fake.listFlags(),
-    createFlag: (body) => fake.createFlag(body),
-    updateFlag: (key, body) => fake.updateFlag(key, body),
-    removeFlag: (key, environment) => fake.removeFlag(key, environment),
-    listSdkKeys: (environment) => fake.listSdkKeys(environment),
-    createSdkKey: (environment, body) => fake.createSdkKey(environment, body),
-    revokeSdkKey: (environment, id) => fake.revokeSdkKey(environment, id),
-    ...overrides,
-  };
-}

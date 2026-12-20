@@ -3,76 +3,115 @@ import { Injectable, inject } from '@angular/core';
 import type {
   CreateEnvironmentDto,
   CreateFlagDto,
+  CreateProjectDto,
   CreateSdkKeyDto,
   EnvironmentDto,
   FlagDto,
+  ProjectDto,
   SdkKeyDto,
   UpdateFlagDto,
+  UpdateProjectDto,
 } from '@switchyard/common';
 import { type Observable, catchError, throwError } from 'rxjs';
+import type { FlagsApi } from './flags-api';
 
 /**
- * The flags, environments and SDK keys endpoints over HTTP. Failures become plain `Error`s
- * carrying the API's message, which the dialogs show as they are.
+ * The admin endpoints over HTTP. Failures become plain `Error`s carrying the API's
+ * message, which the dialogs show as they are.
  */
 @Injectable({ providedIn: 'root' })
-export class HttpFlagsApi {
+export class HttpFlagsApi implements FlagsApi {
   private readonly http = inject(HttpClient);
 
-  listEnvironments(): Observable<EnvironmentDto[]> {
-    return this.http.get<EnvironmentDto[]>('/api/environments').pipe(catchError(toApiError));
+  listProjects(): Observable<ProjectDto[]> {
+    return this.http.get<ProjectDto[]>('/api/projects').pipe(catchError(toApiError));
   }
 
-  createEnvironment(body: CreateEnvironmentDto): Observable<EnvironmentDto> {
-    return this.http.post<EnvironmentDto>('/api/environments', body).pipe(catchError(toApiError));
+  getProject(project: string): Observable<ProjectDto> {
+    return this.http.get<ProjectDto>(projectPath(project)).pipe(catchError(toApiError));
   }
 
-  deleteEnvironment(key: string): Observable<void> {
+  createProject(body: CreateProjectDto): Observable<ProjectDto> {
+    return this.http.post<ProjectDto>('/api/projects', body).pipe(catchError(toApiError));
+  }
+
+  updateProject(project: string, body: UpdateProjectDto): Observable<ProjectDto> {
+    return this.http.patch<ProjectDto>(projectPath(project), body).pipe(catchError(toApiError));
+  }
+
+  deleteProject(project: string): Observable<void> {
+    return this.http.delete<void>(projectPath(project)).pipe(catchError(toApiError));
+  }
+
+  listEnvironments(project: string): Observable<EnvironmentDto[]> {
     return this.http
-      .delete<void>(`/api/environments/${encodeURIComponent(key)}`)
+      .get<EnvironmentDto[]>(`${projectPath(project)}/environments`)
       .pipe(catchError(toApiError));
   }
 
-  listFlags(): Observable<FlagDto[]> {
-    return this.http.get<FlagDto[]>('/api/flags').pipe(catchError(toApiError));
-  }
-
-  createFlag(body: CreateFlagDto): Observable<FlagDto> {
-    return this.http.post<FlagDto>('/api/flags', body).pipe(catchError(toApiError));
-  }
-
-  updateFlag(key: string, body: UpdateFlagDto): Observable<FlagDto> {
+  createEnvironment(project: string, body: CreateEnvironmentDto): Observable<EnvironmentDto> {
     return this.http
-      .patch<FlagDto>(`/api/flags/${encodeURIComponent(key)}`, body)
+      .post<EnvironmentDto>(`${projectPath(project)}/environments`, body)
       .pipe(catchError(toApiError));
   }
 
-  removeFlag(key: string, environment: string): Observable<void> {
+  deleteEnvironment(project: string, key: string): Observable<void> {
+    return this.http
+      .delete<void>(`${projectPath(project)}/environments/${encodeURIComponent(key)}`)
+      .pipe(catchError(toApiError));
+  }
+
+  listFlags(project: string): Observable<FlagDto[]> {
+    return this.http.get<FlagDto[]>(`${projectPath(project)}/flags`).pipe(catchError(toApiError));
+  }
+
+  createFlag(project: string, body: CreateFlagDto): Observable<FlagDto> {
+    return this.http
+      .post<FlagDto>(`${projectPath(project)}/flags`, body)
+      .pipe(catchError(toApiError));
+  }
+
+  updateFlag(project: string, key: string, body: UpdateFlagDto): Observable<FlagDto> {
+    return this.http
+      .patch<FlagDto>(`${projectPath(project)}/flags/${encodeURIComponent(key)}`, body)
+      .pipe(catchError(toApiError));
+  }
+
+  removeFlag(project: string, key: string, environment: string): Observable<void> {
     return this.http
       .delete<void>(
-        `/api/flags/${encodeURIComponent(key)}/environments/${encodeURIComponent(environment)}`,
+        `${projectPath(project)}/flags/${encodeURIComponent(key)}/environments/${encodeURIComponent(environment)}`,
       )
       .pipe(catchError(toApiError));
   }
 
-  listSdkKeys(environment: string): Observable<SdkKeyDto[]> {
-    return this.http.get<SdkKeyDto[]>(sdkKeysPath(environment)).pipe(catchError(toApiError));
-  }
-
-  createSdkKey(environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto> {
-    return this.http.post<SdkKeyDto>(sdkKeysPath(environment), body).pipe(catchError(toApiError));
-  }
-
-  revokeSdkKey(environment: string, id: string): Observable<void> {
+  listSdkKeys(project: string, environment: string): Observable<SdkKeyDto[]> {
     return this.http
-      .delete<void>(`${sdkKeysPath(environment)}/${encodeURIComponent(id)}`)
+      .get<SdkKeyDto[]>(sdkKeysPath(project, environment))
+      .pipe(catchError(toApiError));
+  }
+
+  createSdkKey(project: string, environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto> {
+    return this.http
+      .post<SdkKeyDto>(sdkKeysPath(project, environment), body)
+      .pipe(catchError(toApiError));
+  }
+
+  revokeSdkKey(project: string, environment: string, id: string): Observable<void> {
+    return this.http
+      .delete<void>(`${sdkKeysPath(project, environment)}/${encodeURIComponent(id)}`)
       .pipe(catchError(toApiError));
   }
 }
 
+/** The admin's endpoint for a project; everything else it holds is under it. */
+function projectPath(project: string): string {
+  return `/api/projects/${encodeURIComponent(project)}`;
+}
+
 /** The admin's endpoint for an environment's SDK keys. */
-function sdkKeysPath(environment: string): string {
-  return `/api/environments/${encodeURIComponent(environment)}/sdk-keys`;
+function sdkKeysPath(project: string, environment: string): string {
+  return `${projectPath(project)}/environments/${encodeURIComponent(environment)}/sdk-keys`;
 }
 
 function toApiError(error: unknown): Observable<never> {

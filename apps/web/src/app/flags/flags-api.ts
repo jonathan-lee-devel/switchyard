@@ -2,40 +2,54 @@ import { InjectionToken, inject } from '@angular/core';
 import type {
   CreateEnvironmentDto,
   CreateFlagDto,
+  CreateProjectDto,
   CreateSdkKeyDto,
   EnvironmentDto,
   FlagDto,
+  ProjectDto,
   SdkKeyDto,
   UpdateFlagDto,
+  UpdateProjectDto,
 } from '@switchyard/common';
 import type { Observable } from 'rxjs';
 import { HttpFlagsApi } from './http-flags-api';
 
 /**
- * The flags, environments and SDK keys endpoints of the API. Components reach them
- * through `FlagsStore` and `SdkKeysStore`.
+ * The admin endpoints of the API: projects, and each project's environments, flags and
+ * SDK keys. Components reach them through `ProjectsStore`, `FlagsStore` and
+ * `SdkKeysStore`.
  */
 export interface FlagsApi {
-  /** `GET /api/environments` */
-  listEnvironments(): Observable<EnvironmentDto[]>;
-  /** `POST /api/environments` */
-  createEnvironment(body: CreateEnvironmentDto): Observable<EnvironmentDto>;
-  /** `DELETE /api/environments/:key` */
-  deleteEnvironment(key: string): Observable<void>;
-  /** `GET /api/flags` */
-  listFlags(): Observable<FlagDto[]>;
-  /** `POST /api/flags` */
-  createFlag(body: CreateFlagDto): Observable<FlagDto>;
-  /** `PATCH /api/flags/:key` */
-  updateFlag(key: string, body: UpdateFlagDto): Observable<FlagDto>;
-  /** `DELETE /api/flags/:key/environments/:environment` */
-  removeFlag(key: string, environment: string): Observable<void>;
-  /** `GET /api/environments/:environment/sdk-keys` */
-  listSdkKeys(environment: string): Observable<SdkKeyDto[]>;
-  /** `POST /api/environments/:environment/sdk-keys` */
-  createSdkKey(environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto>;
-  /** `DELETE /api/environments/:environment/sdk-keys/:id` */
-  revokeSdkKey(environment: string, id: string): Observable<void>;
+  /** `GET /api/projects` */
+  listProjects(): Observable<ProjectDto[]>;
+  /** `GET /api/projects/:project` */
+  getProject(project: string): Observable<ProjectDto>;
+  /** `POST /api/projects` */
+  createProject(body: CreateProjectDto): Observable<ProjectDto>;
+  /** `PATCH /api/projects/:project` */
+  updateProject(project: string, body: UpdateProjectDto): Observable<ProjectDto>;
+  /** `DELETE /api/projects/:project` */
+  deleteProject(project: string): Observable<void>;
+  /** `GET /api/projects/:project/environments` */
+  listEnvironments(project: string): Observable<EnvironmentDto[]>;
+  /** `POST /api/projects/:project/environments` */
+  createEnvironment(project: string, body: CreateEnvironmentDto): Observable<EnvironmentDto>;
+  /** `DELETE /api/projects/:project/environments/:key` */
+  deleteEnvironment(project: string, key: string): Observable<void>;
+  /** `GET /api/projects/:project/flags` */
+  listFlags(project: string): Observable<FlagDto[]>;
+  /** `POST /api/projects/:project/flags` */
+  createFlag(project: string, body: CreateFlagDto): Observable<FlagDto>;
+  /** `PATCH /api/projects/:project/flags/:key` */
+  updateFlag(project: string, key: string, body: UpdateFlagDto): Observable<FlagDto>;
+  /** `DELETE /api/projects/:project/flags/:key/environments/:environment` */
+  removeFlag(project: string, key: string, environment: string): Observable<void>;
+  /** `GET /api/projects/:project/environments/:environment/sdk-keys` */
+  listSdkKeys(project: string, environment: string): Observable<SdkKeyDto[]>;
+  /** `POST /api/projects/:project/environments/:environment/sdk-keys` */
+  createSdkKey(project: string, environment: string, body: CreateSdkKeyDto): Observable<SdkKeyDto>;
+  /** `DELETE /api/projects/:project/environments/:environment/sdk-keys/:id` */
+  revokeSdkKey(project: string, environment: string, id: string): Observable<void>;
 }
 
 /**

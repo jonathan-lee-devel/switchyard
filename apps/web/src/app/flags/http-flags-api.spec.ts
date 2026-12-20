@@ -18,18 +18,46 @@ describe('HttpFlagsApi', () => {
 
   afterEach(() => http.verify());
 
-  it('reads environments and flags', async () => {
-    const environments = firstValueFrom(api.listEnvironments());
-    const flags = firstValueFrom(api.listFlags());
+  it('lists, reads, creates, renames and deletes projects', async () => {
+    const listed = firstValueFrom(api.listProjects());
+    http.expectOne({ method: 'GET', url: '/api/projects' }).flush([]);
+    expect(await listed).toEqual([]);
 
-    http.expectOne({ method: 'GET', url: '/api/environments' }).flush([]);
-    http.expectOne({ method: 'GET', url: '/api/flags' }).flush([]);
+    const read = firstValueFrom(api.getProject('checkout web'));
+    http.expectOne({ method: 'GET', url: '/api/projects/checkout%20web' }).flush({ key: 'x' });
+    expect((await read).key).toBe('x');
+
+    const created = firstValueFrom(api.createProject({ key: 'web', name: 'Web' }));
+    const request = http.expectOne({ method: 'POST', url: '/api/projects' });
+    expect(request.request.body).toEqual({ key: 'web', name: 'Web' });
+    request.flush({ key: 'web' });
+    expect((await created).key).toBe('web');
+
+    const renamed = firstValueFrom(api.updateProject('web', { name: 'Storefront' }));
+    const patch = http.expectOne({ method: 'PATCH', url: '/api/projects/web' });
+    expect(patch.request.body).toEqual({ name: 'Storefront' });
+    patch.flush({ key: 'web', name: 'Storefront' });
+    expect((await renamed).name).toBe('Storefront');
+
+    const deleted = firstValueFrom(api.deleteProject('web'));
+    http
+      .expectOne({ method: 'DELETE', url: '/api/projects/web' })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await expect(deleted).resolves.toBeNull();
+  });
+
+  it("reads a project's environments and flags under it", async () => {
+    const environments = firstValueFrom(api.listEnvironments('web'));
+    const flags = firstValueFrom(api.listFlags('web'));
+
+    http.expectOne({ method: 'GET', url: '/api/projects/web/environments' }).flush([]);
+    http.expectOne({ method: 'GET', url: '/api/projects/web/flags' }).flush([]);
 
     expect(await environments).toEqual([]);
     expect(await flags).toEqual([]);
   });
 
-  it('creates with POST and changes with PATCH on the flag key', async () => {
+  it('creates flags with POST and changes them with PATCH on the flag key', async () => {
     const body = {
       key: 'dark-mode',
       name: 'Dark mode',
@@ -37,23 +65,28 @@ describe('HttpFlagsApi', () => {
       type: 'boolean' as const,
       enabledIn: [],
     };
-    const created = firstValueFrom(api.createFlag(body));
-    const request = http.expectOne({ method: 'POST', url: '/api/flags' });
+    const created = firstValueFrom(api.createFlag('web', body));
+    const request = http.expectOne({ method: 'POST', url: '/api/projects/web/flags' });
     expect(request.request.body).toEqual(body);
     request.flush({ key: 'dark-mode' });
     expect((await created).key).toBe('dark-mode');
 
     const updated = firstValueFrom(
-      api.updateFlag('dark-mode', { environment: 'staging', killed: true }),
+      api.updateFlag('web', 'dark-mode', { environment: 'staging', killed: true }),
     );
-    http.expectOne({ method: 'PATCH', url: '/api/flags/dark-mode' }).flush({ key: 'dark-mode' });
+    http
+      .expectOne({ method: 'PATCH', url: '/api/projects/web/flags/dark-mode' })
+      .flush({ key: 'dark-mode' });
     expect((await updated).key).toBe('dark-mode');
   });
 
   it('removes a flag from an environment with DELETE under the flag', async () => {
-    const removed = firstValueFrom(api.removeFlag('dark-mode', 'staging'));
+    const removed = firstValueFrom(api.removeFlag('web', 'dark-mode', 'staging'));
     http
-      .expectOne({ method: 'DELETE', url: '/api/flags/dark-mode/environments/staging' })
+      .expectOne({
+        method: 'DELETE',
+        url: '/api/projects/web/flags/dark-mode/environments/staging',
+      })
       .flush(null, { status: 204, statusText: 'No Content' });
 
     // A 204 has no body.
@@ -61,23 +94,28 @@ describe('HttpFlagsApi', () => {
   });
 
   it("lists, creates and revokes an environment's SDK keys under it", async () => {
-    const listed = firstValueFrom(api.listSdkKeys('staging'));
-    http.expectOne({ method: 'GET', url: '/api/environments/staging/sdk-keys' }).flush([]);
+    const listed = firstValueFrom(api.listSdkKeys('web', 'staging'));
+    http
+      .expectOne({ method: 'GET', url: '/api/projects/web/environments/staging/sdk-keys' })
+      .flush([]);
     expect(await listed).toEqual([]);
 
-    const created = firstValueFrom(api.createSdkKey('staging', { name: 'Web app' }));
-    const request = http.expectOne({ method: 'POST', url: '/api/environments/staging/sdk-keys' });
+    const created = firstValueFrom(api.createSdkKey('web', 'staging', { name: 'Web app' }));
+    const request = http.expectOne({
+      method: 'POST',
+      url: '/api/projects/web/environments/staging/sdk-keys',
+    });
     expect(request.request.body).toEqual({ name: 'Web app' });
     request.flush({ id: '0123456789abcdef' });
     expect((await created).id).toBe('0123456789abcdef');
 
-    const revoked = firstValueFrom(api.revokeSdkKey('staging', '0123456789abcdef'), {
+    const revoked = firstValueFrom(api.revokeSdkKey('web', 'staging', '0123456789abcdef'), {
       defaultValue: undefined,
     });
     http
       .expectOne({
         method: 'DELETE',
-        url: '/api/environments/staging/sdk-keys/0123456789abcdef',
+        url: '/api/projects/web/environments/staging/sdk-keys/0123456789abcdef',
       })
       .flush(null, { status: 204, statusText: 'No Content' });
     await revoked;
@@ -85,11 +123,17 @@ describe('HttpFlagsApi', () => {
 
   it("fails with the API's message", async () => {
     const created = firstValueFrom(
-      api.createFlag({ key: 'x', name: 'x', description: '', type: 'boolean', enabledIn: [] }),
+      api.createFlag('web', {
+        key: 'x',
+        name: 'x',
+        description: '',
+        type: 'boolean',
+        enabledIn: [],
+      }),
     );
 
     http
-      .expectOne('/api/flags')
+      .expectOne('/api/projects/web/flags')
       .flush(
         { statusCode: 409, message: 'A flag with the key "x" already exists.' },
         { status: 409, statusText: 'Conflict' },

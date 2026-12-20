@@ -1,0 +1,168 @@
+@let hasProjects = store.status() === 'ready' && store.projects().length > 0;
+
+<app-page-header
+  heading="Projects"
+  description="Each app or product you ship. A project has its own environments, flags and SDK keys, and shares none of them with another."
+>
+  @if (hasProjects) {
+    <button type="button" class="btn btn--primary" (click)="openNew()">+ New project</button>
+  }
+</app-page-header>
+
+@switch (store.status()) {
+  @case ('loading') {
+    <p class="notice" role="status">Loading projects…</p>
+  }
+  @case ('error') {
+    <div class="notice notice--error" role="alert">
+      <span>Could not load projects. {{ store.loadError() }}</span>
+      <button type="button" class="btn btn--sm" (click)="store.reload()">Retry</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!hasProjects) {
+      <app-empty-state
+        heading="No projects yet"
+        actionLabel="New project"
+        docsLabel="How projects work"
+        [actionReady]="true"
+        (action)="openNew()"
+      >
+        Create one for each app you ship, like your web store or your iOS app. It starts with
+        development, staging and production, ready for its first flag.
+      </app-empty-state>
+    } @else {
+      <section class="projects" aria-label="Projects">
+        <div class="toolbar">
+          <p class="toolbar__count">
+            <span class="toolbar__number">{{ store.projects().length }}</span>
+            <span class="label text-muted">
+              {{ store.projects().length === 1 ? 'Project' : 'Projects' }} on this instance
+            </span>
+          </p>
+          <div class="toolbar__controls">
+            <label class="search">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 7 7"
+                shape-rendering="crispEdges"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 0h3v1h-3zM0 1h1v3h-1zM4 1h1v3h-1zM1 4h3v1h-3zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="visually-hidden">Search projects</span>
+              <input
+                class="search__input"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Search by name or key"
+                [(ngModel)]="query"
+              />
+            </label>
+            <label class="sort">
+              <span class="visually-hidden">Sort by</span>
+              <select class="select sort__select" [(ngModel)]="order">
+                @for (option of orders; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table" role="table" aria-label="Projects">
+          <div class="projects-grid table__head" role="row">
+            <span role="columnheader">Project</span>
+            <span role="columnheader">Environments</span>
+            <span role="columnheader">Flags</span>
+            <span role="columnheader">Created</span>
+            <span role="columnheader"><span class="visually-hidden">Actions</span></span>
+          </div>
+          @for (row of rows(); track row.project.key) {
+            <div class="projects-grid project" role="row">
+              <div class="project__name" role="cell">
+                <span class="mark" [class.mark--current]="row.current" aria-hidden="true">
+                  {{ row.initials }}
+                </span>
+                <span class="project__text">
+                  <span class="project__title">
+                    {{ row.project.name }}
+                    @if (row.current) {
+                      <span class="label current-tag">Current</span>
+                    }
+                  </span>
+                  <span class="project__key">{{ row.project.key }}</span>
+                </span>
+              </div>
+              <div class="project__envs" role="cell">
+                @for (env of row.tags.shown; track env.key) {
+                  <span class="env-tag" [class.env-tag--production]="env.production">
+                    {{ env.key }}
+                  </span>
+                } @empty {
+                  <span class="no-envs">
+                    <span class="label text-accent">No environments</span>
+                    <span class="no-envs__note">add one before creating flags</span>
+                  </span>
+                }
+                @if (row.tags.more > 0) {
+                  <span class="env-tag env-tag--more">+{{ row.tags.more }}</span>
+                }
+              </div>
+              <div class="project__flags" role="cell">
+                <span class="project__flag-count">{{ row.project.flagCount }}</span>
+                {{ row.project.flagCount === 1 ? 'flag' : 'flags' }}
+              </div>
+              <div class="project__created" role="cell">{{ row.created }}</div>
+              <div class="project__actions" role="cell">
+                <button
+                  type="button"
+                  class="btn btn--sm row-btn"
+                  [attr.aria-label]="'Edit ' + row.project.name"
+                  (click)="openEdit(row.project)"
+                >
+                  Edit
+                </button>
+                <a
+                  class="btn btn--sm row-btn"
+                  [class.row-btn--current]="row.current"
+                  [routerLink]="row.home"
+                  [attr.aria-label]="'Open ' + row.project.name"
+                >
+                  Open →
+                </a>
+              </div>
+            </div>
+          } @empty {
+            <p class="notice" role="status">No project matches “{{ query().trim() }}”.</p>
+          }
+        </div>
+      </section>
+    }
+  }
+}
+
+@switch (dialog()?.kind) {
+  @case ('new') {
+    <app-new-project-dialog (closed)="closeDialog()" />
+  }
+  @case ('edit') {
+    @if (selected(); as project) {
+      <app-edit-project-dialog
+        [project]="project"
+        (closed)="closeDialog()"
+        (deleteRequested)="openDelete(project)"
+      />
+    }
+  }
+  @case ('delete') {
+    @if (selected(); as project) {
+      <app-delete-project-dialog [project]="project" (closed)="closeDialog()" />
+    }
+  }
+}

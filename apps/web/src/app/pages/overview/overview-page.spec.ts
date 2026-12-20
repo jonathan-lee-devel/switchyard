@@ -3,10 +3,18 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
-import { OverviewPage } from './overview-page';
+import { of } from 'rxjs';
+import { FAKE_PROJECT, fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';
+import type { FlagsApi } from '../../flags/flags-api';
+import { OverviewPage, listPhrase } from './overview-page';
 
 function health(status: HealthStatus, uptimeSeconds = 42): HealthResponseDto {
   return { status, service: 'api', timestamp: new Date().toISOString(), uptimeSeconds };
+}
+
+/** An element's text with runs of whitespace collapsed. */
+function text(el: Element | undefined | null): string | undefined {
+  return el?.textContent?.replace(/\s+/g, ' ').trim();
 }
 
 describe('OverviewPage', () => {
@@ -14,65 +22,120 @@ describe('OverviewPage', () => {
   let host: HTMLElement;
   let httpTesting: HttpTestingController;
 
-  const readout = (label: string) =>
-    [...host.querySelectorAll('.readout')]
-      .find((el) => el.querySelector('dt')?.textContent?.trim() === label)
-      ?.querySelector('dd');
-
-  beforeEach(() => {
+  /** Renders the page in `project`, answering the health check with `body`. */
+  async function render(
+    project: string,
+    body: HealthResponseDto | 'down' = health(HealthStatus.Ok),
+    api?: Partial<FlagsApi>,
+  ): Promise<void> {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideFakeFlagsApi(0, { project }),
+        ...(api ? [fakeFlagsApiWith(api)] : []),
+      ],
     });
     httpTesting = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(OverviewPage);
     host = fixture.nativeElement;
-    // Render without waiting for stability: the health request stays open until a test flushes it.
     fixture.detectChanges();
-  });
+    const request = httpTesting.expectOne('/api/health');
+    if (body === 'down') {
+      request.flush(null, { status: 502, statusText: 'Bad Gateway' });
+    } else {
+      request.flush(body);
+    }
+    await fixture.whenStable();
+  }
 
   afterEach(() => httpTesting.verify());
 
-  it('reads out the API status and uptime', async () => {
-    httpTesting.expectOne('/api/health').flush(health(HealthStatus.Ok, 3 * 3_600 + 12 * 60));
-    await fixture.whenStable();
+  const readout = (label: string) =>
+    [...host.querySelectorAll('.readout')]
+      .find((el) => el.querySelector('dt')?.textContent?.trim() === label)
+      ?.querySelector('dd');
+  const steps = () => [...host.querySelectorAll<HTMLElement>('.step')];
+
+  it('reads out the API status', async () => {
+    await render(FAKE_PROJECT);
 
     expect(readout('API')?.textContent?.trim()).toBe('ok');
     expect(readout('API')?.classList).toContain('text-primary');
-    expect(readout('Uptime')?.textContent?.trim()).toBe('3h 12m');
   });
 
   it('colours a degraded API as a warning', async () => {
-    httpTesting.expectOne('/api/health').flush(health(HealthStatus.Degraded));
-    await fixture.whenStable();
+    await render(FAKE_PROJECT, health(HealthStatus.Degraded));
 
     expect(readout('API')?.classList).toContain('text-accent');
   });
 
   it('reads the API as down when it cannot be reached', async () => {
-    httpTesting.expectOne('/api/health').flush(null, { status: 502, statusText: 'Bad Gateway' });
-    await fixture.whenStable();
+    await render(FAKE_PROJECT, 'down');
 
     expect(readout('API')?.textContent).toContain('Unreachable');
     expect(readout('API')?.classList).toContain('text-danger');
   });
 
-  it('does not make up counts the API cannot give yet', () => {
-    httpTesting.expectOne('/api/health');
+  it("counts the open project's SDK keys, flags and environments", async () => {
+    await render(FAKE_PROJECT);
 
-    expect(readout('Flags')?.textContent).toContain('Not tracked yet');
-    expect(readout('Environments')?.textContent).toContain('Not tracked yet');
+    expect(text(readout('SDK keys'))).toBe('6');
+    expect(text(readout('Flags'))).toBe('6');
+    expect(text(readout('Environments'))).toBe('3');
   });
 
-  it('links each setup step to its section', () => {
-    httpTesting.expectOne('/api/health');
+  it('names the project in its description', async () => {
+    await render(FAKE_PROJECT);
+
+    expect(text(host.querySelector('app-page-header p'))).toContain('How Checkout Web is set up.');
+  });
+
+  it('ticks off every step in a project that is serving apps', async () => {
+    await render(FAKE_PROJECT);
+
+    expect(text(host.querySelector('.setup__count'))).toBe('3 of 3 done');
+    expect(steps().every((step) => step.classList.contains('step--done'))).toBe(true);
+    expect(host.querySelectorAll('.step a')).toHaveLength(0);
+  });
+
+  it('leads a new project to its first flag, then to an SDK key', async () => {
+    await render('mobile-app');
+
+    expect(text(host.querySelector('.setup__count'))).toBe('1 of 3 done');
+    expect(text(steps()[0]?.querySelector('.step__title'))).toBe('Environments are ready');
+    expect(text(steps()[0]?.querySelector('.step__description'))).toBe(
+      'development, staging and production are set up. Add or remove environments any time.',
+    );
+    expect(text(steps()[0]?.querySelector('.step__done'))).toBe('Done');
 
     const links = [...host.querySelectorAll<HTMLAnchorElement>('.step a')];
-
-    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual([
-      ['New environment', '/environments'],
-      ['New flag', '/flags'],
-      ['Create SDK key', '/environments'],
+    expect(links.map((link) => [text(link), link.getAttribute('href')])).toEqual([
+      ['New flag', '/projects/mobile-app/flags'],
+      ['Create SDK key', '/projects/mobile-app/environments'],
     ]);
     expect(links[0]?.classList).toContain('btn--primary');
+    expect(links[1]?.classList).not.toContain('btn--primary');
+  });
+
+  it('asks for an environment first in a project without any', async () => {
+    await render('mobile-app', health(HealthStatus.Ok), { listEnvironments: () => of([]) });
+
+    expect(text(host.querySelector('.setup__count'))).toBe('0 of 3 done');
+    expect(text(steps()[0]?.querySelector('.step__title'))).toBe('Create an environment');
+    const first = steps()[0]?.querySelector('a');
+    expect(text(first)).toBe('New environment');
+    expect(first?.getAttribute('href')).toBe('/projects/mobile-app/environments');
+    expect(first?.classList).toContain('btn--primary');
+  });
+});
+
+describe('listPhrase', () => {
+  it('joins items the way a sentence would', () => {
+    expect(listPhrase([])).toBe('');
+    expect(listPhrase(['a'])).toBe('a');
+    expect(listPhrase(['a', 'b'])).toBe('a and b');
+    expect(listPhrase(['a', 'b', 'c'])).toBe('a, b and c');
   });
 });

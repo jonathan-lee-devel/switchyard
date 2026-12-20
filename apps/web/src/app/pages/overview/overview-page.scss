@@ -111,6 +111,40 @@
   color: var(--color-muted);
 }
 
+.step--done {
+  .step__number {
+    color: var(--color-primary);
+  }
+
+  .step__title {
+    color: var(--color-muted);
+  }
+}
+
+.step__title {
+  font-weight: 700;
+}
+
+.step__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px;
+  font-family: var(--font-label);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.setup__loading {
+  padding-block: 18px;
+  border-top: 2px solid var(--color-line);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
 .step__action {
   display: flex;
   flex-shrink: 0;

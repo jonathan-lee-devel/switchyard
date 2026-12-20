@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { provideFakeFlagsApi } from './fake-flags-api';
 import { FLAGS_API, type FlagsApi } from './flags-api';
 import { FlagsStore, describeError } from './flags-store';
+import { CurrentProject, INITIAL_PROJECT } from '../projects/current-project';
 
 const settle = () => TestBed.inject(ApplicationRef).whenStable();
 
@@ -115,7 +116,12 @@ describe('FlagsStore', () => {
       listEnvironments: () => of([]),
       listFlags: () => throwError(() => new Error('down')),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: FLAGS_API, useValue: failing }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: FLAGS_API, useValue: failing },
+        { provide: INITIAL_PROJECT, useValue: 'web' },
+      ],
+    });
     const store = TestBed.inject(FlagsStore);
 
     await settle();
@@ -123,6 +129,38 @@ describe('FlagsStore', () => {
     expect(store.status()).toBe('error');
     expect(store.loadError()).toBe('down');
     expect(store.flags()).toEqual([] satisfies FlagDto[]);
+  });
+});
+
+describe('FlagsStore across projects', () => {
+  it('loads nothing until a project is open, then loads that project', async () => {
+    TestBed.configureTestingModule({ providers: [provideFakeFlagsApi(0, { project: null })] });
+    const store = TestBed.inject(FlagsStore);
+
+    await settle();
+    expect(store.status()).toBe('loading');
+    await expect(
+      store.create({ key: 'x', name: 'x', description: '', type: 'boolean', enabledIn: [] }),
+    ).rejects.toThrow('Open a project first.');
+
+    TestBed.inject(CurrentProject).open('admin-console');
+    await settle();
+
+    expect(store.status()).toBe('ready');
+    expect(store.environments().map((env) => env.key)).toEqual(['development', 'production']);
+    expect(store.flags()).toEqual([]);
+  });
+
+  it("swaps in another project's flags when it opens", async () => {
+    TestBed.configureTestingModule({ providers: [provideFakeFlagsApi()] });
+    const store = TestBed.inject(FlagsStore);
+    await settle();
+    expect(store.flags().length).toBeGreaterThan(0);
+
+    TestBed.inject(CurrentProject).open('mobile-app');
+    await settle();
+
+    expect(store.flags()).toEqual([]);
   });
 });
 

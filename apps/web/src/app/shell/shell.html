@@ -1,7 +1,7 @@
 <div class="shell" [class.shell--nav-open]="navOpen()">
   <aside id="admin-nav" class="sidebar" aria-label="Admin">
     <div class="brand">
-      <a class="brand__logo" routerLink="/overview" aria-label="Switchyard admin, overview">
+      <a class="brand__logo" routerLink="/" aria-label="Switchyard admin, home">
         <app-pixel-alien class="text-primary" />
         <span class="brand__word">SWITCHYARD</span>
       </a>
@@ -12,14 +12,14 @@
     </div>
 
     <nav class="nav" aria-label="Sections">
-      @for (group of groups; track group.label) {
-        <h2 class="label nav__group">{{ group.label }}</h2>
-        <ul class="nav__list">
-          @for (item of group.items; track item.path) {
+      @if (projectKey(); as project) {
+        <app-project-switcher class="nav__switcher" [section]="projectSection()" />
+        <ul class="nav__list" aria-label="Project">
+          @for (item of projectNav; track item.path) {
             <li>
               <a
                 class="nav__item"
-                [routerLink]="['/', item.path]"
+                [routerLink]="['/projects', project, item.path]"
                 routerLinkActive="nav__item--active"
                 ariaCurrentWhenActive="page"
               >
@@ -28,16 +28,32 @@
               </a>
             </li>
           }
-          @if ($last) {
-            <li>
-              <button type="button" class="nav__item nav__sign-out" (click)="signOut()">
-                <span class="nav__marker" aria-hidden="true"></span>
-                Sign out
-              </button>
-            </li>
-          }
         </ul>
       }
+
+      <h2 class="label nav__group">Instance</h2>
+      <ul class="nav__list">
+        @for (item of instanceNav; track item.path) {
+          <li>
+            <a
+              class="nav__item"
+              [routerLink]="['/', item.path]"
+              routerLinkActive="nav__item--active"
+              [routerLinkActiveOptions]="exactPath"
+              ariaCurrentWhenActive="page"
+            >
+              <span class="nav__marker" aria-hidden="true"></span>
+              {{ item.label }}
+            </a>
+          </li>
+        }
+        <li>
+          <button type="button" class="nav__item nav__sign-out" (click)="signOut()">
+            <span class="nav__marker" aria-hidden="true"></span>
+            Sign out
+          </button>
+        </li>
+      </ul>
     </nav>
 
     <app-instance-status class="sidebar__status" />
@@ -63,11 +79,13 @@
       </button>
 
       <nav class="crumbs" aria-label="Breadcrumb">
-        @if (location(); as here) {
-          <ol class="crumbs__list">
-            <li class="label text-muted">{{ here.group.label }}</li>
-            <li class="label crumbs__current" aria-current="page">{{ here.item.label }}</li>
-          </ol>
+        @if (crumbs(); as trail) {
+          @if (trail.length > 0) {
+            <ol class="crumbs__list">
+              <li class="label text-muted">{{ trail[0] }}</li>
+              <li class="label crumbs__current" aria-current="page">{{ trail[1] }}</li>
+            </ol>
+          }
         }
       </nav>
 

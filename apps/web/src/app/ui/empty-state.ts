@@ -25,7 +25,7 @@ import { PixelAlien } from './pixel-alien';
         <span id="empty-state-soon" class="label text-accent">Coming soon</span>
       }
       <a class="label empty-state__docs" [href]="docsUrl" target="_blank" rel="noopener">
-        Read the docs ↗
+        {{ docsLabel() }} ↗
       </a>
     </div>
   `,
@@ -94,6 +94,8 @@ export class EmptyState {
   readonly actionLabel = input.required<string>();
   /** Whether the action works yet. */
   readonly actionReady = input(false);
+  /** What the docs link says. */
+  readonly docsLabel = input('Read the docs');
   readonly action = output();
 
   protected readonly docsUrl = DOCS_URL;

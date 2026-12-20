@@ -1,8 +1,8 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
-import { FakeFlagsApi, provideFakeFlagsApi } from '../../flags/fake-flags-api';
-import { FLAGS_API, type FlagsApi } from '../../flags/flags-api';
+import { fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';
+import type { FlagsApi } from '../../flags/flags-api';
 import { EnvironmentsPage, flagsOnSummary } from './environments-page';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
@@ -27,7 +27,7 @@ describe('EnvironmentsPage', () => {
       providers: [
         { provide: CLOCK, useValue: () => NOW },
         provideFakeFlagsApi(),
-        ...(api ? [{ provide: FLAGS_API, useFactory: () => withOverrides(api) }] : []),
+        ...(api ? [fakeFlagsApiWith(api)] : []),
       ],
     });
     fixture = TestBed.createComponent(EnvironmentsPage);
@@ -292,20 +292,3 @@ describe('flagsOnSummary', () => {
     expect(flagsOnSummary(1, 3)).toBe('2 off');
   });
 });
-
-function withOverrides(overrides: Partial<FlagsApi>): FlagsApi {
-  const fake = TestBed.inject(FakeFlagsApi);
-  return {
-    listEnvironments: () => fake.listEnvironments(),
-    createEnvironment: (body) => fake.createEnvironment(body),
-    deleteEnvironment: (key) => fake.deleteEnvironment(key),
-    listFlags: () => fake.listFlags(),
-    createFlag: (body) => fake.createFlag(body),
-    updateFlag: (key, body) => fake.updateFlag(key, body),
-    removeFlag: (key, environment) => fake.removeFlag(key, environment),
-    listSdkKeys: (environment) => fake.listSdkKeys(environment),
-    createSdkKey: (environment, body) => fake.createSdkKey(environment, body),
-    revokeSdkKey: (environment, id) => fake.revokeSdkKey(environment, id),
-    ...overrides,
-  };
-}

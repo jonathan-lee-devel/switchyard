@@ -148,15 +148,15 @@ describe('safeReturnUrl', () => {
     '//evil.example',
     '/\\evil.example',
     '/sign-in',
-  ])('goes to the overview for %j', (next) => {
-    expect(safeReturnUrl(next)).toBe('/overview');
+  ])('goes home, to the last project, for %j', (next) => {
+    expect(safeReturnUrl(next)).toBe('/');
   });
 });
 
 describe('signInUrl', () => {
-  it('adds the page to return to, unless it is the overview', () => {
+  it('adds the page to return to, unless it is home', () => {
     expect(signInUrl('/settings')).toBe('/sign-in?next=%2Fsettings');
-    expect(signInUrl('/overview')).toBe('/sign-in');
+    expect(signInUrl('/projects/web/flags')).toBe('/sign-in?next=%2Fprojects%2Fweb%2Fflags');
     expect(signInUrl('/')).toBe('/sign-in');
     expect(signInUrl()).toBe('/sign-in');
   });

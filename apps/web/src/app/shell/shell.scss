@@ -50,6 +50,12 @@
   flex-grow: 1;
   overflow-y: auto;
   padding: 20px 12px;
+
+  // The open switcher's menu is wider than the sidebar and hangs over the page, which a
+  // scrolling nav would clip.
+  &:has(> .switcher--open) {
+    overflow: visible;
+  }
 }
 
 .nav__group {
@@ -61,6 +67,10 @@
   &:not(:first-child) {
     padding-top: 24px;
   }
+}
+
+.nav__switcher {
+  padding-bottom: 14px;
 }
 
 .nav__list {

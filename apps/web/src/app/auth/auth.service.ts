@@ -8,8 +8,8 @@ import { apiErrorMessage } from '../flags/http-flags-api';
 /** Where signed-out visitors land. */
 export const SIGN_IN_PATH = '/sign-in';
 
-/** Where a sign-in goes when it has no page to return to. */
-export const HOME_PATH = '/overview';
+/** Where a sign-in goes when it has no page to return to: the project opened last. */
+export const HOME_PATH = '/';
 
 /**
  * Loads a URL as a new page, which drops everything the admin holds in memory: what a

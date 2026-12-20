@@ -1,9 +1,6 @@
-<app-page-header
-  heading="Overview"
-  description="The state of this Switchyard instance. Flags, environments and SDK keys you create here stream to connected apps over SSE."
-/>
+<app-page-header heading="Overview" [description]="description()" />
 
-<dl class="readouts" aria-label="Instance readouts">
+<dl class="readouts" aria-label="Project readouts">
   @for (readout of readouts(); track readout.label) {
     <div class="readout">
       <dt class="label readout__label">{{ readout.label }}</dt>
@@ -25,23 +22,47 @@
 <section class="setup" aria-labelledby="setup-title">
   <header class="setup__header">
     <h2 id="setup-title" class="setup__title">Get started</h2>
-    <span class="setup__count">{{ steps.length }} steps</span>
+    @if (ready()) {
+      <span class="setup__count">{{ doneCount() }} of {{ steps().length }} done</span>
+    }
   </header>
 
-  <ol class="setup__steps">
-    @for (step of steps; track step.title; let i = $index) {
-      <li class="step">
-        <span class="step__number" aria-hidden="true">0{{ i + 1 }}</span>
-        <div class="step__text">
-          <h3 class="step__title">{{ step.title }}</h3>
-          <p class="step__description">{{ step.description }}</p>
-        </div>
-        <div class="step__action">
-          <a class="btn" [class.btn--primary]="i === 0" [routerLink]="step.path">
-            {{ step.action }}
-          </a>
-        </div>
-      </li>
-    }
-  </ol>
+  @if (ready()) {
+    <ol class="setup__steps">
+      @for (step of steps(); track step.title; let i = $index) {
+        <li class="step" [class.step--done]="step.done">
+          <span class="step__number" aria-hidden="true">0{{ i + 1 }}</span>
+          <div class="step__text">
+            <h3 class="step__title">{{ step.title }}</h3>
+            <p class="step__description">{{ step.description }}</p>
+          </div>
+          <div class="step__action">
+            @if (step.done) {
+              <span class="step__done">
+                <svg
+                  width="14"
+                  height="12"
+                  viewBox="0 0 7 6"
+                  shape-rendering="crispEdges"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 0h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1z"
+                    fill="currentColor"
+                  />
+                </svg>
+                Done
+              </span>
+            } @else {
+              <a class="btn" [class.btn--primary]="i === nextStep()" [routerLink]="step.path">
+                {{ step.action }}
+              </a>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="setup__loading" role="status">Loading…</p>
+  }
 </section>

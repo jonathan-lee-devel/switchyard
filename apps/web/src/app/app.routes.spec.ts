@@ -7,57 +7,121 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { UserDto } from '@switchyard/common';
 import { INITIAL_SESSION, provideSession } from './auth/auth.service';
 import { routes } from './app.routes';
-import { NAV_GROUPS } from './navigation';
-import { provideFakeFlagsApi } from './flags/fake-flags-api';
+import { FAKE_PROJECT, provideFakeFlagsApi } from './flags/fake-flags-api';
+import { INSTANCE_NAV, PROJECT_NAV } from './navigation';
+import { PROJECT_MEMORY } from './projects/current-project';
 
 const ADMIN = { id: 'user-1', email: 'admin@example.com' };
 
-describe('routes', () => {
-  let httpTesting: HttpTestingController;
+/** A `localStorage` stand-in holding `entries`. */
+function memoryStorage(entries: Record<string, string> = {}) {
+  const store = new Map(Object.entries(entries));
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    removeItem: (key: string) => void store.delete(key),
+  };
+}
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter(routes),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        // The flags page loads flags; these specs are about the shell, not that data.
-        provideFakeFlagsApi(),
-        provideSession(ADMIN),
-      ],
-    });
-    httpTesting = TestBed.inject(HttpTestingController);
+function configure({
+  project = FAKE_PROJECT,
+  remembered = {},
+}: { project?: string | null; remembered?: Record<string, string> } = {}) {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter(routes),
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      // The pages load projects, flags and keys; these specs are about routing, not that data.
+      provideFakeFlagsApi(0, { project }),
+      { provide: PROJECT_MEMORY, useValue: memoryStorage(remembered) },
+      provideSession(ADMIN),
+    ],
   });
+}
 
+describe('routes', () => {
   afterEach(() => {
+    const httpTesting = TestBed.inject(HttpTestingController);
     // The shell's sidebar checks the API's health once it renders.
     httpTesting.match('/api/health');
     httpTesting.verify();
   });
 
-  it('opens the overview at the root', async () => {
+  it('opens the project you were in at the root', async () => {
+    configure();
     const harness = await RouterTestingHarness.create();
 
     await harness.navigateByUrl('/');
 
-    expect(TestBed.inject(Router).url).toBe('/overview');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Overview');
+    expect(TestBed.inject(Router).url).toBe(`/projects/${FAKE_PROJECT}/overview`);
+    expect(harness.routeNativeElement?.querySelector('main h1')?.textContent).toContain('Overview');
     expect(TestBed.inject(Title).getTitle()).toBe('Overview · Switchyard Admin');
   });
 
-  it('sends unknown paths to the overview', async () => {
+  it('opens the project remembered from an earlier visit', async () => {
+    configure({ project: null, remembered: { 'switchyard.project': 'mobile-app' } });
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/no-such-page');
+    await harness.navigateByUrl('/');
 
-    expect(TestBed.inject(Router).url).toBe('/overview');
+    expect(TestBed.inject(Router).url).toBe('/projects/mobile-app/overview');
   });
 
-  const items = NAV_GROUPS.flatMap((group) => group.items);
+  it('opens the first project by name when none was opened before', async () => {
+    configure({ project: null });
+    const harness = await RouterTestingHarness.create();
 
-  it.each(items.map((item) => [item.path, item.label]))(
+    await harness.navigateByUrl('/');
+
+    expect(TestBed.inject(Router).url).toBe('/projects/admin-console/overview');
+  });
+
+  it('sends a project that does not exist to the list of projects', async () => {
+    configure();
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/projects/no-such-project/flags');
+
+    expect(TestBed.inject(Router).url).toBe('/projects');
+  });
+
+  it("sends an unknown page in a project to the project's overview", async () => {
+    configure();
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/projects/mobile-app/nowhere');
+
+    expect(TestBed.inject(Router).url).toBe('/projects/mobile-app/overview');
+  });
+
+  it('sends old bookmarks from before projects to the last project', async () => {
+    configure();
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/flags');
+
+    expect(TestBed.inject(Router).url).toBe(`/projects/${FAKE_PROJECT}/overview`);
+  });
+
+  it.each(PROJECT_NAV.map((item) => [item.path, item.label]))(
+    'serves a project\'s %s page with the "%s" heading and page title',
+    async (path, label) => {
+      configure();
+      const harness = await RouterTestingHarness.create();
+
+      await harness.navigateByUrl(`/projects/mobile-app/${path}`);
+
+      expect(TestBed.inject(Router).url).toBe(`/projects/mobile-app/${path}`);
+      expect(harness.routeNativeElement?.querySelector('main h1')?.textContent).toContain(label);
+      expect(TestBed.inject(Title).getTitle()).toBe(`${label} · Switchyard Admin`);
+    },
+  );
+
+  it.each(INSTANCE_NAV.map((item) => [item.path, item.label]))(
     'serves /%s with the "%s" heading and page title',
     async (path, label) => {
+      configure();
       const harness = await RouterTestingHarness.create();
 
       await harness.navigateByUrl(`/${path}`);
@@ -104,9 +168,11 @@ describe('routes when signed out', () => {
   it('sends any other page to the sign-in page, to return there afterwards', async () => {
     const harness = await RouterTestingHarness.create();
 
-    await harness.navigateByUrl('/flags?env=staging');
+    await harness.navigateByUrl('/projects/web/flags?env=staging');
 
-    expect(TestBed.inject(Router).url).toBe('/sign-in?next=%2Fflags%3Fenv%3Dstaging');
+    expect(TestBed.inject(Router).url).toBe(
+      '/sign-in?next=%2Fprojects%2Fweb%2Fflags%3Fenv%3Dstaging',
+    );
   });
 });
 
@@ -118,6 +184,7 @@ describe('routes before the session is known', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideFakeFlagsApi(),
+        { provide: PROJECT_MEMORY, useValue: memoryStorage() },
         { provide: INITIAL_SESSION, useValue: undefined },
       ],
     });
@@ -127,27 +194,19 @@ describe('routes before the session is known', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create();
 
-    const navigation = harness.navigateByUrl('/overview');
+    const navigation = harness.navigateByUrl('/projects');
     // The guard asks once the router gets to it.
     const me = await vi.waitFor(() => httpTesting.expectOne('/api/auth/me'));
     me.flush({ id: 'user-1', email: 'admin@example.com' } satisfies UserDto);
     await navigation;
 
-    expect(TestBed.inject(Router).url).toBe('/overview');
+    expect(TestBed.inject(Router).url).toBe('/projects');
   });
 });
 
 describe('the sign-in page when signed in', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter(routes),
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideFakeFlagsApi(),
-        provideSession(ADMIN),
-      ],
-    });
+    configure();
   });
 
   it('sends you on to the page you were going to', async () => {

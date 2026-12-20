@@ -8,6 +8,7 @@ import type {
   UpdateFlagDto,
 } from '@switchyard/common';
 import { type Observable, firstValueFrom } from 'rxjs';
+import { CurrentProject } from '../projects/current-project';
 import { removeEnvironment } from './flag-serving';
 import { FLAGS_API } from './flags-api';
 
@@ -21,18 +22,25 @@ export function describeError(error: unknown): string {
 }
 
 /**
- * Flags and environments as signals, shared by every flags screen. Changes go through
- * the API and replace the flag here with what it answers, so the list stays the API's.
+ * The open project's flags and environments as signals, shared by every screen in a
+ * project. They load again when another project opens. Changes go through the API and
+ * replace the flag here with what it answers, so the list stays the API's.
  */
 @Injectable({ providedIn: 'root' })
 export class FlagsStore {
   private readonly api = inject(FLAGS_API);
   private readonly pendingTasks = inject(PendingTasks);
+  private readonly project = inject(CurrentProject).key;
 
+  // With no project open, the params are undefined and nothing loads.
   private readonly environmentsResource = rxResource({
-    stream: () => this.api.listEnvironments(),
+    params: () => this.project() ?? undefined,
+    stream: ({ params: project }) => this.api.listEnvironments(project),
   });
-  private readonly flagsResource = rxResource({ stream: () => this.api.listFlags() });
+  private readonly flagsResource = rxResource({
+    params: () => this.project() ?? undefined,
+    stream: ({ params: project }) => this.api.listFlags(project),
+  });
 
   // value() throws in the error state, so ask hasValue() first.
   readonly environments = computed((): readonly EnvironmentDto[] =>
@@ -63,13 +71,13 @@ export class FlagsStore {
   }
 
   async create(body: CreateFlagDto): Promise<FlagDto> {
-    const flag = await this.request(this.api.createFlag(body));
+    const flag = await this.request(this.api.createFlag(this.openProject(), body));
     this.flagsResource.update((flags) => [...(flags ?? []), flag]);
     return flag;
   }
 
   async update(key: string, body: UpdateFlagDto): Promise<FlagDto> {
-    const flag = await this.request(this.api.updateFlag(key, body));
+    const flag = await this.request(this.api.updateFlag(this.openProject(), key, body));
     this.flagsResource.update((flags) =>
       (flags ?? []).map((candidate) => (candidate.key === key ? flag : candidate)),
     );
@@ -78,7 +86,7 @@ export class FlagsStore {
 
   /** Takes a flag out of one environment. The API deletes it once no environment has it. */
   async removeFlag(key: string, environment: string): Promise<void> {
-    await this.request(this.api.removeFlag(key, environment));
+    await this.request(this.api.removeFlag(this.openProject(), key, environment));
     this.flagsResource.update((flags) => removeEnvironment(flags ?? [], environment, key));
   }
 
@@ -87,7 +95,7 @@ export class FlagsStore {
    * asked to.
    */
   async createEnvironment(body: CreateEnvironmentDto): Promise<EnvironmentDto> {
-    const environment = await this.request(this.api.createEnvironment(body));
+    const environment = await this.request(this.api.createEnvironment(this.openProject(), body));
     this.environmentsResource.update((environments) => [...(environments ?? []), environment]);
     this.flagsResource.reload();
     return environment;
@@ -95,11 +103,20 @@ export class FlagsStore {
 
   /** Deletes an environment, every flag's state in it and the flags in no other. */
   async deleteEnvironment(key: string): Promise<void> {
-    await this.request(this.api.deleteEnvironment(key));
+    await this.request(this.api.deleteEnvironment(this.openProject(), key));
     this.environmentsResource.update((environments) =>
       (environments ?? []).filter((env) => env.key !== key),
     );
     this.flagsResource.update((flags) => removeEnvironment(flags ?? [], key));
+  }
+
+  /** The open project's key. Changes happen in a project, so one must be open. */
+  private openProject(): string {
+    const project = this.project();
+    if (!project) {
+      throw new Error('Open a project first.');
+    }
+    return project;
   }
 
   /** Awaits one answer, holding the app unstable meanwhile so tests and SSR wait for it. */
