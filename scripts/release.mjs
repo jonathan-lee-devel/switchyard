@@ -6,7 +6,7 @@
 // in $CHANGESETS_OUTPUT for the Changesets action to push it and create a GitHub release.
 //
 // `pnpm release --dry-run` packs and checks everything, and publishes nothing.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -42,6 +42,30 @@ function isPublished(name, version) {
   }
 }
 
+/**
+ * Runs `npm publish`. False if npm turns out to have the version already: for a minute or
+ * so after a publish, `npm view` can still answer 404 for it.
+ */
+function publish(args, name, version) {
+  // In Actions, npm's errors are read as well as shown. Elsewhere npm keeps the terminal,
+  // which it needs to ask for two-factor authentication.
+  const { status, stderr, error } = spawnSync('npm', args, {
+    stdio: ['inherit', 'inherit', inCi ? 'pipe' : 'inherit'],
+    encoding: 'utf8',
+  });
+  process.stderr.write(stderr ?? '');
+  if (status === 0) {
+    return true;
+  }
+  if (
+    /cannot publish over the previously published versions/i.test(stderr ?? '') ||
+    isPublished(name, version)
+  ) {
+    return false;
+  }
+  throw error ?? new Error(`npm publish failed for ${name}@${version} (exit code ${status}).`);
+}
+
 function tagExists(tag) {
   try {
     execFileSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tag}`], {
@@ -63,6 +87,7 @@ for (const { dir, manifest } of publicPackages()) {
   }
 
   const destination = mkdtempSync(join(tmpdir(), 'switchyard-release-'));
+  let published;
   try {
     execFileSync('pnpm', ['pack', '--pack-destination', destination], { cwd: dir, stdio: 'pipe' });
     const tarball = readdirSync(destination).find((file) => file.endsWith('.tgz'));
@@ -78,9 +103,13 @@ for (const { dir, manifest } of publicPackages()) {
       args.push('--dry-run');
     }
     console.log(`${dryRun ? 'Would publish' : 'Publishing'} ${tag}`);
-    execFileSync('npm', args, { stdio: 'inherit' });
+    published = publish(args, name, version);
   } finally {
     rmSync(destination, { recursive: true, force: true });
+  }
+  if (!published) {
+    console.log(`${tag} is on npm already.`);
+    continue;
   }
   released += 1;
   if (dryRun) {
