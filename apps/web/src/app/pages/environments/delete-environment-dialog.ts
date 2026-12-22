@@ -1,6 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { EnvironmentDto } from '@switchyard/common';
+import type { EnvironmentDto } from '@jdevel/switchyard-common';
 import { Modal } from '../../ui/modal';
 import { DialogForm } from '../flags/dialogs/dialog-form';
 import { DialogHint } from '../flags/dialogs/dialog-parts';

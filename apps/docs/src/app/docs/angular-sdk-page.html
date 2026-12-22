@@ -34,7 +34,7 @@
 
   <main class="content">
     <header class="page-header">
-      <p class="eyebrow">DOCS · @SWITCHYARD/ANGULAR</p>
+      <p class="eyebrow">DOCS · @JDEVEL/SWITCHYARD-ANGULAR-CLIENT-SDK</p>
       <h1 class="display page-header__title">ANGULAR SDK</h1>
       <p class="lede">
         Each flag is an Angular signal, and your Switchyard server keeps it current over server-sent
@@ -50,7 +50,8 @@
       </h2>
       <div class="terminal">
         <code class="terminal__command"
-          ><span class="text-primary">$</span> npm install &#64;switchyard/angular</code
+          ><span class="text-primary">$</span> npm install
+          &#64;jdevel/switchyard-angular-client-sdk</code
         >
       </div>
       <ul class="needs">
@@ -252,8 +253,8 @@
         The SDK opens <code>GET /api/sdk/v1/stream</code> with the SDK key in the
         <code>Authorization</code> header and never sends cookies. The stream starts with every flag
         in the key's environment, then sends each change as it happens. The SDK evaluates flags
-        itself, with the rules in <code>&#64;switchyard/common</code>, and reconnects with backoff
-        after a dropped connection, getting a fresh snapshot each time.
+        itself, with the rules in <code>&#64;jdevel/switchyard-common</code>, and reconnects with
+        backoff after a dropped connection, getting a fresh snapshot each time.
       </p>
       <aside class="callout">
         <span class="label callout__label">NOTE</span>

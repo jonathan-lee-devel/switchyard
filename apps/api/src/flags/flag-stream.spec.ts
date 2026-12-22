@@ -1,6 +1,6 @@
 import type { MessageEvent } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import type { FlagDto, FlagSnapshotDto } from '@switchyard/common';
+import type { FlagDto, FlagSnapshotDto } from '@jdevel/switchyard-common';
 import { type Observable, Subject } from 'rxjs';
 import { type EnvironmentRef, EnvironmentsService } from '../environments/environments.service.js';
 import { ProjectsService } from '../projects/projects.service.js';

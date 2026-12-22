@@ -1,6 +1,6 @@
 import { Component, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { EnvironmentDto, FlagDto } from '@switchyard/common';
+import type { EnvironmentDto, FlagDto } from '@jdevel/switchyard-common';
 import { USER_ATTRIBUTES } from '../../../flags/flag-serving';
 import { Field } from '../../../ui/field';
 

@@ -1,4 +1,4 @@
-import type { FlagConfigDto, FlagRemovedDto, FlagSnapshotDto } from '@switchyard/common';
+import type { FlagConfigDto, FlagRemovedDto, FlagSnapshotDto } from '@jdevel/switchyard-common';
 
 // Checks on what the stream sends, before the SDK trusts it. They check the fields the
 // SDK reads, not every rule the API keeps, so an event a later API extends still passes.

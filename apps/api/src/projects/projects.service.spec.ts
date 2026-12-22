@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { DEFAULT_ENVIRONMENTS, type ProjectDto } from '@switchyard/common';
+import { DEFAULT_ENVIRONMENTS, type ProjectDto } from '@jdevel/switchyard-common';
 import { eq } from 'drizzle-orm';
 import { createTestDatabase } from '../../test/test-database.js';
 import type { Database } from '../database/database.js';

@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
+import { HealthStatus, type HealthResponseDto } from '@jdevel/switchyard-common';
 import { createTestApp } from './test-app.js';
 
 describe('API (e2e)', () => {

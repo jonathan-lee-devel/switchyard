@@ -1,7 +1,7 @@
-import type { Switchyard } from '@switchyard/angular';
+import type { Switchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 // Typed flags, declared against the published package as an app would.
-declare module '@switchyard/angular' {
+declare module '@jdevel/switchyard-angular-client-sdk' {
   interface SwitchyardFlags {
     'dark-mode': boolean;
     'cta-copy': 'control' | 'ship-it';

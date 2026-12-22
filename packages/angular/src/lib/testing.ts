@@ -5,7 +5,7 @@ import {
   type FlagSnapshotDto,
   FlagType,
   type FlagValue,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { SWITCHYARD_CONFIG } from './config';
 import { type FlagSource, SWITCHYARD_SOURCE } from './flag-source';
 import type { FlagStreamHandlers, SwitchyardStatus } from './flag-stream';

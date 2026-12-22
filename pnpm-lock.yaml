@@ -272,6 +272,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@jdevel/switchyard-common':
+        specifier: workspace:*
+        version: link:../../packages/common
       '@nestjs/authentication':
         specifier: ^1.0.0
         version: 1.0.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -290,9 +293,6 @@ importers:
       '@nestjs/throttler':
         specifier: ^6.8.0
         version: 6.8.0(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
-      '@switchyard/common':
-        specifier: workspace:*
-        version: link:../../packages/common
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
@@ -372,7 +372,7 @@ importers:
       '@angular/router':
         specifier: 'catalog:'
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@switchyard/common':
+      '@jdevel/switchyard-common':
         specifier: workspace:*
         version: link:../../packages/common
       rxjs:
@@ -430,7 +430,7 @@ importers:
       '@angular/router':
         specifier: 'catalog:'
         version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2)
-      '@switchyard/common':
+      '@jdevel/switchyard-common':
         specifier: workspace:*
         version: link:../../packages/common
       rxjs:
@@ -470,7 +470,7 @@ importers:
 
   packages/angular:
     dependencies:
-      '@switchyard/common':
+      '@jdevel/switchyard-common':
         specifier: workspace:^
         version: link:../common
       tslib:

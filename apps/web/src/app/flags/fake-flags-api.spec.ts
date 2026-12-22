@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SDK_KEY_PATTERN } from '@switchyard/common';
+import { SDK_KEY_PATTERN } from '@jdevel/switchyard-common';
 import { firstValueFrom } from 'rxjs';
 import { CLOCK } from '../clock';
 import { FAKE_API_LATENCY_MS, FAKE_PROJECT, FakeFlagsApi } from './fake-flags-api';

@@ -5,7 +5,7 @@ import {
   type RolloutStrategyDto,
   onValue,
   rolloutProgress,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import {
   type RolloutStepStatus,
   type Tone,

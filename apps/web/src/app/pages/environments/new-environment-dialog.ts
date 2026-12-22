@@ -1,6 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ENVIRONMENT_KEY_PATTERN } from '@switchyard/common';
+import { ENVIRONMENT_KEY_PATTERN } from '@jdevel/switchyard-common';
 import { toFlagKey } from '../../flags/flag-serving';
 import { Field } from '../../ui/field';
 import { Modal } from '../../ui/modal';

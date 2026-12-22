@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { type CreateSdkKeyDto, SDK_KEY_PREFIX, type SdkKeyDto } from '@switchyard/common';
+import { type CreateSdkKeyDto, SDK_KEY_PREFIX, type SdkKeyDto } from '@jdevel/switchyard-common';
 import { and, asc, eq, isNull, lt, or } from 'drizzle-orm';
 import { type Observable, Subject, defer, filter, map, merge, take } from 'rxjs';
 import type { Database } from '../database/database.js';

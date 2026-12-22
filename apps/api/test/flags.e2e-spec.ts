@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import type { CreateFlagDto, EnvironmentDto, FlagDto } from '@switchyard/common';
+import type { CreateFlagDto, EnvironmentDto, FlagDto } from '@jdevel/switchyard-common';
 import { createProject, createTestApp, signIn } from './test-app.js';
 
 const darkMode: CreateFlagDto = {

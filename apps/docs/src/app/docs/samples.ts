@@ -1,7 +1,7 @@
 // The docs page's code samples. They follow packages/angular/README.md, which is
 // checked against the SDK.
 
-export const APP_CONFIG = `import { provideSwitchyard } from '@switchyard/angular';
+export const APP_CONFIG = `import { provideSwitchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -32,7 +32,7 @@ export class Checkout {
     this.cta() === 'ship-it' ? 'Ship it' : 'Continue');
 }`;
 
-export const TYPED_FLAGS = `declare module '@switchyard/angular' {
+export const TYPED_FLAGS = `declare module '@jdevel/switchyard-angular-client-sdk' {
   interface SwitchyardFlags {
     'new-checkout-flow': boolean;
     'cta-copy': 'control' | 'ship-it';

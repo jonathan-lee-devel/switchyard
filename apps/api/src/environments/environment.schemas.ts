@@ -1,8 +1,8 @@
-import { type CreateEnvironmentDto, ENVIRONMENT_KEY_PATTERN } from '@switchyard/common';
+import { type CreateEnvironmentDto, ENVIRONMENT_KEY_PATTERN } from '@jdevel/switchyard-common';
 import { z } from 'zod';
 
 // Request schemas for the environments endpoints, kept in step with the DTOs in
-// @switchyard/common by `satisfies`.
+// @jdevel/switchyard-common by `satisfies`.
 
 /** An existing environment's key, as a path or body names it. */
 export const environmentKeySchema = z.string().trim().min(1).max(64);

@@ -4,7 +4,7 @@ import {
   type SessionRecord,
   SessionCookieProvider,
 } from '@nestjs/authentication';
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 
 /** Signs requests in from the admin portal's session cookie. */
 @Injectable()

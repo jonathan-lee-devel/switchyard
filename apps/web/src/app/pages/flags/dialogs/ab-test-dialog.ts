@@ -1,6 +1,6 @@
 import { Component, computed, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { type AbTestStrategyDto, type FlagValue, FlagType } from '@switchyard/common';
+import { type AbTestStrategyDto, type FlagValue, FlagType } from '@jdevel/switchyard-common';
 import { evenWeights, formatValue, totalWeight, variantColor } from '../../../flags/flag-serving';
 import { shortDuration } from '../../../flags/time';
 import { Meter, type MeterSegment } from '../../../ui/meter';

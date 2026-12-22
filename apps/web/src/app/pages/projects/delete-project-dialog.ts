@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ProjectDto } from '@switchyard/common';
+import type { ProjectDto } from '@jdevel/switchyard-common';
 import { ProjectsStore } from '../../projects/projects-store';
 import { Modal } from '../../ui/modal';
 import { DialogForm } from '../flags/dialogs/dialog-form';

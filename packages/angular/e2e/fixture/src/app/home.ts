@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Switchyard } from '@switchyard/angular';
+import { Switchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 @Component({
   selector: 'app-home',

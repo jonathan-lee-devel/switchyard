@@ -5,7 +5,7 @@ import {
   provideAppInitializer,
   provideEnvironmentInitializer,
 } from '@angular/core';
-import { SDK_KEY_PATTERN, SDK_KEY_PREFIX } from '@switchyard/common';
+import { SDK_KEY_PATTERN, SDK_KEY_PREFIX } from '@jdevel/switchyard-common';
 import { SWITCHYARD_CONFIG, type SwitchyardConfig } from './config';
 import { SWITCHYARD_SOURCE, streamSource } from './flag-source';
 import { Switchyard } from './switchyard';

@@ -1,4 +1,4 @@
-import type { FlagConfigDto, FlagRemovedDto, FlagSnapshotDto } from '@switchyard/common';
+import type { FlagConfigDto, FlagRemovedDto, FlagSnapshotDto } from '@jdevel/switchyard-common';
 import { FakeServer, FakeTimers, flagConfig, settle, snapshot } from '../test-helpers/fakes';
 import { FlagStream, IDLE_TIMEOUT_MS, type SwitchyardStatus, retryAfter } from './flag-stream';
 

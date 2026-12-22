@@ -1,6 +1,6 @@
 import { ApplicationInitStatus, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { FlagConfigDto } from '@switchyard/common';
+import type { FlagConfigDto } from '@jdevel/switchyard-common';
 import type { MockInstance } from 'vitest';
 import { FakeServer, FakeTimers, flagConfig, settle, snapshot } from '../test-helpers/fakes';
 import { provideSwitchyard } from './provide-switchyard';

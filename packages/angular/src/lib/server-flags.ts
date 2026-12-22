@@ -1,4 +1,4 @@
-import { type FlagSnapshotDto, SDK_FLAGS_PATH } from '@switchyard/common';
+import { type FlagSnapshotDto, SDK_FLAGS_PATH } from '@jdevel/switchyard-common';
 import type { Timers } from './flag-stream';
 import { isFlagSnapshot } from './payloads';
 

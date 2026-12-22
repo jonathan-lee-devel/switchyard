@@ -1,5 +1,5 @@
 {
-  "name": "@switchyard/docs",
+  "name": "@jdevel/switchyard-docs",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -23,7 +23,7 @@
     "@angular/forms": "catalog:",
     "@angular/platform-browser": "catalog:",
     "@angular/router": "catalog:",
-    "@switchyard/common": "workspace:*",
+    "@jdevel/switchyard-common": "workspace:*",
     "rxjs": "catalog:",
     "tslib": "catalog:"
   },

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { FlagConfigDto, FlagSnapshotDto } from '@switchyard/common';
+import type { FlagConfigDto, FlagSnapshotDto } from '@jdevel/switchyard-common';
 
 /**
  * The flags of the SDK key's environment as a signal, as the stream reports them. A

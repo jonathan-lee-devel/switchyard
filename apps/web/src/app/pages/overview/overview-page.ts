@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HealthStatus } from '@switchyard/common';
+import { HealthStatus } from '@jdevel/switchyard-common';
 import { FlagsStore } from '../../flags/flags-store';
 import { InstanceHealthService } from '../../health/instance-health';
 import { projectPageUrl } from '../../navigation';

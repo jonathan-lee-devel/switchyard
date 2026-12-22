@@ -1,4 +1,5 @@
-# Releases @switchyard/common and @switchyard/angular from main with Changesets.
+# Releases @jdevel/switchyard-common and @jdevel/switchyard-angular-client-sdk from main
+# with Changesets.
 #
 # - While changesets are pending, it opens or updates a "Version packages" pull request
 #   that bumps versions and writes the changelogs (`pnpm version-packages`).

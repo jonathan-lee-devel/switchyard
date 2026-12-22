@@ -5,11 +5,11 @@ import {
   FlagType,
   TargetingOperator,
   type UpdateFlagDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { z } from 'zod';
 
 // Request schemas for the flags endpoints. `satisfies` keeps each one in step with
-// the DTO in @switchyard/common that the admin sends.
+// the DTO in @jdevel/switchyard-common that the admin sends.
 
 export const flagKeySchema = z
   .string()

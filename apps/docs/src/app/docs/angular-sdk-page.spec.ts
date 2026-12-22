@@ -60,7 +60,9 @@ describe('AngularSdkPage', () => {
   });
 
   it('shows the install command and highlighted samples', () => {
-    expect(text(host.querySelector('.terminal'))).toBe('$ npm install @switchyard/angular');
+    expect(text(host.querySelector('.terminal'))).toBe(
+      '$ npm install @jdevel/switchyard-angular-client-sdk',
+    );
     const quickStart = host.querySelector('#quick-start');
     const files = [...(quickStart?.querySelectorAll('.code-panel__file') ?? [])].map((el) =>
       text(el),

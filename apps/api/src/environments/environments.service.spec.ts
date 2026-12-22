@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import type { CreateEnvironmentDto } from '@switchyard/common';
+import type { CreateEnvironmentDto } from '@jdevel/switchyard-common';
 import { createTestDatabase } from '../../test/test-database.js';
 import { FlagEvents } from '../flags/flag-events.js';
 import { FlagsService } from '../flags/flags.service.js';

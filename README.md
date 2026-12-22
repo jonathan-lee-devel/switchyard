@@ -45,7 +45,7 @@ An app connects with an **SDK key**, `sysdk_<id>_<secret>`, which belongs to one
 - `GET /api/sdk/v1/flags` answers a `FlagSnapshotDto`: every flag's config in the key's environment, for an app to start with. The project and environment come from the key, never the URL.
 - `GET /api/sdk/v1/stream` sends server-sent events. It opens with a `snapshot` event holding the same, sends a `flag` event with a flag's new config each time one changes, and a keep-alive comment every 25 seconds. A client that reconnects gets a fresh snapshot. Revoking the key or deleting its environment or project ends the stream, and a reconnect then answers 401.
 
-Any site may call these routes (CORS), and each address may make 600 requests a minute to each. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@switchyard/common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone with the key can see them.
+Any site may call these routes (CORS), and each address may make 600 requests a minute to each. The event shapes are `FlagSnapshotDto` and `FlagConfigDto` in `@jdevel/switchyard-common`. A config carries what an app needs to evaluate the flag, targeting rules included, so anyone with the key can see them.
 
 To try it, sign in as the admin from `apps/api/.env`, create a project and issue a key:
 
@@ -79,12 +79,12 @@ The docs site uses one dark, retro arcade theme throughout. On small screens the
 
 Turborepo monorepo managed with pnpm workspaces.
 
-| Path              | Package              | What it is                                                       |
-| ----------------- | -------------------- | ---------------------------------------------------------------- |
-| `apps/web`        | `@switchyard/web`    | Angular 22 admin portal for a self-hosted instance (port 4200)   |
-| `apps/docs`       | `@switchyard/docs`   | Angular 22 docs site, with the landing page at `/` (port 4300)   |
-| `apps/api`        | `@switchyard/api`    | NestJS 12 HTTP API (port 3000, all routes under `/api`)          |
-| `packages/common` | `@switchyard/common` | Shared request/response DTOs and domain types, used by every app |
+| Path              | Package                     | What it is                                                       |
+| ----------------- | --------------------------- | ---------------------------------------------------------------- |
+| `apps/web`        | `@jdevel/switchyard-web`    | Angular 22 admin portal for a self-hosted instance (port 4200)   |
+| `apps/docs`       | `@jdevel/switchyard-docs`   | Angular 22 docs site, with the landing page at `/` (port 4300)   |
+| `apps/api`        | `@jdevel/switchyard-api`    | NestJS 12 HTTP API (port 3000, all routes under `/api`)          |
+| `packages/common` | `@jdevel/switchyard-common` | Shared request/response DTOs and domain types, used by every app |
 
 ## Requirements
 
@@ -101,14 +101,14 @@ pnpm dev
 
 The API needs Postgres. Before it starts, `pnpm dev` runs the one in `docker-compose.yml` (on localhost:5432), so have Docker running. Without `DATABASE_URL` the API uses that database in development. To use another Postgres, copy `apps/api/.env.example` to `apps/api/.env` and change `DATABASE_URL`; `pnpm dev` then leaves Docker alone. In production (`NODE_ENV=production`, as in the API image) `DATABASE_URL` is required.
 
-`pnpm dev` builds `@switchyard/common` once, then runs these side by side:
+`pnpm dev` builds `@jdevel/switchyard-common` once, then runs these side by side:
 
 - `tsc --watch` for `packages/common`
 - `nest start --watch` for the API on http://localhost:3000
 - `ng serve` for the admin portal on http://localhost:4200
 - `ng serve` for the docs site on http://localhost:4300
 
-The API applies pending database migrations when it starts, so a fresh database needs no setup step. After changing `apps/api/src/database/schema.ts`, run `pnpm --filter @switchyard/api db:generate` to write the migration into `apps/api/drizzle`, and commit it. The unit and e2e tests run against PGlite, an in-process Postgres, so they need no database.
+The API applies pending database migrations when it starts, so a fresh database needs no setup step. After changing `apps/api/src/database/schema.ts`, run `pnpm --filter @jdevel/switchyard-api db:generate` to write the migration into `apps/api/drizzle`, and commit it. The unit and e2e tests run against PGlite, an in-process Postgres, so they need no database.
 
 Both Angular dev servers proxy `/api/*` to the API (each app's `proxy.conf.json`), so the apps call relative URLs such as `/api/health` and need no CORS setup in development.
 
@@ -129,7 +129,7 @@ Run from the repo root. Turborepo runs the task in every package that defines it
 | `pnpm check`     | Everything CI should run: format check, lint, typecheck, unit and e2e tests |
 | `pnpm clean`     | Remove build output and caches                                              |
 
-To target one package: `pnpm turbo run build --filter=@switchyard/api`, or `pnpm --filter @switchyard/web <script>`.
+To target one package: `pnpm turbo run build --filter=@jdevel/switchyard-api`, or `pnpm --filter @jdevel/switchyard-web <script>`.
 
 ## Project standards
 
@@ -151,14 +151,14 @@ It uses the docs site's tokens and fonts more quietly: the pixel font only for t
 ## Adding dependencies
 
 ```sh
-pnpm --filter @switchyard/api add @nestjs/config
-pnpm --filter @switchyard/web add some-lib   # admin portal
-pnpm --filter @switchyard/docs add some-lib  # docs site
+pnpm --filter @jdevel/switchyard-api add @nestjs/config
+pnpm --filter @jdevel/switchyard-web add some-lib   # admin portal
+pnpm --filter @jdevel/switchyard-docs add some-lib  # docs site
 ```
 
 Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Prettier and others) are pinned once in the `catalog:` block of `pnpm-workspace.yaml`; reference them as `"catalog:"` in a package's `package.json`.
 
-## The shared `@switchyard/common` package
+## The shared `@jdevel/switchyard-common` package
 
 `packages/common` holds the contract between web and API: TypeScript interfaces for request and response bodies, plus small framework-free helpers and `as const` value sets. It has no runtime dependencies, so it is safe to bundle into the browser.
 
@@ -171,7 +171,7 @@ Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Pretti
 
 ## Deploying with Docker
 
-Each app has its own image, built with the repository root as the context so it can include `@switchyard/common`:
+Each app has its own image, built with the repository root as the context so it can include `@jdevel/switchyard-common`:
 
 ```sh
 docker build -f apps/api/Dockerfile -t switchyard-api .

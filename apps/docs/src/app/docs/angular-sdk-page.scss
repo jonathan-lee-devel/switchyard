@@ -494,8 +494,11 @@
     line-height: 22px;
   }
 
+  // The command wraps rather than widen the page.
   .terminal__command {
     font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .needs__item {

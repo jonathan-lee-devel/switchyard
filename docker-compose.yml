@@ -1,4 +1,4 @@
-# Local Postgres for the API: `pnpm --filter @switchyard/api db:up`, then set
+# Local Postgres for the API: `pnpm --filter @jdevel/switchyard-api db:up`, then set
 # DATABASE_URL as in apps/api/.env.example. The API migrates it on startup.
 services:
   postgres:

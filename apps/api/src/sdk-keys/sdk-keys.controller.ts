@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import type { CreateSdkKeyDto, SdkKeyDto } from '@switchyard/common';
+import type { CreateSdkKeyDto, SdkKeyDto } from '@jdevel/switchyard-common';
 import { environmentKeySchema } from '../environments/environment.schemas.js';
 import { ProjectKey } from '../projects/project.schemas.js';
 import { createSdkKeySchema, sdkKeyIdSchema } from './sdk-key.schemas.js';

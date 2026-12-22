@@ -1,8 +1,8 @@
 # Releasing to npm
 
-`@switchyard/common` and `@switchyard/angular` are published to npm from this repository
-with [Changesets](https://github.com/changesets/changesets). They are released together,
-always at the same version.
+`@jdevel/switchyard-common` and `@jdevel/switchyard-angular-client-sdk` are published to
+npm from this repository with [Changesets](https://github.com/changesets/changesets). They
+are released together, always at the same version.
 
 ## Day to day
 
@@ -15,8 +15,8 @@ always at the same version.
    updates a pull request called "Version packages" that bumps the versions and writes
    `CHANGELOG.md` from the pending changesets.
 3. **Merge "Version packages" to release.** The workflow runs `pnpm check`, then publishes
-   each version npm doesn't have yet, tags it (`@switchyard/angular@0.2.0`) and creates a
-   GitHub release.
+   each version npm doesn't have yet, tags it
+   (`@jdevel/switchyard-angular-client-sdk@0.2.0`) and creates a GitHub release.
 
 To see what a release would publish without publishing anything:
 `pnpm release --dry-run`.
@@ -27,8 +27,9 @@ To see what a release would publish without publishing anything:
 ## How publishing works
 
 `pnpm release` builds the packages, then runs `scripts/release.mjs`. For each package
-whose version isn't on npm, pnpm packs it (from `dist/` for `@switchyard/angular`, with
-`workspace:` and `catalog:` versions replaced) and npm publishes the tarball. In GitHub
+whose version isn't on npm, pnpm packs it (from `dist/` for
+`@jdevel/switchyard-angular-client-sdk`, with `workspace:` and `catalog:` versions
+replaced) and npm publishes the tarball. In GitHub
 Actions, npm signs in with [trusted publishing](https://docs.npmjs.com/trusted-publishers)
 (OIDC), so no npm token is stored anywhere, and attaches provenance to each version.
 
@@ -37,10 +38,8 @@ Actions, npm signs in with [trusted publishing](https://docs.npmjs.com/trusted-p
 Trusted publishing can only be set up for a package that already exists, so the first
 version is published by hand.
 
-1. **Own the npm scope.** Create the `switchyard` organization on
-   [npmjs.com](https://www.npmjs.com/org/create) (free for public packages). If the scope
-   is taken, the packages need another one: rename them in `package.json`, the code and
-   these docs.
+1. **Use the account that owns the npm scope.** `@jdevel` is the scope of the npm user
+   `jdevel`, so there is no organization to create: publish signed in as that user.
 2. **Let Actions open pull requests.** In the repository's Settings → Actions → General,
    turn on "Allow GitHub Actions to create and approve pull requests".
 3. **Publish the first version from your machine**, before pushing the version bump:

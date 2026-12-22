@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { EnvironmentDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import type { EnvironmentDto, FlagDto, UpdateFlagDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import {
   STRATEGY_LABELS,

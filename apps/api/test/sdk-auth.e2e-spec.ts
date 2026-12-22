@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import type { SdkKeyDto } from '@switchyard/common';
+import type { SdkKeyDto } from '@jdevel/switchyard-common';
 import type { SdkClient } from '../src/sdk-keys/sdk-key-auth.js';
 import { CurrentSdkClient, SdkRoute } from '../src/sdk-keys/sdk-route.js';
 import { createProject, createTestApp, signIn } from './test-app.js';

@@ -70,7 +70,7 @@
             "proxyConfig": "proxy.conf.json",
             "port": 4300,
             "prebundle": {
-              "exclude": ["@switchyard/common"]
+              "exclude": ["@jdevel/switchyard-common"]
             }
           }
         },

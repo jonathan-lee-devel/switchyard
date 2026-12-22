@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { HealthStatus } from '@switchyard/common';
+import { HealthStatus } from '@jdevel/switchyard-common';
 import { HealthController } from './health.controller.js';
 import { HealthService } from './health.service.js';
 

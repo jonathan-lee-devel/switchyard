@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { FlagDto } from '@switchyard/common';
+import type { FlagDto } from '@jdevel/switchyard-common';
 import { type Observable, Subject } from 'rxjs';
 
 /** A flag taken out of one of its project's environments. */

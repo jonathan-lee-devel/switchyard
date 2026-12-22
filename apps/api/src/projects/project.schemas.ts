@@ -3,11 +3,11 @@ import {
   type CreateProjectDto,
   PROJECT_KEY_PATTERN,
   type UpdateProjectDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { z } from 'zod';
 
 // Request schemas for the projects endpoints, kept in step with the DTOs in
-// @switchyard/common by `satisfies`.
+// @jdevel/switchyard-common by `satisfies`.
 
 /** An existing project's key, as a path names it. */
 export const projectKeySchema = z.string().trim().min(1).max(64);

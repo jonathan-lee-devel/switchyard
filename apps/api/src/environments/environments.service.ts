@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { CreateEnvironmentDto, EnvironmentDto } from '@switchyard/common';
+import type { CreateEnvironmentDto, EnvironmentDto } from '@jdevel/switchyard-common';
 import { and, asc, eq, max, notExists } from 'drizzle-orm';
 import { type Observable, Subject } from 'rxjs';
 import type { Database } from '../database/database.js';

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 import { routes } from '../../app.routes';
 import { provideSession } from '../../auth/auth.service';
 import { provideFakeFlagsApi } from '../../flags/fake-flags-api';

@@ -1,4 +1,4 @@
-import type { FlagConfigDto, FlagSnapshotDto } from '@switchyard/common';
+import type { FlagConfigDto, FlagSnapshotDto } from '@jdevel/switchyard-common';
 import type { Timers } from '../lib/flag-stream';
 
 /**

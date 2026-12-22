@@ -8,7 +8,7 @@ import {
   AuthenticationRegistry,
   type AuthenticationResult,
 } from '@nestjs/authentication';
-import { SDK_KEY_PREFIX } from '@switchyard/common';
+import { SDK_KEY_PREFIX } from '@jdevel/switchyard-common';
 import { SdkKeysService } from './sdk-keys.service.js';
 
 /** Metadata `@SdkRoute()` sets: the only routes an SDK key signs in on. */

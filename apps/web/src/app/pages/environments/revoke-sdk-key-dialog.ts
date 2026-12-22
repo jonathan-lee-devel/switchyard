@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { EnvironmentDto, SdkKeyDto } from '@switchyard/common';
+import type { EnvironmentDto, SdkKeyDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { describeLastUsed, keyPrefix } from '../../sdk-keys/sdk-key-format';
 import { SdkKeysStore } from '../../sdk-keys/sdk-keys-store';

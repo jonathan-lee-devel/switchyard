@@ -11,7 +11,7 @@ import type {
   SdkKeyDto,
   UpdateFlagDto,
   UpdateProjectDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { type Observable, catchError, throwError } from 'rxjs';
 import type { FlagsApi } from './flags-api';
 

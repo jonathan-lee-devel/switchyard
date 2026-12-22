@@ -7,7 +7,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
-import { type EnvironmentDto, SDK_STREAM_PATH, type SdkKeyDto } from '@switchyard/common';
+import { type EnvironmentDto, SDK_STREAM_PATH, type SdkKeyDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { FlagsStore } from '../../flags/flags-store';
 import { describeLastUsed, formatCreated, keyPrefix } from '../../sdk-keys/sdk-key-format';

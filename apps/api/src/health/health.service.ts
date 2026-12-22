@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
+import { HealthStatus, type HealthResponseDto } from '@jdevel/switchyard-common';
 
 @Injectable()
 export class HealthService {

@@ -4,7 +4,7 @@ import {
   FlagStreamEvent,
   SDK_STREAM_HEARTBEAT_MS,
   toFlagConfig,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { EMPTY, Observable, filter, merge } from 'rxjs';
 import { EnvironmentsService } from '../environments/environments.service.js';
 import { ProjectsService } from '../projects/projects.service.js';

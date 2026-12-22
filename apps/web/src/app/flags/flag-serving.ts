@@ -8,7 +8,7 @@ import {
   offValue,
   onValue,
   rolloutProgress,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import type { MeterSegment } from '../ui/meter';
 import { timeUntil } from './time';
 

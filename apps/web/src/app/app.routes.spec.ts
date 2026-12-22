@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 import { INITIAL_SESSION, provideSession } from './auth/auth.service';
 import { routes } from './app.routes';
 import { FAKE_PROJECT, provideFakeFlagsApi } from './flags/fake-flags-api';

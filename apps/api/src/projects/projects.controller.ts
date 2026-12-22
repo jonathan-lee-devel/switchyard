@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch, Post } from '@nestjs/common';
-import type { CreateProjectDto, ProjectDto, UpdateProjectDto } from '@switchyard/common';
+import type { CreateProjectDto, ProjectDto, UpdateProjectDto } from '@jdevel/switchyard-common';
 import { ProjectKey, createProjectSchema, updateProjectSchema } from './project.schemas.js';
 import { ProjectsService } from './projects.service.js';
 

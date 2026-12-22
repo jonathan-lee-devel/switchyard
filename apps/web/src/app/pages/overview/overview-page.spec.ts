@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
+import { HealthStatus, type HealthResponseDto } from '@jdevel/switchyard-common';
 import { of } from 'rxjs';
 import { FAKE_PROJECT, fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';
 import type { FlagsApi } from '../../flags/flags-api';

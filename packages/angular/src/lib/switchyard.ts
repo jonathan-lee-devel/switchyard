@@ -20,7 +20,7 @@ import {
   FlagType,
   evaluate,
   nextChangeAt,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { SWITCHYARD_CONFIG } from './config';
 import { SWITCHYARD_SOURCE } from './flag-source';
 import { FlagStore } from './flag-store';

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, UnauthorizedException } from '@nestjs/common';
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
-import type { SignInDto, UserDto } from '@switchyard/common';
+import type { SignInDto, UserDto } from '@jdevel/switchyard-common';
 import { Throttle } from '@nestjs/throttler';
 import { SIGN_IN_RATE_LIMIT } from '../rate-limits.js';
 import { signInSchema } from './auth.schemas.js';

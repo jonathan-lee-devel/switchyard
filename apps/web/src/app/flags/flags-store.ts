@@ -6,7 +6,7 @@ import type {
   EnvironmentDto,
   FlagDto,
   UpdateFlagDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { type Observable, firstValueFrom } from 'rxjs';
 import { CurrentProject } from '../projects/current-project';
 import { removeEnvironment } from './flag-serving';

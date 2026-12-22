@@ -5,7 +5,7 @@ import {
   type FlagEnvironmentStateDto,
   type FlagStrategyKind,
   type UpdateFlagDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { CLOCK } from '../../../clock';
 import { STRATEGY_LABELS, environmentState } from '../../../flags/flag-serving';
 import { FlagsStore, describeError } from '../../../flags/flags-store';

@@ -28,7 +28,7 @@ That's their usual way to start everything; this skill was verified against a
 `pnpm dev` they already had running, not a cold start.
 
 ```bash
-pnpm --filter @switchyard/api db:up
+pnpm --filter @jdevel/switchyard-api db:up
 ```
 
 ## 2. Start a side admin server (recommended)
@@ -87,12 +87,12 @@ open them and look. The driver stops at the first failure, and then saves
 
 ## Gotchas
 
-- **`@switchyard/common` is not pre-bundled.** `angular.json` excludes it from
+- **`@jdevel/switchyard-common` is not pre-bundled.** `angular.json` excludes it from
   Vite's pre-bundling (`prebundle.exclude`), so a running server serves
   `packages/common/dist`, which `pnpm dev` rebuilds on change, and picks up new
   exports without a restart. Before that setting (2026-12-19), a long-running
   `ng serve` kept the package as it was at startup and failed with `does not provide
-an export named …` from `.angular/cache/…/vite/deps/@switchyard_common.js`: the
+an export named …` from `.angular/cache/…/vite/deps/@jdevel_switchyard-common.js`: the
   sidebar did nothing, and `nav` landed on `/`. If that error shows up, the user's
   server started before the setting, or common's `dev` watcher isn't running: ask
   them to restart `pnpm dev`. Don't kill their server.
@@ -123,4 +123,4 @@ tests. `pnpm test` in `apps/web` runs only the admin's Vitest suite.
   version of the driver split lines on spaces. The current one takes the rest of the
   line as the selector. Put values after `::`.
 - `nav` prints `http://localhost:4200/` for a deeper path and nothing renders: see the
-  `@switchyard/common` gotcha above.
+  `@jdevel/switchyard-common` gotcha above.

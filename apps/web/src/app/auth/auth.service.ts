@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, InjectionToken, type Provider, inject, signal } from '@angular/core';
-import type { SignInDto, UserDto } from '@switchyard/common';
+import type { SignInDto, UserDto } from '@jdevel/switchyard-common';
 import { firstValueFrom } from 'rxjs';
 import { apiErrorMessage } from '../flags/http-flags-api';
 

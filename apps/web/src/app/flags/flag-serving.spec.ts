@@ -2,7 +2,7 @@ import {
   type FlagEnvironmentStateDto,
   type FlagStrategyDto,
   rolloutProgress,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { describeServing, evenWeights, stepStatus, toFlagKey, totalWeight } from './flag-serving';
 import { DAY_MS } from './time';
 

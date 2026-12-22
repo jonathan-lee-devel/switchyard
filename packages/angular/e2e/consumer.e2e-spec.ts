@@ -138,13 +138,13 @@ describe('an Angular app that installs the packages', () => {
         `file:../tarballs/${angular}`,
       ),
     );
-    // Its own workspace, so pnpm doesn't look for the repo's, and @switchyard/common from
+    // Its own workspace, so pnpm doesn't look for the repo's, and @jdevel/switchyard-common from
     // its tarball rather than the registry, where this version isn't published.
     writeFileSync(
       join(app, 'pnpm-workspace.yaml'),
       [
         'overrides:',
-        `  '@switchyard/common': file:../tarballs/${common}`,
+        `  '@jdevel/switchyard-common': file:../tarballs/${common}`,
         'allowBuilds:',
         '  esbuild: false',
         '  lmdb: false',
@@ -193,7 +193,7 @@ describe('an Angular app that installs the packages', () => {
   });
 
   it('installs the published files only', () => {
-    const installed = join(app, 'node_modules/@switchyard/angular');
+    const installed = join(app, 'node_modules/@jdevel/switchyard-angular-client-sdk');
     expect(readdirSync(installed).toSorted()).toEqual([
       'LICENSE',
       'README.md',
@@ -203,7 +203,7 @@ describe('an Angular app that installs the packages', () => {
     ]);
     const manifest: unknown = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
     expect(manifest).toMatchObject({
-      dependencies: { '@switchyard/common': expect.stringMatching(/^\^\d/) },
+      dependencies: { '@jdevel/switchyard-common': expect.stringMatching(/^\^\d/) },
     });
   });
 

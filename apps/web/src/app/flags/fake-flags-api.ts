@@ -21,7 +21,7 @@ import {
   changeStrategy,
   onValue,
   pauseProblem,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
 import { removeEnvironment } from './flag-serving';

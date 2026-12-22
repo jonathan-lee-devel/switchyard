@@ -16,7 +16,7 @@ import {
   changeStrategy,
   onValue,
   pauseProblem,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../database/errors.js';

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Image for @switchyard/web: the admin portal for a self-hosted Switchyard
+# Image for @jdevel/switchyard-web: the admin portal for a self-hosted Switchyard
 # instance, an Angular build served by nginx, which also proxies /api/* to the
 # API so the app keeps calling relative URLs. Build from the repository root:
 #   docker build -f apps/web/Dockerfile -t switchyard-web .
@@ -19,12 +19,12 @@ COPY apps/api/package.json apps/api/
 COPY apps/docs/package.json apps/docs/
 COPY apps/web/package.json apps/web/
 COPY packages/common/package.json packages/common/
-RUN pnpm install --frozen-lockfile --filter "@switchyard/web..."
+RUN pnpm install --frozen-lockfile --filter "@jdevel/switchyard-web..."
 
 COPY packages/common packages/common
 COPY apps/web apps/web
-# Builds @switchyard/common, then the admin portal (production configuration).
-RUN pnpm --filter "@switchyard/web..." run build
+# Builds @jdevel/switchyard-common, then the admin portal (production configuration).
+RUN pnpm --filter "@jdevel/switchyard-web..." run build
 
 FROM nginx:1-alpine AS runtime
 # The nginx image renders /etc/nginx/templates/*.template with these variables

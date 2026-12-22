@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { ProjectDto } from '@switchyard/common';
+import type { ProjectDto } from '@jdevel/switchyard-common';
 import { FAKE_PROJECT, provideFakeFlagsApi } from '../flags/fake-flags-api';
 import { PROJECT_MEMORY } from '../projects/current-project';
 import { ProjectSwitcher, matchesProject, splitMatch } from './project-switcher';

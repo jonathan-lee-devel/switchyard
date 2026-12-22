@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { MfaState } from '@nestjs/authentication';
-import type { FlagStrategyDto, FlagType, FlagValue } from '@switchyard/common';
+import type { FlagStrategyDto, FlagType, FlagValue } from '@jdevel/switchyard-common';
 import {
   boolean,
   foreignKey,

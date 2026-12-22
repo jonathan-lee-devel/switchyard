@@ -1,4 +1,4 @@
-import { SDK_FLAGS_PATH, SDK_STREAM_PATH } from '@switchyard/common';
+import { SDK_FLAGS_PATH, SDK_STREAM_PATH } from '@jdevel/switchyard-common';
 import { isSdkPath } from './sdk-cors.js';
 
 describe('isSdkPath', () => {

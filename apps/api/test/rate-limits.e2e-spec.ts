@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { SDK_FLAGS_PATH } from '@switchyard/common';
+import { SDK_FLAGS_PATH } from '@jdevel/switchyard-common';
 import { DEFAULT_RATE_LIMIT, SDK_RATE_LIMIT, SIGN_IN_RATE_LIMIT } from '../src/rate-limits.js';
 import { TEST_ADMIN } from './test-admin.js';
 import { createTestApp, signIn } from './test-app.js';

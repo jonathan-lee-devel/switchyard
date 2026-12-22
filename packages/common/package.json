@@ -1,5 +1,5 @@
 {
-  "name": "@switchyard/common",
+  "name": "@jdevel/switchyard-common",
   "version": "0.0.0",
   "description": "Shared types and flag evaluation for Switchyard, the self-hosted feature flag service: API request and response shapes, and the rules every SDK uses to decide what a flag serves.",
   "keywords": [

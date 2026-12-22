@@ -1,4 +1,4 @@
-import type { FlagStrategyDto, FlagValue } from '@switchyard/common';
+import type { FlagStrategyDto, FlagValue } from '@jdevel/switchyard-common';
 
 /** Every value a strategy can hand out. */
 export function servedValues(strategy: FlagStrategyDto): FlagValue[] {

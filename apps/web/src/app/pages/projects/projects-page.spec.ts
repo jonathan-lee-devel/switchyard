@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { EnvironmentDto, ProjectDto } from '@switchyard/common';
+import type { EnvironmentDto, ProjectDto } from '@jdevel/switchyard-common';
 import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
 import { FAKE_PROJECT, fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';

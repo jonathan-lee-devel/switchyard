@@ -4,7 +4,7 @@ import {
   type FlagSnapshotDto,
   FlagStreamEvent,
   SDK_STREAM_HEARTBEAT_MS,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { isFlagConfig, isFlagRemoval, isFlagSnapshot } from './payloads';
 import { SseParser } from './sse-parser';
 

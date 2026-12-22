@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { SDK_KEY_PATTERN, type SdkKeyDto } from '@switchyard/common';
+import { SDK_KEY_PATTERN, type SdkKeyDto } from '@jdevel/switchyard-common';
 import { createProject, createTestApp, signIn } from './test-app.js';
 
 describe('SDK keys API (e2e)', () => {

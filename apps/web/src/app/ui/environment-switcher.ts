@@ -1,5 +1,5 @@
 import { Component, input, model } from '@angular/core';
-import type { EnvironmentDto } from '@switchyard/common';
+import type { EnvironmentDto } from '@jdevel/switchyard-common';
 
 /**
  * Picks an environment, as segmented radio buttons: the one the flags list shows, or

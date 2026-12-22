@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '../database/database.js';

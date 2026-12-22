@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 import { TEST_ADMIN } from './test-admin.js';
 import { createTestApp, sessionCookie, signIn } from './test-app.js';
 

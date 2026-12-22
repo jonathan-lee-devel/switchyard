@@ -1,4 +1,4 @@
-# @switchyard/angular
+# @jdevel/switchyard-angular-client-sdk
 
 The Angular SDK for [Switchyard](https://github.com/jonathan-lee-devel/switchyard), the
 free, open-source feature flag service you host yourself. Each flag is an Angular signal,
@@ -7,7 +7,7 @@ switch in the admin, and every open app follows within a moment, with no polling
 redeploy.
 
 ```sh
-npm install @switchyard/angular
+npm install @jdevel/switchyard-angular-client-sdk
 ```
 
 Requires Angular 22 and a Switchyard instance. Each environment's SDK keys are on its
@@ -20,7 +20,7 @@ Connect the app once, in its providers:
 ```ts
 // app.config.ts
 import { type ApplicationConfig } from '@angular/core';
-import { provideSwitchyard } from '@switchyard/angular';
+import { provideSwitchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -36,7 +36,7 @@ Then read flags as signals anywhere:
 
 ```ts
 import { Component, computed, inject } from '@angular/core';
-import { Switchyard } from '@switchyard/angular';
+import { Switchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 @Component({
   selector: 'app-checkout',
@@ -71,7 +71,7 @@ Declare the app's flags once to type their keys and values:
 
 ```ts
 // flags.ts
-declare module '@switchyard/angular' {
+declare module '@jdevel/switchyard-angular-client-sdk' {
   interface SwitchyardFlags {
     'new-checkout-flow': boolean;
     'cta-copy': 'control' | 'ship-it';
@@ -155,7 +155,10 @@ provideSwitchyard({
 
 ```ts
 import { TestBed } from '@angular/core/testing';
-import { SwitchyardTestingController, provideSwitchyardTesting } from '@switchyard/angular';
+import {
+  SwitchyardTestingController,
+  provideSwitchyardTesting,
+} from '@jdevel/switchyard-angular-client-sdk';
 
 TestBed.configureTestingModule({
   providers: [provideSwitchyardTesting({ 'new-checkout-flow': true, 'cta-copy': 'ship-it' })],
@@ -206,7 +209,7 @@ environment doesn't have, or reads a flag as the wrong kind.
 The SDK opens `GET /api/sdk/v1/stream` with the SDK key in the `Authorization` header and
 never sends cookies. The stream starts with every flag in the key's environment, then
 sends each change as it happens. The SDK evaluates flags itself, with the rules in
-[`@switchyard/common`](https://www.npmjs.com/package/@switchyard/common). It reconnects
+[`@jdevel/switchyard-common`](https://www.npmjs.com/package/@jdevel/switchyard-common). It reconnects
 with backoff after a dropped connection, and gets a fresh snapshot each time.
 
 SDK keys are public: they ship inside the app, and they only read flags.

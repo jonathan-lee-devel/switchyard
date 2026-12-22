@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { type CreateFlagDto, toFlagConfig } from '@switchyard/common';
+import { type CreateFlagDto, toFlagConfig } from '@jdevel/switchyard-common';
 import { createTestDatabase } from '../../test/test-database.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { FlagEvents, type FlagRemoval } from './flag-events.js';

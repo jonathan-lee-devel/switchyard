@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Image for @switchyard/docs: the docs site (landing page included), an Angular
+# Image for @jdevel/switchyard-docs: the docs site (landing page included), an Angular
 # build served by nginx, which also proxies /api/* to the API so the app keeps
 # calling relative URLs. Build from the repository root:
 #   docker build -f apps/docs/Dockerfile -t switchyard-docs .
@@ -19,12 +19,12 @@ COPY apps/api/package.json apps/api/
 COPY apps/docs/package.json apps/docs/
 COPY apps/web/package.json apps/web/
 COPY packages/common/package.json packages/common/
-RUN pnpm install --frozen-lockfile --filter "@switchyard/docs..."
+RUN pnpm install --frozen-lockfile --filter "@jdevel/switchyard-docs..."
 
 COPY packages/common packages/common
 COPY apps/docs apps/docs
-# Builds @switchyard/common, then the docs site (production configuration).
-RUN pnpm --filter "@switchyard/docs..." run build
+# Builds @jdevel/switchyard-common, then the docs site (production configuration).
+RUN pnpm --filter "@jdevel/switchyard-docs..." run build
 
 FROM nginx:1-alpine AS runtime
 # The nginx image renders /etc/nginx/templates/*.template with these variables

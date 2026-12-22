@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import type { EnvironmentDto, ProjectDto } from '@switchyard/common';
+import type { EnvironmentDto, ProjectDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { projectHome } from '../../projects/project-guards';
 import { ProjectsStore, projectInitials } from '../../projects/projects-store';

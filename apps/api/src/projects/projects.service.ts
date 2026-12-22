@@ -5,7 +5,7 @@ import {
   DEFAULT_ENVIRONMENTS,
   type ProjectDto,
   type UpdateProjectDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { asc, eq, inArray, sql } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { type Observable, Subject } from 'rxjs';

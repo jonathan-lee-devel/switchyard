@@ -7,7 +7,7 @@ import {
   type TargetingStrategyDto,
   offValue,
   onValue,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { OPERATOR_LABELS, USER_ATTRIBUTES, formatValue } from '../../../flags/flag-serving';
 import { Modal } from '../../../ui/modal';
 import { PixelIcon } from '../../../ui/pixel-icon';

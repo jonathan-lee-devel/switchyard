@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
-import type { CreateFlagDto, FlagDto, UpdateFlagDto } from '@switchyard/common';
+import type { CreateFlagDto, FlagDto, UpdateFlagDto } from '@jdevel/switchyard-common';
 import { environmentKeySchema } from '../environments/environment.schemas.js';
 import { ProjectKey } from '../projects/project.schemas.js';
 import { createFlagSchema, flagKeySchema, updateFlagSchema } from './flag.schemas.js';

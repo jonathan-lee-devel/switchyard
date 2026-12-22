@@ -1,4 +1,4 @@
-import type { UserDto } from '@switchyard/common';
+import type { UserDto } from '@jdevel/switchyard-common';
 
 // Types `@CurrentUser()`, and what the session store hands `SessionAuth` with each
 // session: its user, read in the same query.

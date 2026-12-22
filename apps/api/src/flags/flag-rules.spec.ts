@@ -1,4 +1,4 @@
-import type { FlagStrategyDto } from '@switchyard/common';
+import type { FlagStrategyDto } from '@jdevel/switchyard-common';
 import { servedValues, strategyProblem } from './flag-rules.js';
 
 const values = ['a', 'b', 'c'];

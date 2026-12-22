@@ -1,6 +1,6 @@
 import { Injectable, PendingTasks, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import type { CreateProjectDto, ProjectDto, UpdateProjectDto } from '@switchyard/common';
+import type { CreateProjectDto, ProjectDto, UpdateProjectDto } from '@jdevel/switchyard-common';
 import { type Observable, firstValueFrom } from 'rxjs';
 import { FLAGS_API } from '../flags/flags-api';
 import { type LoadStatus, describeError } from '../flags/flags-store';

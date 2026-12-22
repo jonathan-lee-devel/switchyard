@@ -52,7 +52,7 @@ export async function connectPostgres(url = databaseUrl()): Promise<Database> {
     throw new Error(
       `Could not reach Postgres at ${redactPassword(url)}. ` +
         (url === LOCAL_DATABASE_URL
-          ? 'Start it with `pnpm --filter @switchyard/api db:up`, or set DATABASE_URL.'
+          ? 'Start it with `pnpm --filter @jdevel/switchyard-api db:up`, or set DATABASE_URL.'
           : 'Check DATABASE_URL and that the database is running.'),
       { cause: error },
     );

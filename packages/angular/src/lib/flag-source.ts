@@ -1,5 +1,5 @@
 import { InjectionToken, NgZone, inject } from '@angular/core';
-import { SDK_STREAM_PATH } from '@switchyard/common';
+import { SDK_STREAM_PATH } from '@jdevel/switchyard-common';
 import { SWITCHYARD_CONFIG } from './config';
 import { FlagStream, type FlagStreamHandlers } from './flag-stream';
 import { SWITCHYARD_FETCH, SWITCHYARD_TIMERS } from './tokens';

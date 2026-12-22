@@ -1,4 +1,4 @@
-import type { SignInDto } from '@switchyard/common';
+import type { SignInDto } from '@jdevel/switchyard-common';
 import { z } from 'zod';
 
 /** `PasswordHasher` refuses passwords over 4 KiB; this keeps the limit in characters well under it. */

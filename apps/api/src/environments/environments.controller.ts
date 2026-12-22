@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import type { CreateEnvironmentDto, EnvironmentDto } from '@switchyard/common';
+import type { CreateEnvironmentDto, EnvironmentDto } from '@jdevel/switchyard-common';
 import { ProjectKey } from '../projects/project.schemas.js';
 import { createEnvironmentSchema, environmentKeySchema } from './environment.schemas.js';
 import { EnvironmentsService } from './environments.service.js';

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Image for @switchyard/api. Build from the repository root:
+# Image for @jdevel/switchyard-api. Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t switchyard-api .
 
 ARG NODE_VERSION=26
@@ -18,15 +18,15 @@ COPY apps/api/package.json apps/api/
 COPY apps/docs/package.json apps/docs/
 COPY apps/web/package.json apps/web/
 COPY packages/common/package.json packages/common/
-RUN pnpm install --frozen-lockfile --filter "@switchyard/api..."
+RUN pnpm install --frozen-lockfile --filter "@jdevel/switchyard-api..."
 
 COPY packages/common packages/common
 COPY apps/api apps/api
-# Builds @switchyard/common, then the API.
-RUN pnpm --filter "@switchyard/api..." run build
+# Builds @jdevel/switchyard-common, then the API.
+RUN pnpm --filter "@jdevel/switchyard-api..." run build
 # A self-contained copy of the API with production dependencies only,
-# @switchyard/common included.
-RUN pnpm --filter @switchyard/api deploy --prod /out
+# @jdevel/switchyard-common included.
+RUN pnpm --filter @jdevel/switchyard-api deploy --prod /out
 
 FROM node:${NODE_VERSION}-slim AS runtime
 ENV NODE_ENV=production

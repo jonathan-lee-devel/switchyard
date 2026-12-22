@@ -1,4 +1,4 @@
-import type { SdkKeyDto } from '@switchyard/common';
+import type { SdkKeyDto } from '@jdevel/switchyard-common';
 import { DAY_MS, MINUTE_MS } from '../flags/time';
 import { describeLastUsed, formatCreated, keyPrefix, summarizeKeys } from './sdk-key-format';
 

@@ -1,14 +1,14 @@
-# @switchyard/common
+# @jdevel/switchyard-common
 
 Shared types and flag evaluation for [Switchyard](https://github.com/jonathan-lee-devel/switchyard),
 the free, open-source feature flag service you host yourself.
 
 Most apps don't need this package directly: install the SDK for your framework, such as
-`@switchyard/angular`, which depends on it. Use it to build an SDK of your own, or to type
-calls to a Switchyard API.
+`@jdevel/switchyard-angular-client-sdk`, which depends on it. Use it to build an SDK of
+your own, or to type calls to a Switchyard API.
 
 ```sh
-npm install @switchyard/common
+npm install @jdevel/switchyard-common
 ```
 
 It has no dependencies, ships as ES modules with TypeScript types, and runs in browsers
@@ -22,7 +22,7 @@ and Node.js.
   a user gets the same answer from each.
 
 ```ts
-import { type FlagConfigDto, evaluate, nextChangeAt } from '@switchyard/common';
+import { type FlagConfigDto, evaluate, nextChangeAt } from '@jdevel/switchyard-common';
 
 declare const config: FlagConfigDto; // from GET /api/sdk/v1/flags or the stream
 

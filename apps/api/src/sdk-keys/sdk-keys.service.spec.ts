@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { NotFoundException } from '@nestjs/common';
-import { SDK_KEY_PATTERN, type SdkKeyDto } from '@switchyard/common';
+import { SDK_KEY_PATTERN, type SdkKeyDto } from '@jdevel/switchyard-common';
 import { eq } from 'drizzle-orm';
 import { firstValueFrom } from 'rxjs';
 import { createTestDatabase } from '../../test/test-database.js';

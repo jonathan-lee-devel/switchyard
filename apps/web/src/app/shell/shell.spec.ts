@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService, provideSession } from '../auth/auth.service';
-import { HealthStatus, type HealthResponseDto } from '@switchyard/common';
+import { HealthStatus, type HealthResponseDto } from '@jdevel/switchyard-common';
 import { routes } from '../app.routes';
 import { FAKE_PROJECT, provideFakeFlagsApi } from '../flags/fake-flags-api';
 import { PROJECT_MEMORY } from '../projects/current-project';

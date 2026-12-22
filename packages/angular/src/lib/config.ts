@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { EvaluationContext } from '@switchyard/common';
+import type { EvaluationContext } from '@jdevel/switchyard-common';
 
 /** How an app connects to Switchyard, given to `provideSwitchyard()`. */
 export interface SwitchyardConfig {

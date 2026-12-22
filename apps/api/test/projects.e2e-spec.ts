@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import type { EnvironmentDto, FlagDto, ProjectDto } from '@switchyard/common';
+import type { EnvironmentDto, FlagDto, ProjectDto } from '@jdevel/switchyard-common';
 import { createTestApp, signIn } from './test-app.js';
 
 describe('Projects API (e2e)', () => {

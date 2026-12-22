@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { HealthStatus } from '@switchyard/common';
+import { HealthStatus } from '@jdevel/switchyard-common';
 import { safeReturnUrl, AuthService } from '../../auth/auth.service';
 import { describeError } from '../../flags/flags-store';
 import { formatUptime } from '../../health/format-uptime';

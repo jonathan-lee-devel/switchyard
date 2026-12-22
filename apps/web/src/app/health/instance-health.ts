@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
-import type { HealthResponseDto, HealthStatus } from '@switchyard/common';
+import type { HealthResponseDto, HealthStatus } from '@jdevel/switchyard-common';
 
 /** How often the admin re-checks the API while it is open. */
 export const HEALTH_POLL_INTERVAL_MS = 30_000;

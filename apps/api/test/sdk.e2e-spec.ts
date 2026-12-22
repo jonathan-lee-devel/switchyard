@@ -5,7 +5,7 @@ import {
   SDK_FLAGS_PATH,
   SDK_STREAM_PATH,
   type SdkKeyDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import { eventReader, listenLocally } from './sse.js';
 import { createProject, createTestApp, signIn } from './test-app.js';
 

@@ -1,6 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { FlagDto } from '@switchyard/common';
+import type { FlagDto } from '@jdevel/switchyard-common';
 import { of, throwError } from 'rxjs';
 import { provideFakeFlagsApi } from './fake-flags-api';
 import { FLAGS_API, type FlagsApi } from './flags-api';

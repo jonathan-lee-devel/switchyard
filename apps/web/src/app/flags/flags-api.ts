@@ -10,7 +10,7 @@ import type {
   SdkKeyDto,
   UpdateFlagDto,
   UpdateProjectDto,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
 import type { Observable } from 'rxjs';
 import { HttpFlagsApi } from './http-flags-api';
 

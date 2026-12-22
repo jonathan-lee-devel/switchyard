@@ -1,6 +1,6 @@
 import { Controller, Get, Header, type MessageEvent, Sse } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { FlagSnapshotDto } from '@switchyard/common';
+import type { FlagSnapshotDto } from '@jdevel/switchyard-common';
 import type { Observable } from 'rxjs';
 import { FlagStream } from '../flags/flag-stream.js';
 import { FlagsService } from '../flags/flags.service.js';

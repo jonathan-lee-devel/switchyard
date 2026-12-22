@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { DEFAULT_ENVIRONMENTS, PROJECT_KEY_PATTERN } from '@switchyard/common';
+import { DEFAULT_ENVIRONMENTS, PROJECT_KEY_PATTERN } from '@jdevel/switchyard-common';
 import { toFlagKey } from '../../flags/flag-serving';
 import { projectHome } from '../../projects/project-guards';
 import { ProjectsStore } from '../../projects/projects-store';

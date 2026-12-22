@@ -1,5 +1,5 @@
 import type { NestNodeApplication } from '@nestjs/platform-node';
-import { SDK_FLAGS_PATH, SDK_STREAM_PATH, type SdkKeyDto } from '@switchyard/common';
+import { SDK_FLAGS_PATH, SDK_STREAM_PATH, type SdkKeyDto } from '@jdevel/switchyard-common';
 import { listenLocally } from './sse.js';
 import { createProject, createTestApp, signIn } from './test-app.js';
 

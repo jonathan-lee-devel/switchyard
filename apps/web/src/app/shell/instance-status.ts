@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { HealthStatus } from '@switchyard/common';
+import { HealthStatus } from '@jdevel/switchyard-common';
 import { formatUptime } from '../health/format-uptime';
 import { InstanceHealthService } from '../health/instance-health';
 

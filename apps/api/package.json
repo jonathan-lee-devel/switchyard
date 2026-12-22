@@ -1,5 +1,5 @@
 {
-  "name": "@switchyard/api",
+  "name": "@jdevel/switchyard-api",
   "version": "0.0.1",
   "private": true,
   "license": "MIT",
@@ -29,7 +29,7 @@
     "@nestjs/drizzle": "^0.0.2",
     "@nestjs/platform-node": "^12.6.3",
     "@nestjs/throttler": "^6.8.0",
-    "@switchyard/common": "workspace:*",
+    "@jdevel/switchyard-common": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",

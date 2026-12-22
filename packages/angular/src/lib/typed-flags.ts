@@ -2,7 +2,7 @@
  * The app's flags, for typed keys and values. Declare them once, anywhere in the app:
  *
  * ```ts
- * declare module '@switchyard/angular' {
+ * declare module '@jdevel/switchyard-angular-client-sdk' {
  *   interface SwitchyardFlags {
  *     'new-checkout-flow': boolean;
  *     'cta-copy': 'control' | 'short' | 'long';

@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import type { FlagDto } from '@switchyard/common';
+import type { FlagDto } from '@jdevel/switchyard-common';
 import { of, throwError } from 'rxjs';
 import { CLOCK } from '../../clock';
 import { fakeFlagsApiWith, provideFakeFlagsApi } from '../../flags/fake-flags-api';

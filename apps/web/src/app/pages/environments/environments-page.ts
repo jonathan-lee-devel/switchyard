@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import type { EnvironmentDto } from '@switchyard/common';
+import type { EnvironmentDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { FlagsStore } from '../../flags/flags-store';
 import { summarizeKeys } from '../../sdk-keys/sdk-key-format';

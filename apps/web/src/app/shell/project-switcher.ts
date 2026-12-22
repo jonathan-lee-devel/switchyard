@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import type { ProjectDto } from '@switchyard/common';
+import type { ProjectDto } from '@jdevel/switchyard-common';
 import { projectPageUrl } from '../navigation';
 import { CurrentProject } from '../projects/current-project';
 import { ProjectsStore, projectInitials } from '../projects/projects-store';

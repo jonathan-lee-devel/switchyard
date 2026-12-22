@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { type EnvironmentDto, type FlagDto, FlagType } from '@switchyard/common';
+import { type EnvironmentDto, type FlagDto, FlagType } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { STRATEGY_LABELS, type ServingSummary, environmentState } from '../../flags/flag-serving';
 import { HOUR_MS, timeAgo } from '../../flags/time';

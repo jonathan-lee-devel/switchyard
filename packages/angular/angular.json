@@ -18,7 +18,7 @@
           "options": {
             "tsConfig": "tsconfig.lib.json",
             "outputPath": "dist",
-            "allowedNonPeerDependencies": ["^@switchyard/common$"]
+            "allowedNonPeerDependencies": ["^@jdevel/switchyard-common$"]
           },
           "configurations": {
             "production": {

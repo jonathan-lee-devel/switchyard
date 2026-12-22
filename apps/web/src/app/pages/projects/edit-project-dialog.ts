@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { ProjectDto } from '@switchyard/common';
+import type { ProjectDto } from '@jdevel/switchyard-common';
 import { ProjectsStore } from '../../projects/projects-store';
 import { Field } from '../../ui/field';
 import { Modal } from '../../ui/modal';

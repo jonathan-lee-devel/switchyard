@@ -1,5 +1,6 @@
 /*
- * The public API of @switchyard/angular. Everything an app imports comes from here.
+ * The public API of @jdevel/switchyard-angular-client-sdk. Everything an app imports
+ * comes from here.
  */
 export { SWITCHYARD_CONFIG, type SwitchyardConfig } from './lib/config';
 export type { SwitchyardStatus } from './lib/flag-stream';
@@ -18,11 +19,11 @@ export type {
   VariantValue,
 } from './lib/typed-flags';
 
-// Types an app writes against, so it needn't depend on @switchyard/common itself.
+// Types an app writes against, so it needn't depend on @jdevel/switchyard-common itself.
 export type {
   Evaluation,
   EvaluationContext,
   EvaluationReason,
   FlagConfigDto,
   FlagValue,
-} from '@switchyard/common';
+} from '@jdevel/switchyard-common';
