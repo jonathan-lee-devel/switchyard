@@ -219,14 +219,23 @@ button {
   font-weight: 700;
 }
 
+.btn__display,
+.btn__aside {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .btn__display {
   font-family: var(--font-display);
-  font-size: 14px;
   letter-spacing: 0;
 }
 
-.btn__aside {
-  font-size: 14px;
+// "FREE PLAY · SELF-HOST" on one line, down to 320px.
+@media (max-width: 359px) {
+  .btn:has(.btn__aside) {
+    gap: 8px;
+    padding-inline: 12px;
+  }
 }
 
 // Surfaces
