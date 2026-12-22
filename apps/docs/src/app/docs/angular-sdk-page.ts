@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { version } from '@jdevel/switchyard-common/package.json';
 import { SiteFooter } from '../landing/site-footer/site-footer';
 import { SiteHeader } from '../landing/site-header/site-header';
 import { SECTION_IDS, SITE_LINKS } from '../landing/site-links';
@@ -97,6 +98,11 @@ export const SWITCHYARD_MEMBERS = [
   styleUrl: './angular-sdk-page.scss',
 })
 export class AngularSdkPage {
+  /**
+   * The SDK's version. It is read from @jdevel/switchyard-common, which is always released
+   * at the same one, because this app doesn't depend on the SDK itself.
+   */
+  protected readonly version = version;
   protected readonly groups = DOC_GROUPS;
   protected readonly samples = samples;
   protected readonly options = CONFIG_OPTIONS;

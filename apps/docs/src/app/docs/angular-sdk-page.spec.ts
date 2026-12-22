@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { version as sdkVersion } from '../../../../../packages/angular/package.json';
 import {
   AngularSdkPage,
   CONFIG_OPTIONS,
@@ -35,6 +36,10 @@ describe('AngularSdkPage', () => {
 
   it('titles the page', () => {
     expect(text(host.querySelector('h1'))).toBe('ANGULAR SDK');
+  });
+
+  it("shows the SDK's version in the sidebar", () => {
+    expect(text(host.querySelector('.sidebar__sdk-meta'))).toBe(`v${sdkVersion}`);
   });
 
   it('links each sidebar entry to its section, numbered in page order', () => {
