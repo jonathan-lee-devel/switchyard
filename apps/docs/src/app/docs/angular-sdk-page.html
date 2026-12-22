@@ -50,9 +50,9 @@
       </h2>
       <div class="terminal">
         <code class="terminal__command"
-          ><span class="text-primary">$</span> npm install
-          &#64;jdevel/switchyard-angular-client-sdk</code
+          ><span class="text-primary">$</span> {{ samples.INSTALL }}</code
         >
+        <app-copy-button [text]="samples.INSTALL" label="Copy the install command" />
       </div>
       <ul class="needs">
         <li class="needs__item">

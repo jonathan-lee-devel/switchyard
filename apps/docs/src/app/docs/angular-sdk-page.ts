@@ -4,6 +4,7 @@ import { SiteFooter } from '../landing/site-footer/site-footer';
 import { SiteHeader } from '../landing/site-header/site-header';
 import { SECTION_IDS, SITE_LINKS } from '../landing/site-links';
 import { CodePanel } from './code-panel';
+import { CopyButton } from './copy-button';
 import * as samples from './samples';
 
 /** One section of the page, as the sidebar lists it. */
@@ -91,7 +92,7 @@ export const SWITCHYARD_MEMBERS = [
  */
 @Component({
   selector: 'app-angular-sdk-page',
-  imports: [SiteHeader, SiteFooter, CodePanel, RouterLink],
+  imports: [SiteHeader, SiteFooter, CodePanel, CopyButton, RouterLink],
   templateUrl: './angular-sdk-page.html',
   styleUrl: './angular-sdk-page.scss',
 })

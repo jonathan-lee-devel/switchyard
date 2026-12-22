@@ -1,6 +1,8 @@
 // The docs page's code samples. They follow packages/angular/README.md, which is
 // checked against the SDK.
 
+export const INSTALL = 'npm install @jdevel/switchyard-angular-client-sdk';
+
 export const APP_CONFIG = `import { provideSwitchyard } from '@jdevel/switchyard-angular-client-sdk';
 
 export const appConfig: ApplicationConfig = {
