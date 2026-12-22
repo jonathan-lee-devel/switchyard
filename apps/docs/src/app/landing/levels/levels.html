@@ -60,7 +60,7 @@
         @for (variant of variants; track variant.name) {
           <div class="variant" [class.variant--winner]="variant.winner">
             <span class="variant__name">{{ variant.name }}</span>
-            <span class="variant__bar" [style.width.px]="variant.width"></span>
+            <span class="variant__bar" [style.--length]="variant.length"></span>
             <span class="variant__value">
               {{ variant.conversion }}
               @if (variant.winner) {

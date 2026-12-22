@@ -52,14 +52,15 @@
 
 .levels__cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  // minmax(0, …): a card's contents never widen its column.
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 
   @media (max-width: 1023px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 }
@@ -93,6 +94,7 @@
   padding: 20px;
   border: 2px solid var(--color-line);
   background-color: var(--color-bg);
+  container-type: inline-size;
 }
 
 .card__visual--stack {
@@ -104,6 +106,7 @@
 .card__visual--waves {
   align-items: flex-end;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .toggle-row {
@@ -111,10 +114,16 @@
   align-items: center;
   justify-content: space-between;
   font-size: 14px;
+
+  // The longest flag's name and its toggle, side by side.
+  @container (max-width: 204px) {
+    font-size: 12px;
+  }
 }
 
 .toggle {
   display: flex;
+  flex-shrink: 0;
   width: 44px;
   height: 20px;
   padding: 3px;
@@ -137,10 +146,12 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .wave__bar {
   width: 40px;
+  max-width: 100%;
 }
 
 .wave__bar--done,
@@ -181,9 +192,18 @@
 }
 
 .variant__bar {
-  min-width: 0;
+  --longest: 172px;
+
+  // Both bars are drawn to one scale: the longest, or what the name and value leave of the
+  // row if that is less.
+  flex-shrink: 0;
+  width: calc(var(--length) * min(var(--longest), 100% - 100px));
   height: 14px;
   background-color: currentColor;
+
+  @media (max-width: 767px) {
+    --longest: 136px;
+  }
 }
 
 .variant__value {

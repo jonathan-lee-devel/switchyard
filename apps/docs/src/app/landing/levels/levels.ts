@@ -22,8 +22,9 @@ export class Levels {
     { percent: 100, height: 56, state: 'next' },
   ] as const;
 
+  /** `length` is the bar's, as a share of the winner's. */
   protected readonly variants = [
-    { name: 'A', conversion: '3.1%', width: 120, winner: false },
-    { name: 'B', conversion: '4.6%', width: 172, winner: true },
+    { name: 'A', conversion: '3.1%', length: 0.7, winner: false },
+    { name: 'B', conversion: '4.6%', length: 1, winner: true },
   ] as const;
 }
