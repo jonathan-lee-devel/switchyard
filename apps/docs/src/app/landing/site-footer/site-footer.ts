@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiStatus } from '../../api-status/api-status';
 import { PixelSprite } from '../pixel-sprite/pixel-sprite';
 import { SITE_LINKS } from '../site-links';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [ApiStatus, PixelSprite],
+  imports: [ApiStatus, PixelSprite, RouterLink],
   template: `
     <footer class="footer">
       <div class="container footer__inner">
@@ -16,7 +17,7 @@ import { SITE_LINKS } from '../site-links';
         </div>
         <app-api-status />
         <nav class="footer__links" aria-label="Footer">
-          <a class="label" [href]="links.docs">DOCS</a>
+          <a class="label" [routerLink]="links.docs">DOCS</a>
           <a class="label" [href]="links.changelog">CHANGELOG</a>
           <a class="label" [href]="links.license">LICENSE</a>
           <a class="label" [href]="links.github">GITHUB</a>

@@ -1,9 +1,12 @@
 const repository = 'https://github.com/jonathan-lee-devel/switchyard';
 
-/** External destinations linked from the landing page. */
+/** Where the site links: its own docs, and the repository's pages. */
 export const SITE_LINKS = {
   github: repository,
-  docs: `${repository}#readme`,
+  /** The Angular SDK's docs, on this site. */
+  docs: '/docs/angular',
+  /** The docs page's source, for "Edit this page". */
+  docsSource: `${repository}/blob/main/apps/docs/src/app/docs/angular-sdk-page.html`,
   changelog: `${repository}/releases`,
   license: `${repository}/blob/main/LICENSE`,
 } as const;

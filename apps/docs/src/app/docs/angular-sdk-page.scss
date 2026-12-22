@@ -1,0 +1,519 @@
+// The Angular SDK docs: a sticky sidebar beside a reading column, in the landing
+// page's arcade style but quieter, as a page people read. Values follow the
+// "Docs — Angular SDK" artboard in the Switchyard Paper file.
+
+.docs {
+  display: flex;
+  align-items: flex-start;
+  gap: 64px;
+  padding-block: 56px 96px;
+}
+
+// Sidebar
+
+.sidebar {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 28px;
+  width: 240px;
+  max-height: calc(100vh - 48px);
+  padding-top: 8px;
+  overflow-y: auto;
+}
+
+.sidebar__package {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--color-line);
+}
+
+.sidebar__label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-muted);
+}
+
+.sidebar__sdk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 2px solid var(--color-line);
+  background-color: var(--color-surface);
+}
+
+.sidebar__sdk-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.sidebar__sdk-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-muted);
+}
+
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar__heading {
+  margin: 0;
+  padding-bottom: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__link {
+  display: block;
+  padding: 6px 12px;
+  border-left: 2px solid transparent;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.sidebar__link--current {
+  border-left-color: var(--color-primary);
+  background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+// Reading column
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: 760px;
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+
+    &::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      background-color: currentColor;
+    }
+  }
+}
+
+.page-header__title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 56px;
+}
+
+.lede {
+  max-width: 680px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 30px;
+  color: var(--color-muted);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  // Clear the page's top edge when a sidebar link scrolls here.
+  scroll-margin-top: 24px;
+}
+
+.section__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--color-line);
+  font-weight: 400;
+}
+
+.section__number {
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-primary);
+}
+
+.section__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: var(--tracking-tight);
+}
+
+// Reference headings name code as it is written.
+.section__code-title {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.prose {
+  margin: 0;
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--color-muted);
+}
+
+.prose code,
+.facts code {
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--color-muted);
+
+  li {
+    position: relative;
+    padding-left: 22px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-primary);
+    }
+  }
+}
+
+.terminal {
+  padding: 18px 20px;
+  border: 2px solid var(--color-line);
+  background-color: var(--color-surface);
+  box-shadow: 8px 8px 0 0 var(--color-panel-shadow);
+}
+
+.terminal__command {
+  font-size: 15px;
+  line-height: 20px;
+  white-space: pre;
+}
+
+.needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.needs__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2px solid var(--color-line);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.needs__label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-muted);
+}
+
+.callout {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-left: 4px solid var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.callout__label {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 22px;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-accent);
+}
+
+// Reference tables
+
+.table {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--color-line);
+}
+
+.table__row {
+  display: flex;
+  gap: 20px;
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 22px;
+
+  & + & {
+    border-top: 2px solid var(--color-line);
+  }
+}
+
+.table__row--head {
+  padding-block: 12px;
+  background-color: var(--color-surface);
+
+  .label {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: var(--tracking-wider);
+    color: var(--color-muted);
+  }
+}
+
+.table__name {
+  flex-shrink: 0;
+  width: 170px;
+  color: var(--color-primary);
+}
+
+.table__member {
+  flex-shrink: 0;
+  width: 280px;
+  color: var(--color-primary);
+}
+
+.table__default {
+  flex-shrink: 0;
+  width: 130px;
+  color: var(--color-muted);
+}
+
+.table__default--required {
+  color: var(--color-accent);
+}
+
+.table__description {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.table__row--head .table__name,
+.table__row--head .table__member {
+  color: var(--color-muted);
+}
+
+// Pager
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 2px solid var(--color-line);
+}
+
+.pager__edit {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-muted);
+
+  a {
+    color: var(--color-text);
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+}
+
+.pager__next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 14px 18px;
+  border: 2px solid var(--color-line);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+.pager__next-label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-muted);
+}
+
+.pager__next-title {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-primary);
+}
+
+// Below the desktop layout the sidebar sits above the text, as a compact list.
+
+@media (max-width: 1023px) {
+  .docs {
+    flex-direction: column;
+    gap: 40px;
+    padding-block: 32px 72px;
+  }
+
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px 32px;
+    width: 100%;
+    max-height: none;
+    padding: 16px;
+    border: 2px solid var(--color-line);
+  }
+
+  .sidebar__package {
+    display: none;
+  }
+
+  // Groups sit side by side where they fit.
+  .sidebar__group {
+    flex: 1 1 150px;
+  }
+
+  .content {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    gap: 16px;
+  }
+
+  .sidebar__group {
+    flex-basis: 100%;
+  }
+
+  // Each group's links wrap as chips, to keep the list short above the text.
+  .sidebar__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sidebar__link {
+    padding: 4px 10px;
+    border: 2px solid var(--color-line);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .sidebar__link--current {
+    border-color: var(--color-primary);
+  }
+
+  .content {
+    gap: 44px;
+  }
+
+  .page-header__title {
+    font-size: 26px;
+    line-height: 38px;
+  }
+
+  .lede {
+    font-size: 15px;
+    line-height: 26px;
+  }
+
+  .section__title {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .terminal__command {
+    font-size: 13px;
+  }
+
+  .needs__item {
+    width: 100%;
+  }
+
+  .table__row:not(.table__row--head) {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .table__row--head {
+    display: none;
+  }
+
+  .table__name,
+  .table__member,
+  .table__default {
+    width: auto;
+  }
+}

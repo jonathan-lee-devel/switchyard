@@ -45,7 +45,7 @@ describe('LandingPage', () => {
     const code = host.querySelector('.code--wide')?.textContent ?? '';
 
     expect(code).toContain("readonly newCheckout = this.sy.flag('new-checkout-flow');");
-    expect(code).toContain("readonly cta = this.sy.variant('cta-copy');");
+    expect(code).toContain("readonly cta = this.sy.variant('cta-copy', 'a');");
     expect(host.querySelector('.stream')?.textContent).toContain('/api/sdk/v1/stream');
   });
 

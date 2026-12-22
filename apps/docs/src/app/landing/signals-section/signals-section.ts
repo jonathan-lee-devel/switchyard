@@ -23,7 +23,7 @@ export class CheckoutComponent {
   readonly newCheckout = this.sy.flag('new-checkout-flow');
 
   // Signal<'a' | 'b'>, the A/B variant for this user
-  readonly cta = this.sy.variant('cta-copy');
+  readonly cta = this.sy.variant('cta-copy', 'a');
   readonly ctaLabel = computed(() =>
     this.cta() === 'b' ? 'Ship it' : 'Continue');
 }`;
@@ -47,7 +47,8 @@ export class CheckoutComponent {
     this.sy.flag('new-checkout-flow');
 
   // Signal<'a' | 'b'>
-  cta = this.sy.variant('cta-copy');
+  cta =
+    this.sy.variant('cta-copy', 'a');
   ctaLabel = computed(() =>
     this.cta() === 'b'
       ? 'Ship it' : 'Continue');

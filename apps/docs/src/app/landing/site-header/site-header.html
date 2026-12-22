@@ -8,12 +8,18 @@
     <nav class="links" aria-label="Primary">
       <a class="label links__item" routerLink="/" [fragment]="sections.features">FEATURES</a>
       <a class="label links__item" routerLink="/" [fragment]="sections.selfHost">SELF-HOST</a>
-      <a class="label links__item" [href]="links.docs">DOCS</a>
+      <a
+        class="label links__item"
+        [routerLink]="links.docs"
+        routerLinkActive="links__item--active"
+        ariaCurrentWhenActive="page"
+        >DOCS</a
+      >
     </nav>
 
     <div class="actions">
       <a class="label actions__github" [href]="links.github">★ GITHUB</a>
-      <a class="btn btn--primary btn--small" [href]="links.docs">PRESS START</a>
+      <a class="btn btn--primary btn--small" [routerLink]="links.docs">PRESS START</a>
     </div>
 
     <button
@@ -63,11 +69,11 @@
       <ul class="menu__list">
         @for (item of items; track item.label; let i = $index) {
           <li>
-            @if (item.fragment) {
+            @if (item.fragment || item.route) {
               <a
                 #menuLink
                 class="menu__item"
-                routerLink="/"
+                [routerLink]="item.route ?? '/'"
                 [fragment]="item.fragment"
                 [class.menu__item--selected]="selectedIndex() === i"
                 (focus)="select(i)"
@@ -102,7 +108,7 @@
 
     <div class="menu__footer">
       <div class="container menu__footer-inner">
-        <a class="btn btn--primary" [href]="links.docs" (click)="closeMenu()">
+        <a class="btn btn--primary" [routerLink]="links.docs" (click)="closeMenu()">
           <span class="btn__display">FREE PLAY</span>
           <span class="btn__aside">· SELF-HOST</span>
         </a>

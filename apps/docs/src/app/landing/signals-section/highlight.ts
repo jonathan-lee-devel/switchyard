@@ -13,8 +13,36 @@ export interface Token {
 
 export type CodeLine = readonly Token[];
 
-const KEYWORDS = ['import', 'from', 'export', 'class', 'const', 'readonly', 'private', 'this'];
-const CALLS = ['inject', 'flag', 'variant', 'computed'];
+const KEYWORDS = [
+  'import',
+  'from',
+  'export',
+  'class',
+  'const',
+  'readonly',
+  'private',
+  'this',
+  'declare',
+  'module',
+  'interface',
+  'async',
+  'await',
+];
+const CALLS = [
+  'inject',
+  'flag',
+  'variant',
+  'computed',
+  'evaluation',
+  'identify',
+  'whenReady',
+  'provideSwitchyard',
+  'provideSwitchyardTesting',
+  'configureTestingModule',
+  'set',
+  'remove',
+  'setStatus',
+];
 
 // Alternation order matters: comments and strings win over keywords inside them.
 const TOKEN_PATTERN = new RegExp(
@@ -29,7 +57,7 @@ const TOKEN_PATTERN = new RegExp(
 );
 
 /**
- * A deliberately small TypeScript highlighter for the landing page's fixed code samples,
+ * A deliberately small TypeScript highlighter for the site's fixed code samples,
  * in the arcade palette. Returns one token list per line; multi-line strings are split.
  */
 export function highlight(code: string): CodeLine[] {

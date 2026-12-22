@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component } from '@angular/core';
 import { GameScreen } from '../game-screen/game-screen';
 import { SITE_LINKS } from '../site-links';
@@ -15,7 +16,7 @@ const STARS = [
 
 @Component({
   selector: 'app-hero',
-  imports: [GameScreen],
+  imports: [GameScreen, RouterLink],
   templateUrl: './hero.html',
   styleUrl: './hero.scss',
 })

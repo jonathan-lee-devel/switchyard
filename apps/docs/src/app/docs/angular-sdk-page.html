@@ -1,0 +1,276 @@
+<app-site-header />
+
+<div class="container docs">
+  <nav class="sidebar" aria-label="Angular SDK docs">
+    <div class="sidebar__package">
+      <span class="label sidebar__label">SDK</span>
+      <div class="sidebar__sdk">
+        <span class="sidebar__sdk-name">Angular</span>
+        <span class="sidebar__sdk-meta">Angular 22</span>
+      </div>
+    </div>
+
+    @for (group of groups; track group.label) {
+      <div class="sidebar__group">
+        <h2 class="label sidebar__heading">{{ group.label }}</h2>
+        <ul class="sidebar__list">
+          @for (section of group.sections; track section.id) {
+            <li>
+              <a
+                class="sidebar__link"
+                [class.sidebar__link--current]="current() === section.id"
+                [attr.aria-current]="current() === section.id ? 'location' : null"
+                routerLink="."
+                [fragment]="section.id"
+              >
+                {{ section.title }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </nav>
+
+  <main class="content">
+    <header class="page-header">
+      <p class="eyebrow">DOCS · @SWITCHYARD/ANGULAR</p>
+      <h1 class="display page-header__title">ANGULAR SDK</h1>
+      <p class="lede">
+        Each flag is an Angular signal, and your Switchyard server keeps it current over server-sent
+        events. Flip a flag or pull a kill switch in the admin, and every open app follows within a
+        moment: no polling, no redeploy.
+      </p>
+    </header>
+
+    <section id="install" class="section" aria-labelledby="install-title">
+      <h2 id="install-title" class="section__heading">
+        <span class="section__number">{{ number('install') }}</span>
+        <span class="section__title">INSTALL</span>
+      </h2>
+      <div class="terminal">
+        <code class="terminal__command"
+          ><span class="text-primary">$</span> npm install &#64;switchyard/angular</code
+        >
+      </div>
+      <ul class="needs">
+        <li class="needs__item">
+          <span class="label needs__label">NEEDS</span>
+          Angular 22
+        </li>
+        <li class="needs__item">
+          <span class="label needs__label">AND</span>
+          an SDK key from your instance's Environments page
+        </li>
+      </ul>
+    </section>
+
+    <section id="quick-start" class="section" aria-labelledby="quick-start-title">
+      <h2 id="quick-start-title" class="section__heading">
+        <span class="section__number">{{ number('quick-start') }}</span>
+        <span class="section__title">QUICK START</span>
+      </h2>
+      <p class="prose">
+        Connect the app once, in its providers. The SDK opens the stream as the app starts.
+      </p>
+      <app-code-panel file="app.config.ts" [code]="samples.APP_CONFIG" />
+      <p class="prose">
+        Then read flags as signals, anywhere. <code>flag(key, defaultValue = false)</code> reads a
+        boolean flag and <code>variant(key, defaultValue?)</code> a variant flag. A signal holds its
+        default until flags load, and for a flag the environment doesn't have.
+      </p>
+      <app-code-panel file="checkout.ts" [code]="samples.COMPONENT" />
+    </section>
+
+    <section id="typed-flags" class="section" aria-labelledby="typed-flags-title">
+      <h2 id="typed-flags-title" class="section__heading">
+        <span class="section__number">{{ number('typed-flags') }}</span>
+        <span class="section__title">TYPED FLAGS</span>
+      </h2>
+      <p class="prose">
+        Declare the app's flags once. <code>flag()</code> then takes only boolean flags' keys and
+        <code>variant()</code> only variant flags', with their values as types. A misspelt key is a
+        compile error.
+      </p>
+      <app-code-panel file="flags.ts" [code]="samples.TYPED_FLAGS" />
+      <aside class="callout">
+        <span class="label callout__label">NOTE</span>
+        <p>
+          The declaration is a promise the app makes, not a check: a value added in the admin
+          reaches the app before its types do.
+        </p>
+      </aside>
+    </section>
+
+    <section id="current-user" class="section" aria-labelledby="current-user-title">
+      <h2 id="current-user-title" class="section__heading">
+        <span class="section__number">{{ number('current-user') }}</span>
+        <span class="section__title">THE CURRENT USER</span>
+      </h2>
+      <p class="prose">
+        Rollouts, A/B tests and targeting rules decide per user, from attributes you give the SDK.
+        Every signal follows <code>identify()</code> at once.
+      </p>
+      <app-code-panel file="app.config.ts" [code]="samples.IDENTIFY" />
+      <p class="prose">
+        Flags are evaluated in the app: user attributes never leave it, and the API never sees who
+        the user is. A rollout or A/B test places each user by the attribute it buckets by (usually
+        <code>userId</code>), so a user keeps their answer across visits and as a rollout grows. A
+        user without that attribute gets the flag's off value.
+      </p>
+      <p class="prose">
+        <code>evaluation(key)</code> gives the value with the reason for it, for debugging or
+        analytics.
+      </p>
+      <app-code-panel file="console" [code]="samples.EVALUATION" />
+    </section>
+
+    <section id="loading" class="section" aria-labelledby="loading-title">
+      <h2 id="loading-title" class="section__heading">
+        <span class="section__number">{{ number('loading') }}</span>
+        <span class="section__title">LOADING AND STATUS</span>
+      </h2>
+      <ul class="facts">
+        <li><code>ready()</code> is true once flags have loaded.</li>
+        <li>
+          <code>status()</code> is where the connection stands: <code>connecting</code>,
+          <code>live</code>, <code>reconnecting</code> (flags keep their last values while it
+          retries), <code>unauthorized</code> (the SDK key was revoked, or its environment or
+          project deleted; the SDK stops trying) or <code>stopped</code>.
+        </li>
+        <li>
+          <code>whenReady(timeoutMs?)</code> resolves true once flags load, or false if they won't.
+          It never hangs.
+        </li>
+      </ul>
+      <p class="prose">
+        To keep the first render from showing defaults and then changing, let the app wait for flags
+        briefly as it starts.
+      </p>
+      <app-code-panel file="app.config.ts" [code]="samples.WAIT_FOR_FLAGS" />
+    </section>
+
+    <section id="ssr" class="section" aria-labelledby="ssr-title">
+      <h2 id="ssr-title" class="section__heading">
+        <span class="section__number">{{ number('ssr') }}</span>
+        <span class="section__title">SERVER-SIDE RENDERING</span>
+      </h2>
+      <p class="prose">
+        With Angular SSR, the server fetches the flags once for each request it renders, renders
+        with them and hands them to the browser in the page. The browser starts from those flags, so
+        the page doesn't change as it hydrates, and then connects the live stream.
+      </p>
+      <app-code-panel file="app.config.ts" [code]="samples.SSR" />
+      <ul class="facts">
+        <li>
+          The server needs an absolute URL for the API: <code>serverBaseUrl</code>, or
+          <code>baseUrl</code> if that is absolute.
+        </li>
+        <li>
+          A server shares one request between the pages it renders at once, and reuses flags for 5
+          seconds, so a busy site makes about a dozen requests a minute per key.
+        </li>
+        <li>
+          Prerendered pages, and <code>ng build</code>, use defaults: a build never calls the API.
+        </li>
+      </ul>
+    </section>
+
+    <section id="testing" class="section" aria-labelledby="testing-title">
+      <h2 id="testing-title" class="section__heading">
+        <span class="section__number">{{ number('testing') }}</span>
+        <span class="section__title">TESTING</span>
+      </h2>
+      <p class="prose">
+        <code>provideSwitchyardTesting()</code> gives tests flags that are ready at once, with no
+        network.
+      </p>
+      <app-code-panel file="checkout.spec.ts" [code]="samples.TESTING" />
+      <p class="prose">
+        A value is served to everyone. To test a rollout, an A/B test or targeting rules, pass a
+        whole flag config (<code>FlagConfigDto</code>) instead, and set the user with
+        <code>context</code> or <code>identify()</code>.
+      </p>
+    </section>
+
+    <section id="provide-switchyard" class="section" aria-labelledby="provide-switchyard-title">
+      <h2 id="provide-switchyard-title" class="section__heading">
+        <span class="section__number">{{ number('provide-switchyard') }}</span>
+        <code class="section__code-title">provideSwitchyard(config)</code>
+      </h2>
+      <div class="table" role="table" aria-label="provideSwitchyard options">
+        <div class="table__row table__row--head" role="row">
+          <span class="label table__name" role="columnheader">OPTION</span>
+          <span class="label table__default" role="columnheader">DEFAULT</span>
+          <span class="label table__description" role="columnheader">WHAT IT DOES</span>
+        </div>
+        @for (option of options; track option.name) {
+          <div class="table__row" role="row">
+            <code class="table__name" role="cell">{{ option.name }}</code>
+            <span
+              class="table__default"
+              [class.table__default--required]="option.default === 'required'"
+              role="cell"
+              >{{ option.default }}</span
+            >
+            <span class="table__description" role="cell">{{ option.description }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section id="switchyard" class="section" aria-labelledby="switchyard-title">
+      <h2 id="switchyard-title" class="section__heading">
+        <span class="section__number">{{ number('switchyard') }}</span>
+        <code class="section__code-title">Switchyard</code>
+      </h2>
+      <p class="prose">Inject it anywhere in an app that calls <code>provideSwitchyard()</code>.</p>
+      <div class="table" role="table" aria-label="Switchyard members">
+        <div class="table__row table__row--head" role="row">
+          <span class="label table__member" role="columnheader">MEMBER</span>
+          <span class="label table__description" role="columnheader">GIVES</span>
+        </div>
+        @for (member of members; track member.name) {
+          <div class="table__row" role="row">
+            <code class="table__member" role="cell">{{ member.name }}</code>
+            <span class="table__description" role="cell">{{ member.returns }}</span>
+          </div>
+        }
+      </div>
+      <p class="prose">
+        In development builds, the SDK warns once in the console when an app reads a flag the
+        environment doesn't have, or reads a flag as the wrong kind.
+      </p>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-it-works-title">
+      <h2 id="how-it-works-title" class="section__heading">
+        <span class="section__number">{{ number('how-it-works') }}</span>
+        <span class="section__title">HOW IT WORKS</span>
+      </h2>
+      <p class="prose">
+        The SDK opens <code>GET /api/sdk/v1/stream</code> with the SDK key in the
+        <code>Authorization</code> header and never sends cookies. The stream starts with every flag
+        in the key's environment, then sends each change as it happens. The SDK evaluates flags
+        itself, with the rules in <code>&#64;switchyard/common</code>, and reconnects with backoff
+        after a dropped connection, getting a fresh snapshot each time.
+      </p>
+      <aside class="callout">
+        <span class="label callout__label">NOTE</span>
+        <p>SDK keys are public: they ship inside the app, and they only read flags.</p>
+      </aside>
+    </section>
+
+    <footer class="pager">
+      <p class="pager__edit">
+        Found a mistake? <a [href]="links.docsSource">Edit this page on GitHub ↗</a>
+      </p>
+      <a class="pager__next" routerLink="/" [fragment]="selfHostId">
+        <span class="label pager__next-label">NEXT LEVEL</span>
+        <span class="pager__next-title">Self-host Switchyard →</span>
+      </a>
+    </footer>
+  </main>
+</div>
+
+<app-site-footer />

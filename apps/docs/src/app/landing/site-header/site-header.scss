@@ -48,6 +48,10 @@
   }
 }
 
+.links__item--active {
+  color: var(--color-primary);
+}
+
 .actions {
   display: flex;
   align-items: center;

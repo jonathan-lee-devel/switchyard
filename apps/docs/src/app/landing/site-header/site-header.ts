@@ -11,15 +11,17 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PixelSprite } from '../pixel-sprite/pixel-sprite';
 import { SECTION_IDS, SITE_LINKS } from '../site-links';
 
 export interface MenuItem {
   readonly label: string;
   readonly description: string;
-  /** In-page section to scroll to; otherwise `href` is followed. */
+  /** In-page section of the landing page to scroll to. */
   readonly fragment?: string;
+  /** A page of this site. Otherwise `href` is followed. */
+  readonly route?: string;
   readonly href?: string;
   readonly starred?: boolean;
 }
@@ -31,7 +33,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
     fragment: SECTION_IDS.features,
   },
   { label: 'SELF-HOST', description: 'Your servers, your data', fragment: SECTION_IDS.selfHost },
-  { label: 'DOCS', description: 'Angular SDK, signals & SSE', href: SITE_LINKS.docs },
+  { label: 'DOCS', description: 'Angular SDK, signals & SSE', route: SITE_LINKS.docs },
   { label: 'CHANGELOG', description: 'What shipped, by release', href: SITE_LINKS.changelog },
   {
     label: 'GITHUB',
@@ -43,7 +45,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, NgTemplateOutlet, PixelSprite],
+  imports: [RouterLink, RouterLinkActive, NgTemplateOutlet, PixelSprite],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
   host: {

@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Hero } from './hero/hero';
 import { Levels } from './levels/levels';
 import { PixelSprite } from './pixel-sprite/pixel-sprite';
@@ -9,7 +10,7 @@ import { SECTION_IDS, SITE_LINKS } from './site-links';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [SiteHeader, Hero, Levels, SignalsSection, SiteFooter, PixelSprite],
+  imports: [SiteHeader, Hero, Levels, SignalsSection, SiteFooter, PixelSprite, RouterLink],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.scss',
 })
