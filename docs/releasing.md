@@ -46,7 +46,8 @@ version is published by hand.
    ```sh
    npm login
    pnpm version-packages               # 0.0.0 → 0.1.0, writes the changelogs
-   git commit -am "Version packages"
+   git add -A                          # the changelogs are new files
+   git commit -m "Version packages"
    pnpm release --dry-run              # check what will be published
    pnpm release                        # publishes 0.1.0 and tags it
    git push --follow-tags
