@@ -31,13 +31,17 @@ type ApiState =
     }
   `,
   styles: `
+    /* On the host, so the place it is shown can set its own size. */
+    :host {
+      font-size: 14px;
+      letter-spacing: 0.1em;
+    }
+
     .api-status {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: var(--font-label);
-      font-size: 14px;
-      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--color-muted);
     }

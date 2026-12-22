@@ -31,6 +31,10 @@ import { SITE_LINKS } from '../site-links';
       color: var(--color-muted);
     }
 
+    .label {
+      font-size: 12px;
+    }
+
     .footer__inner {
       display: flex;
       flex-wrap: wrap;
@@ -55,6 +59,25 @@ import { SITE_LINKS } from '../site-links';
       }
     }
 
+    /* The brand, the API's status and the links share one row. */
+    @media (min-width: 768px) {
+      .footer__inner {
+        white-space: nowrap;
+      }
+
+      app-api-status {
+        font-size: 12px;
+        letter-spacing: var(--tracking-wide);
+      }
+    }
+
+    /* Too narrow for all of it, even once the uptime has grown long. */
+    @media (max-width: 1239px) {
+      .footer__tagline {
+        display: none;
+      }
+    }
+
     @media (max-width: 767px) {
       .footer__inner {
         flex-direction: column;
@@ -62,18 +85,10 @@ import { SITE_LINKS } from '../site-links';
         padding-block: 28px 40px;
       }
 
-      .footer__tagline {
-        display: none;
-      }
-
       .footer__links {
         flex-wrap: wrap;
         order: -1;
         gap: 12px 24px;
-      }
-
-      .label {
-        font-size: 12px;
       }
     }
 
