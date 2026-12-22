@@ -524,3 +524,10 @@
     width: auto;
   }
 }
+
+// "provideSwitchyard(config)" beside its number, within the margins.
+@media (max-width: 389px) {
+  .section__code-title {
+    font-size: 16px;
+  }
+}

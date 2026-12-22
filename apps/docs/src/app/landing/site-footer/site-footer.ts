@@ -67,12 +67,19 @@ import { SITE_LINKS } from '../site-links';
       }
 
       .footer__links {
+        flex-wrap: wrap;
         order: -1;
-        gap: 24px;
+        gap: 12px 24px;
       }
 
       .label {
         font-size: 12px;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .footer__links {
+        column-gap: 10px;
       }
     }
   `,
