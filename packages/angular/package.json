@@ -1,6 +1,6 @@
 {
   "name": "@jdevel/switchyard-angular-client-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Angular SDK for Switchyard, the self-hosted feature flag service: read flags as signals that update live over server-sent events.",
   "keywords": [
     "angular",
