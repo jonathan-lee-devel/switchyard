@@ -1,5 +1,12 @@
 # @jdevel/switchyard-angular-client-sdk
 
+## 0.2.0
+
+### Patch Changes
+
+- Updated dependencies [f3f76e3]
+  - @jdevel/switchyard-common@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
