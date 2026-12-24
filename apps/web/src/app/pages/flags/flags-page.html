@@ -40,7 +40,7 @@
           />
           <div class="toolbar__filters">
             <label class="search">
-              <app-pixel-icon name="search" [size]="14" />
+              <app-icon name="search" />
               <span class="visually-hidden">Search flags</span>
               <input
                 class="search__input"
@@ -49,7 +49,7 @@
                 [(ngModel)]="query"
               />
             </label>
-            <select class="select toolbar__filter" aria-label="Strategy" [(ngModel)]="filter">
+            <select class="select select--filter" aria-label="Strategy" [(ngModel)]="filter">
               @for (option of filters; track option.value) {
                 <option [value]="option.value">{{ option.label }}</option>
               }

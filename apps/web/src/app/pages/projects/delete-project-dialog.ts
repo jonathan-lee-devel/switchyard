@@ -19,35 +19,36 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
       (submitted)="remove()"
     >
       <p modalSubtitle>
-        <span class="name">{{ project().name }}</span> · {{ project().key }}
+        <span class="dialog-subject">{{ project().name }}</span> ·
+        <span class="dialog-code">{{ project().key }}</span>
       </p>
 
-      <p class="consequence">
+      <p class="dialog-consequence">
         Everything in the project goes with it. Apps using its SDK keys stop getting flag changes at
-        once, and are <span class="text-danger">refused</span> from then on.
+        once, and are <strong class="text-stop">refused</strong> from then on.
       </p>
 
       <dl class="counts">
         <div class="count">
-          <dt class="label">Environments</dt>
+          <dt>Environments</dt>
           <dd>{{ project().environments.length }}</dd>
         </div>
         <div class="count">
-          <dt class="label">Flags</dt>
+          <dt>Flags</dt>
           <dd>{{ project().flagCount }}</dd>
         </div>
         <div class="count">
-          <dt class="label">SDK keys</dt>
-          <dd [class.text-danger]="project().sdkKeyCount > 0">{{ project().sdkKeyCount }}</dd>
+          <dt>SDK keys</dt>
+          <dd [class.text-stop]="project().sdkKeyCount > 0">{{ project().sdkKeyCount }}</dd>
         </div>
       </dl>
 
-      <label class="confirm">
-        <span class="text-muted">
-          Type <span class="confirm__key">{{ project().key }}</span> to confirm
+      <label class="dialog-confirm">
+        <span>
+          Type <span class="dialog-code dialog-confirm__match">{{ project().key }}</span> to confirm
         </span>
         <input
-          class="input confirm__input"
+          class="input input--code"
           autofocus
           autocomplete="off"
           spellcheck="false"
@@ -65,61 +66,42 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
     </app-modal>
   `,
   styles: `
-    .name,
-    .confirm__key {
-      color: var(--color-text);
-    }
-
-    .consequence {
-      font-size: 15px;
-      line-height: 24px;
-    }
-
     .counts {
       display: flex;
       margin: 0;
-      border: 2px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
-      background-color: color-mix(in srgb, var(--color-danger) 6%, transparent);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-box);
     }
 
     .count {
       display: flex;
       flex: 1 1 0;
-      flex-direction: column-reverse;
-      gap: 8px;
-      padding: 14px;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      padding: 14px 16px;
 
       & + & {
-        border-left: 2px solid color-mix(in srgb, var(--color-danger) 25%, transparent);
+        border-left: 1px solid var(--color-rule);
       }
 
       dt {
-        font-size: 12px;
-        line-height: 16px;
-        letter-spacing: var(--tracking-wider);
-        text-transform: uppercase;
-        color: var(--color-muted);
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--color-slate);
       }
 
       dd {
         margin: 0;
-        font-family: var(--font-display);
-        font-size: 18px;
-        line-height: 22px;
+        font-family: var(--font-code);
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 28px;
       }
-    }
 
-    .confirm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 18px;
-    }
-
-    .confirm__input:focus {
-      border-color: var(--color-danger);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
+      @media (max-width: 599px) {
+        padding-inline: 12px;
+      }
     }
   `,
 })

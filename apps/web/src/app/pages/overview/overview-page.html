@@ -3,10 +3,10 @@
 <dl class="readouts" aria-label="Project readouts">
   @for (readout of readouts(); track readout.label) {
     <div class="readout">
-      <dt class="label readout__label">{{ readout.label }}</dt>
+      <dt class="readout__label">{{ readout.label }}</dt>
       <dd class="readout__value" [class]="readout.tone ? 'text-' + readout.tone : ''">
         @if (readout.dot) {
-          <span class="status-dot status-dot--glow readout__dot"></span>
+          <span class="status-dot readout__dot"></span>
         }
         @if (readout.spoken) {
           <span aria-hidden="true">{{ readout.value }}</span>
@@ -31,28 +31,20 @@
     <ol class="setup__steps">
       @for (step of steps(); track step.title; let i = $index) {
         <li class="step" [class.step--done]="step.done">
-          <span class="step__number" aria-hidden="true">0{{ i + 1 }}</span>
+          <span class="step__number" aria-hidden="true">
+            @if (step.done) {
+              <app-icon name="check" [weight]="2.2" />
+            } @else {
+              {{ i + 1 }}
+            }
+          </span>
           <div class="step__text">
             <h3 class="step__title">{{ step.title }}</h3>
             <p class="step__description">{{ step.description }}</p>
           </div>
           <div class="step__action">
             @if (step.done) {
-              <span class="step__done">
-                <svg
-                  width="14"
-                  height="12"
-                  viewBox="0 0 7 6"
-                  shape-rendering="crispEdges"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M6 0h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1z"
-                    fill="currentColor"
-                  />
-                </svg>
-                Done
-              </span>
+              <span class="step__done">Done</span>
             } @else {
               <a class="btn" [class.btn--primary]="i === nextStep()" [routerLink]="step.path">
                 {{ step.action }}

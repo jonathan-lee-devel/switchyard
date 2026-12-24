@@ -1,38 +1,59 @@
-// Switchyard admin: the docs site's retro arcade tokens, used more quietly for
-// a working tool. Values mirror the design tokens in the "Switchyard" Paper file
-// (page "Admin Portal").
+// Switchyard admin: the docs site's design system, laid out for a working tool. Dark only.
+// Token values mirror the design tokens in the "Switchyard" Paper file (page "Admin Portal"),
+// and apps/docs uses the same ones.
 
 @use './app/pages/flags/dialogs/dialog-layout';
 
 :root {
   color-scheme: dark;
 
-  --color-bg: #050608;
-  --color-surface: #0c0f14;
-  --color-line: #1e2630;
-  --color-text: #e6f2e9;
-  --color-muted: #8a9aa6;
-  --color-primary: #3dff6e;
-  --color-primary-shadow: #1a7a35;
-  --color-danger: #ff3d5a;
-  --color-accent: #ffc23d;
-  --color-dim: #2a3644;
-  --color-placeholder: #56646f;
-  --color-secondary-text: #b8c7bd;
-  // A fourth variant colour, for A/B tests with more than three arms.
-  --color-info: #4fa3ff;
-  --color-danger-shadow: #7a1a2a;
+  // Surfaces, from the page up.
+  --color-paper: #0b0f19;
+  --color-wash: #0f1523;
+  --color-panel: #131b2b;
+  --color-raised: #1e293d;
+  --color-scrim: rgb(5 7 12 / 72%);
 
-  --font-display: 'Press Start 2P', ui-monospace, monospace;
-  --font-label: 'Silkscreen', ui-monospace, monospace;
-  --font-body: 'JetBrains Mono', ui-monospace, monospace;
+  --color-rule: #1f2937;
+  --color-rule-strong: #3a4963;
 
-  --tracking-tight: -0.02em;
-  --tracking-wide: 0.08em;
-  --tracking-wider: 0.12em;
+  --color-ink: #f2f5fb;
+  --color-slate: #9ba8bf;
+
+  // Cobalt is for fills; as text on a dark surface it is too dim, so links are lighter.
+  --color-cobalt: #3d59f5;
+  --color-cobalt-hover: #536cf7;
+  --color-cobalt-soft: #1a2450;
+  --color-link: #93a5ff;
+
+  // The colours of A/B variants after cobalt, in order; --color-go sits between the last two.
+  --color-coral: #ff6b47;
+  --color-amber: #f5b84b;
+  --color-violet: #8f52cc;
+
+  --color-go: #3dd598;
+  --color-go-fill: #148a61;
+  --color-go-soft: #0f2f27;
+  --color-caution: #f5b95f;
+  --color-stop: #ff8a9f;
+  --color-stop-fill: #cc2045;
+  --color-stop-fill-hover: #dd3557;
+  --color-stop-soft: #3b1524;
+  --color-stop-rule: #6b2a3c;
+
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'Geist Mono', ui-monospace, monospace;
+
+  --radius-control: 6px;
+  --radius-box: 8px;
+  --radius-card: 10px;
+  --radius-dialog: 14px;
+  --shadow-panel: 0 30px 60px -12px rgb(0 0 0 / 60%);
+  --ring-focus: 0 0 0 3px rgb(61 89 245 / 40%);
+  --ring-stop: 0 0 0 3px rgb(255 138 159 / 20%);
 
   --sidebar-width: 256px;
-  --topbar-height: 64px;
+  --topbar-height: 56px;
   --page-gutter: 40px;
 }
 
@@ -50,11 +71,11 @@
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -85,14 +106,19 @@ textarea {
   color: inherit;
 }
 
+code {
+  font-family: var(--font-code);
+  font-variant-ligatures: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
 }
 
 ::selection {
-  background-color: var(--color-primary);
-  color: var(--color-bg);
+  background-color: var(--color-cobalt);
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -113,59 +139,77 @@ textarea {
   white-space: nowrap;
 }
 
-// Typography
+// Every routed page stacks its sections with the same rhythm. Pages that open on a table or
+// toolbar sit close under the header; .page--spaced is for the rest.
 
-.label {
-  font-family: var(--font-label);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wider);
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+
+  @media (max-width: 899px) {
+    gap: 24px;
+  }
+}
+
+.page--spaced {
+  gap: 36px;
+
+  @media (max-width: 899px) {
+    gap: 32px;
+  }
+}
+
+// Text colours
+
+.text-ink {
+  color: var(--color-ink);
 }
 
 .text-muted {
-  color: var(--color-muted);
+  color: var(--color-slate);
 }
 
-.text-primary {
-  color: var(--color-primary);
+.text-link {
+  color: var(--color-link);
 }
 
-.text-accent {
-  color: var(--color-accent);
+.text-go {
+  color: var(--color-go);
 }
 
-.text-danger {
-  color: var(--color-danger);
+.text-caution {
+  color: var(--color-caution);
 }
 
-// Buttons: square corners, Silkscreen labels; the primary one keeps the
-// arcade-cabinet hard offset shadow. Silkscreen is drawn on an 8px grid, so
-// labels stay at 16px regular: bold or smaller sizes smear the pixel letters.
+.text-stop {
+  color: var(--color-stop);
+}
+
+// Buttons. --btn-surface lets a dialog or notice lift the outlined ones off its own colour.
 
 .btn {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 20px;
-  border: 2px solid var(--color-muted);
-  background: none;
-  font-family: var(--font-label);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  padding: 8px 16px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--btn-surface, var(--color-paper));
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
   white-space: nowrap;
-  color: var(--color-text);
+  color: var(--color-ink);
   cursor: pointer;
   transition:
-    transform 80ms steps(2),
-    box-shadow 80ms steps(2),
+    background-color 120ms,
     border-color 120ms;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-text);
+    border-color: var(--color-slate);
   }
 
   &:disabled {
@@ -175,75 +219,73 @@ textarea {
 }
 
 .btn--primary {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  box-shadow: 4px 4px 0 0 var(--color-primary-shadow);
-  color: var(--color-bg);
+  border-color: var(--color-cobalt);
+  background-color: var(--color-cobalt);
+  color: #fff;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 0 var(--color-primary-shadow);
-  }
-
-  &:active:not(:disabled) {
-    transform: translate(4px, 4px);
-    box-shadow: none;
+    border-color: var(--color-cobalt-hover);
+    background-color: var(--color-cobalt-hover);
   }
 }
 
 .btn--sm {
-  padding: 8px 12px;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 18px;
+
+  @media (max-width: 599px) {
+    padding-block: 8px;
+  }
 }
 
-// The strategy a flag runs now, among its row's strategy buttons.
-.btn--accent {
-  border-color: var(--color-accent);
-  background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  color: var(--color-accent);
+// The one in use among several, such as the strategy a flag runs now.
+.btn--selected {
+  border-color: var(--color-cobalt);
+  background-color: var(--color-cobalt-soft);
+  color: var(--color-link);
 
   &:hover:not(:disabled) {
-    border-color: var(--color-accent);
-    background-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    border-color: var(--color-link);
   }
 }
 
 .btn--danger {
-  border-color: color-mix(in srgb, var(--color-danger) 55%, transparent);
-  color: var(--color-danger);
+  border-color: var(--color-stop-rule);
+  background: none;
+  color: var(--color-stop);
 
   &:hover:not(:disabled) {
-    border-color: var(--color-danger);
+    border-color: var(--color-stop);
   }
 }
 
 .btn--danger-solid {
-  border-color: var(--color-danger);
-  background-color: var(--color-danger);
-  box-shadow: 4px 4px 0 0 var(--color-danger-shadow);
-  color: var(--color-bg);
+  border-color: var(--color-stop-fill);
+  background-color: var(--color-stop-fill);
+  color: #fff;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-danger);
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 0 var(--color-danger-shadow);
+    border-color: var(--color-stop-fill-hover);
+    background-color: var(--color-stop-fill-hover);
   }
 }
 
 // A borderless action inside a form, such as "+ Add step".
 .btn--link {
-  padding: 4px 0;
+  padding: 0;
   border: none;
+  border-radius: 3px;
+  background: none;
   font-size: 14px;
-  letter-spacing: 0.06em;
-  color: var(--color-primary);
+  color: var(--color-link);
 
   &:hover:not(:disabled) {
-    color: var(--color-text);
+    color: var(--color-ink);
   }
 }
 
-// A square button holding one pixel icon, such as close or remove.
+// A square button holding one icon, such as close or delete.
 .icon-btn {
   display: inline-flex;
   flex-shrink: 0;
@@ -252,20 +294,26 @@ textarea {
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 2px solid var(--color-line);
+  border: none;
+  border-radius: var(--radius-control);
   background: none;
-  color: var(--color-muted);
+  color: var(--color-slate);
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    border-color: var(--color-muted);
-    color: var(--color-text);
+    background-color: var(--color-raised);
+    color: var(--color-ink);
   }
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    color: var(--color-rule-strong);
   }
+}
+
+// Takes only its 16px icon's room in a row, and keeps the full area to press.
+.icon-btn--inline {
+  margin: -8px;
 }
 
 // Form controls
@@ -274,63 +322,258 @@ textarea {
 .select {
   width: 100%;
   min-width: 0;
-  padding: 10px 14px;
-  border: 2px solid var(--color-line);
-  border-radius: 0;
-  background-color: var(--color-bg);
-  font-family: var(--font-body);
+  padding: 9px 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background-color: transparent;
   font-size: 15px;
   line-height: 20px;
-  color: var(--color-text);
+  color: var(--color-ink);
 
   &::placeholder {
-    color: var(--color-placeholder);
+    color: var(--color-slate);
+    opacity: 1;
   }
 
   &:focus {
-    border-color: var(--color-primary);
+    border-color: var(--color-link);
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    box-shadow: var(--ring-focus);
   }
 
   &[aria-invalid='true'] {
-    border-color: var(--color-danger);
+    border-color: var(--color-stop);
+
+    &:focus {
+      box-shadow: var(--ring-stop);
+    }
+  }
+
+  // Phones zoom the page into a field whose text is smaller than this.
+  @media (max-width: 599px) {
+    font-size: 16px;
   }
 }
 
 .select {
   appearance: none;
-  padding-right: 32px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1h-5zM1 1h3v1h-3zM2 2h1v1h-1z' fill='%238a9aa6'/%3E%3C/svg%3E");
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%239ba8bf' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
   background-position: right 12px center;
   background-repeat: no-repeat;
+  text-overflow: ellipsis;
   cursor: pointer;
+
+  option {
+    background-color: var(--color-panel);
+  }
 }
 
 .input--code {
-  color: var(--color-primary);
+  font-family: var(--font-code);
+  font-size: 14px;
+  font-variant-ligatures: none;
+
+  @media (max-width: 599px) {
+    font-size: 16px;
+  }
 }
 
 textarea.input {
   resize: vertical;
 }
 
+// The browser's own clear button, drawn as the rest of the icons are.
+input[type='search']::-webkit-search-cancel-button {
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  appearance: none;
+  background-color: var(--color-slate);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M5 5L15 15M15 5L5 15'/%3E%3C/svg%3E");
+  cursor: pointer;
+}
+
+// A search box: an icon and an input that share one border.
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 280px;
+  max-width: 100%;
+  padding-inline: 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  color: var(--color-slate);
+
+  &:focus-within {
+    border-color: var(--color-link);
+    box-shadow: var(--ring-focus);
+  }
+}
+
+.search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 0;
+  border: none;
+  outline: none;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-ink);
+
+  &::placeholder {
+    color: var(--color-slate);
+    opacity: 1;
+  }
+}
+
+// A select beside a search box, as wide as its longest option.
+.select--filter {
+  width: auto;
+  padding-block: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+// A list's toolbar, with its filters on the right.
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 599px) {
+  .toolbar {
+    gap: 10px;
+  }
+
+  .toolbar__filters {
+    width: 100%;
+  }
+
+  .search,
+  .select--filter {
+    width: 100%;
+  }
+
+  .search__input,
+  .select--filter {
+    padding-block: 10px;
+    font-size: 16px;
+  }
+}
+
+// Tables: thin rules, no boxes. Each page sets its own columns.
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.table__head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-rule-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-slate);
+}
+
+// A line in place of a list: loading, or nothing to show.
+.notice {
+  padding-block: 25px;
+  border-block: 1px solid var(--color-rule);
+  border-top-color: var(--color-rule-strong);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--color-slate);
+
+  // The table's head already drew the rule above.
+  .table & {
+    border-top: none;
+  }
+}
+
+.notice--error {
+  --btn-surface: var(--color-raised);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 12px 14px 12px 18px;
+  border: 1px solid var(--color-stop-rule);
+  border-radius: var(--radius-box);
+  background-color: var(--color-stop-soft);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--color-stop);
+}
+
+// Small parts
+
 .status-dot {
   display: inline-block;
   flex-shrink: 0;
   width: 8px;
   height: 8px;
+  border-radius: 50%;
   background-color: currentColor;
 }
 
-.status-dot--glow {
-  box-shadow: 0 0 8px 0 currentColor;
+// A small rounded label, such as "Current" or "Production".
+.pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--color-cobalt-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--color-link);
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+  }
 }
 
-// Every routed page stacks its sections with the same rhythm.
+.pill--stop {
+  background-color: var(--color-stop-soft);
+  color: var(--color-stop);
+}
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
+// A project's initials on a tile.
+.mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  background-color: var(--color-raised);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.mark--current {
+  background-color: var(--color-rule-strong);
+  color: #fff;
 }

@@ -57,8 +57,8 @@ const TOKEN_PATTERN = new RegExp(
 );
 
 /**
- * A deliberately small TypeScript highlighter for the site's fixed code samples,
- * in the arcade palette. Returns one token list per line; multi-line strings are split.
+ * A deliberately small TypeScript highlighter for the site's fixed code samples; styles.scss
+ * colours each kind. Returns one token list per line; multi-line strings are split.
  */
 export function highlight(code: string): CodeLine[] {
   const tokens: Token[] = [];

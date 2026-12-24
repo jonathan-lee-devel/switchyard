@@ -8,14 +8,14 @@
 
   <section class="readout" aria-label="Now serving">
     <div class="readout__top">
-      <div class="readout__figure">
-        <span class="readout__percentage">{{ progress().percentage }}%</span>
-        <span class="readout__caption">
-          <span class="dialog-section__label">Now serving {{ serves() }}</span>
-          <span class="text-muted">{{ since() }}</span>
+      <span class="readout__percentage">{{ progress().percentage }}%</span>
+      <span class="readout__caption">
+        <span class="readout__serving">
+          Now serving <span class="dialog-code">{{ serves() }}</span>
         </span>
-      </div>
-      <span class="dialog-badge" [class]="'text-' + badge().tone">
+        <span>{{ since() }}</span>
+      </span>
+      <span class="dialog-badge" [class]="'dialog-badge--' + badge().tone">
         <span class="status-dot"></span>{{ badge().label }}
       </span>
     </div>
@@ -31,15 +31,15 @@
       <span id="schedule-label" class="dialog-section__label">Schedule</span>
       <button type="button" class="btn btn--link" (click)="addStep()">+ Add step</button>
     </div>
-    <ol class="dialog-table">
+    <ol class="steps">
       @for (step of steps(); track $index; let i = $index) {
-        <li class="dialog-table__row step" [class]="'step--' + stepState(i)">
-          <span class="step__number">{{ stepNumber(i) }}</span>
+        <li class="step" [class]="'step--' + stepState(i)" [class.step--started]="!!step.startedAt">
+          <span class="step__number">{{ i + 1 }}</span>
           @if (step.startedAt) {
             <span class="step__percentage step__fixed">{{ step.percentage }}%</span>
             <span class="step__time step__fixed">{{ formatDateTime(step.startedAt) }}</span>
           } @else {
-            <span class="step__percentage step__input">
+            <span class="dialog-number step__percentage">
               <input
                 class="input"
                 type="number"
@@ -49,7 +49,7 @@
                 [ngModel]="step.percentage"
                 (ngModelChange)="setStep(i, { percentage: $event })"
               />
-              <span class="dialog-unit">%</span>
+              <span class="dialog-number__unit">%</span>
             </span>
             <input
               class="input step__time"
@@ -64,11 +64,11 @@
             @if (!step.startedAt) {
               <button
                 type="button"
-                class="icon-btn"
+                class="icon-btn icon-btn--inline"
                 [attr.aria-label]="'Remove step ' + (i + 1)"
                 (click)="removeStep(i)"
               >
-                <app-pixel-icon name="close" />
+                <app-icon name="close" />
               </button>
             }
           </span>

@@ -1,14 +1,17 @@
 <div class="shell" [class.shell--nav-open]="navOpen()">
   <aside id="admin-nav" class="sidebar" aria-label="Admin">
-    <div class="brand">
-      <a class="brand__logo" routerLink="/" aria-label="Switchyard admin, home">
-        <app-pixel-alien class="text-primary" />
-        <span class="brand__word">SWITCHYARD</span>
+    <div class="sidebar__top">
+      <a class="sidebar__brand" routerLink="/" aria-label="Switchyard admin, home">
+        <app-brand />
       </a>
-      <p class="brand__instance">
-        <span class="label text-accent">ADMIN</span>
-        <span class="text-muted">· self-hosted</span>
-      </p>
+      <button
+        type="button"
+        class="icon-btn sidebar__close"
+        aria-label="Close menu"
+        (click)="closeNavAndFocus()"
+      >
+        <app-icon name="close" [size]="20" [weight]="1.6" />
+      </button>
     </div>
 
     <nav class="nav" aria-label="Sections">
@@ -23,7 +26,6 @@
                 routerLinkActive="nav__item--active"
                 ariaCurrentWhenActive="page"
               >
-                <span class="nav__marker" aria-hidden="true"></span>
                 {{ item.label }}
               </a>
             </li>
@@ -31,7 +33,7 @@
         </ul>
       }
 
-      <h2 class="label nav__group">Instance</h2>
+      <h2 class="nav__group">Instance</h2>
       <ul class="nav__list">
         @for (item of instanceNav; track item.path) {
           <li>
@@ -42,14 +44,12 @@
               [routerLinkActiveOptions]="exactPath"
               ariaCurrentWhenActive="page"
             >
-              <span class="nav__marker" aria-hidden="true"></span>
               {{ item.label }}
             </a>
           </li>
         }
         <li>
           <button type="button" class="nav__item nav__sign-out" (click)="signOut()">
-            <span class="nav__marker" aria-hidden="true"></span>
             Sign out
           </button>
         </li>
@@ -66,6 +66,7 @@
   <div class="main">
     <header class="topbar">
       <button
+        #menuButton
         type="button"
         class="menu-button"
         aria-controls="admin-nav"
@@ -73,23 +74,21 @@
         (click)="toggleNav()"
       >
         <span class="visually-hidden">Menu</span>
-        <span class="menu-button__bar"></span>
-        <span class="menu-button__bar"></span>
-        <span class="menu-button__bar"></span>
+        <app-icon name="menu" [size]="20" [weight]="1.6" />
       </button>
 
       <nav class="crumbs" aria-label="Breadcrumb">
         @if (crumbs(); as trail) {
           @if (trail.length > 0) {
             <ol class="crumbs__list">
-              <li class="label text-muted">{{ trail[0] }}</li>
-              <li class="label crumbs__current" aria-current="page">{{ trail[1] }}</li>
+              <li class="crumbs__parent">{{ trail[0] }}</li>
+              <li class="crumbs__current" aria-current="page">{{ trail[1] }}</li>
             </ol>
           }
         }
       </nav>
 
-      <a class="label topbar__docs" [href]="docsUrl" target="_blank" rel="noopener">DOCS ↗</a>
+      <a class="topbar__docs" [href]="docsUrl" target="_blank" rel="noopener">Docs ↗</a>
     </header>
 
     <main class="content">

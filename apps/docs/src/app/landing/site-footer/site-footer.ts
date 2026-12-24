@@ -1,38 +1,34 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiStatus } from '../../api-status/api-status';
-import { PixelSprite } from '../pixel-sprite/pixel-sprite';
 import { SITE_LINKS } from '../site-links';
 
 @Component({
   selector: 'app-site-footer',
-  imports: [ApiStatus, PixelSprite, RouterLink],
+  imports: [ApiStatus, RouterLink],
   template: `
     <footer class="footer">
       <div class="container footer__inner">
-        <div class="footer__brand">
-          <app-pixel-sprite name="scout" [pixel]="2" />
-          <span class="label">SWITCHYARD · FREE &amp; OPEN SOURCE</span>
-          <span class="label footer__tagline">· GAME OVER FOR BAD DEPLOYS</span>
-        </div>
+        <p>
+          <strong class="footer__brand">Switchyard</strong> · Free &amp; open source
+          <span class="footer__tagline">· No more bad deploys</span>
+        </p>
         <app-api-status />
         <nav class="footer__links" aria-label="Footer">
-          <a class="label" [routerLink]="links.docs">DOCS</a>
-          <a class="label" [href]="links.changelog">CHANGELOG</a>
-          <a class="label" [href]="links.license">LICENSE</a>
-          <a class="label" [href]="links.github">GITHUB</a>
+          <a [routerLink]="links.docs">Docs</a>
+          <a [href]="links.changelog">Changelog</a>
+          <a [href]="links.license">License</a>
+          <a [href]="links.github">GitHub</a>
         </nav>
       </div>
     </footer>
   `,
   styles: `
     .footer {
-      border-top: 2px solid var(--color-line);
-      color: var(--color-muted);
-    }
-
-    .label {
-      font-size: 12px;
+      border-top: 1px solid var(--color-rule);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
     }
 
     .footer__inner {
@@ -40,39 +36,34 @@ import { SITE_LINKS } from '../site-links';
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px 32px;
+      gap: 20px 28px;
       padding-block: 32px;
     }
 
     .footer__brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      font-weight: 600;
+      color: var(--color-ink);
     }
 
     .footer__links {
       display: flex;
-      gap: 32px;
+      gap: 28px;
+      font-weight: 500;
+      color: var(--color-ink);
 
       a:hover {
-        color: var(--color-primary);
+        color: var(--color-link);
       }
     }
 
-    /* The brand, the API's status and the links share one row. */
+    /* The brand, the API's status and the links share one row, whose uptime may grow long. */
     @media (min-width: 768px) {
       .footer__inner {
         white-space: nowrap;
       }
-
-      app-api-status {
-        font-size: 12px;
-        letter-spacing: var(--tracking-wide);
-      }
     }
 
-    /* Too narrow for all of it, even once the uptime has grown long. */
-    @media (max-width: 1239px) {
+    @media (max-width: 959px) {
       .footer__tagline {
         display: none;
       }
@@ -82,19 +73,23 @@ import { SITE_LINKS } from '../site-links';
       .footer__inner {
         flex-direction: column;
         align-items: flex-start;
-        padding-block: 28px 40px;
+        padding-block: 28px 36px;
       }
 
       .footer__links {
-        flex-wrap: wrap;
+        order: -2;
+        gap: 24px;
+        font-size: 15px;
+      }
+
+      app-api-status {
         order: -1;
-        gap: 12px 24px;
       }
     }
 
-    @media (max-width: 359px) {
+    @media (max-width: 339px) {
       .footer__links {
-        column-gap: 10px;
+        gap: 16px;
       }
     }
   `,

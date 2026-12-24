@@ -2,22 +2,29 @@ import { Component, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { EnvironmentDto, FlagDto } from '@jdevel/switchyard-common';
 import { USER_ATTRIBUTES } from '../../../flags/flag-serving';
-import { Field } from '../../../ui/field';
+
+/** An environment's name inside a dialog's subtitle, in red when it is production. */
+@Component({
+  selector: 'app-environment-name',
+  template: `{{ environment().name.toLowerCase() }}`,
+  host: {
+    '[class.text-stop]': 'environment().production',
+    '[style.font-weight]': 'environment().production ? 600 : null',
+  },
+})
+export class EnvironmentName {
+  readonly environment = input.required<EnvironmentDto>();
+}
 
 /** A flag dialog's subtitle: which flag, and in which environment. */
 @Component({
   selector: 'app-flag-context',
   template: `
-    <span class="flag-context__name">{{ flag().name }}</span> · {{ flag().key }} ·
-    <span [class.text-danger]="environment().production">{{
-      environment().name.toLowerCase()
-    }}</span>
+    <span class="dialog-subject">{{ flag().name }}</span> ·
+    <span class="dialog-code">{{ flag().key }}</span> ·
+    <app-environment-name [environment]="environment()" />
   `,
-  styles: `
-    .flag-context__name {
-      color: var(--color-text);
-    }
-  `,
+  imports: [EnvironmentName],
 })
 export class FlagContext {
   readonly flag = input.required<FlagDto>();
@@ -29,7 +36,7 @@ export class FlagContext {
   selector: 'app-dialog-hint',
   template: `
     @if (problem(); as text) {
-      <span class="text-danger" role="alert">{{ text }}</span>
+      <span class="text-stop" role="alert">{{ text }}</span>
     } @else {
       <ng-content />
     }
@@ -42,10 +49,14 @@ export class DialogHint {
 /** Picks the user attribute a rollout or A/B test hashes, so each user keeps their answer. */
 @Component({
   selector: 'app-bucket-by-field',
-  imports: [Field, FormsModule],
+  imports: [FormsModule],
   template: `
-    <label appField="Bucket by" [hint]="hint()">
-      <select class="select" [(ngModel)]="attribute">
+    <label class="bucket">
+      <span class="bucket__text">
+        <span class="dialog-section__label text-ink">Bucket by</span>
+        <span>{{ hint() }}</span>
+      </span>
+      <select class="select input--code bucket__select" [(ngModel)]="attribute">
         @for (name of attributes; track name) {
           <option [value]="name">{{ name }}</option>
         }
@@ -53,9 +64,37 @@ export class DialogHint {
     </label>
   `,
   styles: `
-    :host {
-      display: block;
-      max-width: 480px;
+    .bucket {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+    }
+
+    .bucket__text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
+    }
+
+    .bucket__select {
+      flex: 0 0 180px;
+      width: 180px;
+    }
+
+    @media (max-width: 599px) {
+      .bucket {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .bucket__select {
+        flex-basis: auto;
+        width: 100%;
+      }
     }
   `,
 })

@@ -9,8 +9,8 @@ import {
   onValue,
 } from '@jdevel/switchyard-common';
 import { OPERATOR_LABELS, USER_ATTRIBUTES, formatValue } from '../../../flags/flag-serving';
+import { Icon } from '../../../ui/icon';
 import { Modal } from '../../../ui/modal';
-import { PixelIcon } from '../../../ui/pixel-icon';
 import { FlagEditDialog } from './dialog-form';
 import { DialogHint, FlagContext } from './dialog-parts';
 
@@ -22,7 +22,7 @@ interface RuleDraft extends TargetingRuleDto {
 /** Serves values by user attributes: ordered rules, first match wins, then a fallback. */
 @Component({
   selector: 'app-targeting-dialog',
-  imports: [Modal, FormsModule, PixelIcon, FlagContext, DialogHint],
+  imports: [Modal, FormsModule, Icon, FlagContext, DialogHint],
   templateUrl: './targeting-dialog.html',
   styleUrl: './targeting-dialog.scss',
 })

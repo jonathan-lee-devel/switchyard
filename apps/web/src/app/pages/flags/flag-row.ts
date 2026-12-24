@@ -3,8 +3,8 @@ import { type EnvironmentDto, type FlagDto, FlagType } from '@jdevel/switchyard-
 import { CLOCK } from '../../clock';
 import { STRATEGY_LABELS, type ServingSummary, environmentState } from '../../flags/flag-serving';
 import { HOUR_MS, timeAgo } from '../../flags/time';
+import { Icon } from '../../ui/icon';
 import { Meter } from '../../ui/meter';
-import { PixelIcon } from '../../ui/pixel-icon';
 import { ToggleSwitch } from '../../ui/toggle-switch';
 
 /** The dialogs a row's buttons open. */
@@ -22,7 +22,7 @@ const STRATEGY_ACTIONS = (['rollout', 'ab-test', 'targeting'] as const).map((kin
  */
 @Component({
   selector: 'app-flag-row',
-  imports: [Meter, PixelIcon, ToggleSwitch],
+  imports: [Icon, Meter, ToggleSwitch],
   templateUrl: './flag-row.html',
   styleUrl: './flag-row.scss',
   host: { role: 'row', class: 'flags-grid' },

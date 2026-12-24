@@ -33,19 +33,19 @@ describe('CopyButton', () => {
   const status = () => fixture.nativeElement.querySelector('[role=status]').textContent;
 
   it('copies its text and says so for two seconds', async () => {
-    expect(label()).toBe('COPY');
+    expect(label()).toBe('Copy');
     expect(button.getAttribute('aria-label')).toBe('Copy the install command');
 
     await click();
 
     expect(writeText).toHaveBeenCalledExactlyOnceWith('npm install');
-    expect(label()).toBe('COPIED');
+    expect(label()).toBe('Copied');
     expect(status()).toBe('Copied');
 
     await vi.advanceTimersByTimeAsync(2000);
     fixture.detectChanges();
 
-    expect(label()).toBe('COPY');
+    expect(label()).toBe('Copy');
     expect(status()).toBe('');
   });
 
@@ -54,7 +54,7 @@ describe('CopyButton', () => {
 
     await click();
 
-    expect(label()).toBe('COPY');
+    expect(label()).toBe('Copy');
     expect(status()).toBe('');
   });
 });

@@ -3,19 +3,15 @@ import type { EnvironmentDto } from '@jdevel/switchyard-common';
 
 /**
  * Picks an environment, as segmented radio buttons: the one the flags list shows, or
- * whose SDK keys are listed. Production environments are marked in red, since changes
+ * whose SDK keys are listed. Production environments have a red dot, since changes
  * there reach real users. `counts` adds a number to each, such as its keys, and a zero
- * shows in amber.
+ * shows in yellow.
  */
 @Component({
   selector: 'app-environment-switcher',
   template: `
     @for (env of environments(); track env.key) {
-      <label
-        class="segment"
-        [class.segment--selected]="env.key === selected()"
-        [class.segment--production]="env.production"
-      >
+      <label class="segment" [class.segment--selected]="env.key === selected()">
         <input
           type="radio"
           [name]="name()"
@@ -23,8 +19,10 @@ import type { EnvironmentDto } from '@jdevel/switchyard-common';
           [checked]="env.key === selected()"
           (change)="selected.set(env.key)"
         />
-        <span class="segment__marker" aria-hidden="true"></span>
-        {{ env.name }}
+        @if (env.production) {
+          <span class="status-dot segment__marker" aria-hidden="true"></span>
+        }
+        <span class="segment__name" [attr.data-name]="env.name">{{ env.name }}</span>
         @if (counts(); as counted) {
           @let count = counted[env.key] ?? 0;
           <span class="segment__count" [class.segment__count--none]="count === 0">
@@ -37,35 +35,34 @@ import type { EnvironmentDto } from '@jdevel/switchyard-common';
   styles: `
     :host {
       display: inline-flex;
-      flex-wrap: wrap;
-      border: 2px solid var(--color-line);
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-box);
+      background-color: var(--color-panel);
     }
 
     .segment {
       position: relative;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 10px 16px;
-      font-family: var(--font-label);
+      padding: 6px 14px;
+      border-radius: var(--radius-control);
       font-size: 14px;
-      line-height: 16px;
-      letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
-      color: var(--color-muted);
+      font-weight: 500;
+      line-height: 20px;
+      white-space: nowrap;
+      color: var(--color-slate);
       cursor: pointer;
 
-      & + & {
-        border-left: 2px solid var(--color-line);
-      }
-
       &:hover {
-        color: var(--color-text);
+        color: var(--color-ink);
       }
 
       &:has(:focus-visible) {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
+        outline: 2px solid var(--color-link);
+        outline-offset: 1px;
       }
 
       input {
@@ -75,38 +72,67 @@ import type { EnvironmentDto } from '@jdevel/switchyard-common';
       }
     }
 
-    .segment__count {
-      color: var(--color-placeholder);
-    }
-
-    .segment__count--none {
-      color: var(--color-accent);
-    }
-
-    .segment__marker {
-      width: 8px;
-      height: 8px;
-      border: 2px solid var(--color-dim);
-    }
-
     .segment--selected {
-      --segment-color: var(--color-primary);
+      background-color: var(--color-raised);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+      color: var(--color-ink);
 
-      background-color: var(--color-surface);
-      box-shadow: inset 0 -3px 0 var(--segment-color);
-      color: var(--color-text);
-
-      .segment__marker {
-        border: none;
-        background-color: var(--segment-color);
+      .segment__name {
+        font-weight: 600;
       }
     }
 
-    .segment--production {
-      --segment-color: var(--color-danger);
+    // Keeps room for the bold name, so selecting a segment moves nothing.
+    .segment__name {
+      display: inline-grid;
+
+      &::after {
+        content: attr(data-name);
+        height: 0;
+        overflow: hidden;
+        font-weight: 600;
+        visibility: hidden;
+      }
+    }
+
+    .segment__marker {
+      color: var(--color-stop);
+    }
+
+    .segment__count {
+      font-family: var(--font-code);
+      font-size: 13px;
+      color: var(--color-slate);
+    }
+
+    .segment__count--none {
+      color: var(--color-caution);
+    }
+
+    // Full width on phones, and in pairs when there are too many for one row.
+    @media (max-width: 599px) {
+      :host {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+
+      :host(.switcher--many) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .segment {
+        flex: 1 1 auto;
+        padding: 8px 10px;
+      }
     }
   `,
-  host: { role: 'radiogroup', 'aria-label': 'Environment' },
+  host: {
+    role: 'radiogroup',
+    'aria-label': 'Environment',
+    '[class.switcher--many]': 'environments().length > 3',
+  },
 })
 export class EnvironmentSwitcher {
   readonly environments = input.required<readonly EnvironmentDto[]>();

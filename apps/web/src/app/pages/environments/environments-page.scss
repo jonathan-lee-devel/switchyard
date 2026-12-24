@@ -1,44 +1,26 @@
 .environments {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
   container: environments / inline-size;
 }
 
 // Columns, shared by the header row and every environment row.
 .envs-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px minmax(0, 400px) 112px;
+  grid-template-columns: minmax(0, 1fr) 220px 280px 80px;
   align-items: center;
-  gap: 12px 24px;
-}
-
-.table {
-  display: flex;
-  flex-direction: column;
-  border-top: 2px solid var(--color-line);
-}
-
-.table__head {
-  padding-block: 14px;
-  border-bottom: 2px solid var(--color-line);
-  font-family: var(--font-label);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-muted);
+  gap: 14px 24px;
 }
 
 .env {
-  padding-block: 18px;
-  border-bottom: 2px solid var(--color-line);
+  min-height: 72px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-rule);
 }
 
-.env__name {
+.env__name,
+.keys-summary {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -46,41 +28,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 2px 10px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 20px;
 }
 
 .env__key {
   overflow: hidden;
+  font-family: var(--font-code);
   font-size: 13px;
-  line-height: 16px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-secondary-text);
-}
-
-.production-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 6px;
-  border: 2px solid var(--color-danger);
-  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
-  font-family: var(--font-label);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 12px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-danger);
-}
-
-.production-tag__dot {
-  width: 6px;
-  height: 6px;
-  background-color: currentColor;
+  color: var(--color-slate);
 }
 
 .env__flags {
@@ -94,72 +55,36 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  line-height: 18px;
 }
 
 .env__count {
-  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.env__note,
+.keys-summary__detail {
   font-size: 13px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.env__note {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-muted);
-}
-
-.keys-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+  line-height: 18px;
+  color: var(--color-slate);
 }
 
 .keys-summary__count {
-  font-family: var(--font-label);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-}
-
-.keys-summary__detail {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-muted);
-}
-
-.env__actions {
-  display: flex;
-  justify-content: flex-end;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .env__delete {
   width: 100%;
-}
-
-.notice {
-  padding-block: 24px;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.notice--error {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  border: 2px solid color-mix(in srgb, var(--color-danger) 50%, transparent);
-  color: var(--color-danger);
+  padding-inline: 0;
 }
 
 // Narrow tables move the keys onto their own line under the environment.
 @container environments (max-width: 900px) {
   .envs-grid {
-    grid-template-columns: minmax(0, 1fr) 180px 112px;
+    grid-template-columns: minmax(0, 1fr) 220px 80px;
   }
 
   .table__head > :nth-child(3) {
@@ -167,23 +92,54 @@
   }
 
   .keys-summary {
-    grid-column: 1 / -1;
+    flex-direction: row;
     grid-row: 2;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    gap: 0;
+  }
+
+  .keys-summary__count + .keys-summary__detail::before {
+    content: '·';
+    padding-inline: 4px;
+  }
+
+  .keys-summary__detail {
+    font-size: 14px;
   }
 }
 
+// Narrower still, each environment is a block, and the head keeps only its rule for the eye.
 @container environments (max-width: 560px) {
   .envs-grid {
-    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-columns: minmax(0, 1fr) 80px;
   }
 
-  .table__head > :nth-child(2) {
-    display: none;
+  .table__head {
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .env {
+    padding-block: 18px;
+  }
+
+  .env__title {
+    font-size: 16px;
+    line-height: 22px;
   }
 
   .env__flags {
-    grid-column: 1 / -1;
     grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  // Says what the head's column did.
+  .env__count::after {
+    content: ' flags on';
+    font-weight: 400;
+    color: var(--color-slate);
   }
 
   .keys-summary {

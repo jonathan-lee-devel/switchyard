@@ -56,7 +56,7 @@
   </fieldset>
 
   @if (type() === FlagType.Variants) {
-    <fieldset appField="Values" hint="The first is the control: what the flag serves when off.">
+    <fieldset appField="Values">
       <div class="values">
         @for (value of values(); track $index; let i = $index) {
           <div class="value">
@@ -70,16 +70,17 @@
             />
             <button
               type="button"
-              class="icon-btn"
+              class="icon-btn icon-btn--inline"
               [attr.aria-label]="'Remove value ' + (i + 1)"
               [disabled]="values().length <= 2"
               (click)="removeValue(i)"
             >
-              <app-pixel-icon name="close" />
+              <app-icon name="close" />
             </button>
           </div>
         }
       </div>
+      <p class="values__hint">The first is the control: what the flag serves when off.</p>
       <div>
         <button type="button" class="btn btn--link" (click)="addValue()">+ Add value</button>
       </div>
@@ -95,7 +96,9 @@
             [checked]="enabledIn().has(env.key)"
             (change)="toggleEnvironment(env.key)"
           />
-          <span class="dialog-check__box"><app-pixel-icon name="check" /></span>
+          <span class="dialog-check__box"
+            ><app-icon name="check" [size]="14" [weight]="2.4"
+          /></span>
           {{ env.name }}
         </label>
       }

@@ -9,15 +9,8 @@ import { PageHeader } from '../../ui/page-header';
       heading="Settings"
       description="Configuration for this self-hosted instance."
     />
-    <p class="settings__empty">Nothing to configure yet.</p>
+    <p class="notice">Nothing to configure yet.</p>
   `,
-  styles: `
-    .settings__empty {
-      padding-block: 24px;
-      border-block: 2px solid var(--color-line);
-      color: var(--color-muted);
-    }
-  `,
-  host: { class: 'page' },
+  host: { class: 'page page--spaced' },
 })
 export class SettingsPage {}

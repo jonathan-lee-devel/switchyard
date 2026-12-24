@@ -1,6 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { DOCS_URL } from '../links';
-import { PixelAlien } from './pixel-alien';
+
+/** One track splitting into seven, from cobalt at the bottom to coral at the top. */
+const TRACKS = ['#3D59F5', '#5A50E6', '#7D4AD0', '#A04AB4', '#C4528F', '#E55E66', '#FF6B47'].map(
+  (color, i) => ({
+    color,
+    path: `M60 212C190 212 220 ${198 - i * 26} 400 ${192 - i * 26}`,
+  }),
+);
 
 /**
  * What a section shows before it has anything in it. The action stays disabled, marked
@@ -8,55 +15,77 @@ import { PixelAlien } from './pixel-alien';
  */
 @Component({
   selector: 'app-empty-state',
-  imports: [PixelAlien],
   template: `
-    <app-pixel-alien class="empty-state__mark" [width]="40" />
-    <h2 class="empty-state__heading">{{ heading() }}</h2>
-    <p class="empty-state__body"><ng-content /></p>
-    <div class="empty-state__actions">
-      @if (actionReady()) {
-        <button type="button" class="btn btn--primary" (click)="action.emit()">
-          + {{ actionLabel() }}
-        </button>
-      } @else {
-        <button type="button" class="btn btn--primary" disabled aria-describedby="empty-state-soon">
-          + {{ actionLabel() }}
-        </button>
-        <span id="empty-state-soon" class="label text-accent">Coming soon</span>
-      }
-      <a class="label empty-state__docs" [href]="docsUrl" target="_blank" rel="noopener">
-        {{ docsLabel() }} ↗
-      </a>
+    <div class="empty-state__text">
+      <h2 class="empty-state__heading">{{ heading() }}</h2>
+      <p class="empty-state__body"><ng-content /></p>
+      <div class="empty-state__actions">
+        @if (actionReady()) {
+          <button type="button" class="btn btn--primary" (click)="action.emit()">
+            + {{ actionLabel() }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn--primary"
+            disabled
+            aria-describedby="empty-state-soon"
+          >
+            + {{ actionLabel() }}
+          </button>
+          <span id="empty-state-soon" class="empty-state__soon">Coming soon</span>
+        }
+        <a class="empty-state__docs" [href]="docsUrl" target="_blank" rel="noopener">
+          {{ docsLabel() }} ↗
+        </a>
+      </div>
     </div>
+    <svg
+      class="empty-state__art"
+      width="400"
+      height="260"
+      viewBox="0 0 400 260"
+      fill="none"
+      stroke-width="2"
+      aria-hidden="true"
+      focusable="false"
+    >
+      @for (track of tracks; track track.color) {
+        <path [attr.d]="track.path" [attr.stroke]="track.color" opacity="0.85" />
+      }
+      <path d="M0 212H60" stroke="var(--color-cobalt)" />
+    </svg>
   `,
   styles: `
     :host {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 20px;
-      padding: 56px 48px;
-      border: 2px dashed var(--color-line);
+      justify-content: space-between;
+      margin-top: 8px;
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background-color: var(--color-wash);
     }
 
-    .empty-state__mark {
-      color: var(--color-primary);
-      opacity: 0.5;
+    .empty-state__text {
+      display: flex;
+      flex: 0 1 600px;
+      flex-direction: column;
+      gap: 12px;
+      padding: 48px 0 48px 48px;
     }
 
     .empty-state__heading {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 20px;
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 28px;
+      letter-spacing: -0.02em;
     }
 
     .empty-state__body {
-      max-width: 520px;
-      font-size: 15px;
+      font-size: 16px;
       line-height: 24px;
-      color: var(--color-muted);
+      color: var(--color-slate);
     }
 
     .empty-state__actions {
@@ -64,26 +93,47 @@ import { PixelAlien } from './pixel-alien';
       flex-wrap: wrap;
       align-items: center;
       gap: 16px 24px;
-      padding-top: 8px;
+      padding-top: 12px;
     }
 
-    .label {
-      text-transform: uppercase;
+    .empty-state__soon,
+    .empty-state__docs {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    .empty-state__soon {
+      color: var(--color-caution);
     }
 
     .empty-state__docs {
-      font-size: 14px;
-      letter-spacing: 0.06em;
-      color: var(--color-text);
+      color: var(--color-link);
 
       &:hover {
-        color: var(--color-primary);
+        color: var(--color-ink);
       }
     }
 
-    @media (max-width: 899px) {
-      :host {
-        padding: 40px 24px;
+    .empty-state__art {
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
+
+    // Without room for the tracks beside the text, the text has the box to itself.
+    @media (max-width: 1239px) {
+      .empty-state__art {
+        display: none;
+      }
+
+      .empty-state__text {
+        padding-right: 48px;
+      }
+    }
+
+    @media (max-width: 599px) {
+      .empty-state__text {
+        padding: 28px 20px;
       }
     }
   `,
@@ -99,4 +149,5 @@ export class EmptyState {
   readonly action = output();
 
   protected readonly docsUrl = DOCS_URL;
+  protected readonly tracks = TRACKS;
 }

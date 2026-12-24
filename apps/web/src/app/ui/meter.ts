@@ -4,7 +4,9 @@ import { Component, input } from '@angular/core';
 export interface MeterSegment {
   readonly percentage: number;
   readonly color: string;
+  /** Printed inside the segment at the large size, in `labelColor`. */
   readonly label?: string;
+  readonly labelColor?: string;
 }
 
 /**
@@ -21,7 +23,7 @@ export interface MeterSegment {
         [style.background-color]="segment.color"
       >
         @if (size() === 'lg' && segment.label) {
-          <span class="meter__label">{{ segment.label }}</span>
+          <span class="meter__label" [style.color]="segment.labelColor">{{ segment.label }}</span>
         }
       </span>
     }
@@ -30,13 +32,21 @@ export interface MeterSegment {
     :host {
       display: flex;
       gap: 2px;
-      height: 8px;
-      background-color: var(--color-line);
+      height: 6px;
+      border-radius: 3px;
+      overflow: hidden;
+      background-color: var(--color-rule);
     }
 
     :host(.meter--lg) {
-      gap: 4px;
-      height: 40px;
+      gap: 3px;
+      height: 36px;
+      border-radius: 0;
+      background: none;
+
+      .meter__segment {
+        border-radius: 4px;
+      }
     }
 
     .meter__segment {
@@ -50,13 +60,10 @@ export interface MeterSegment {
 
     .meter__label {
       padding-left: 12px;
-      font-family: var(--font-label);
-      font-size: 13px;
-      line-height: 16px;
-      letter-spacing: var(--tracking-wide);
-      text-transform: uppercase;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
       white-space: nowrap;
-      color: var(--color-bg);
     }
   `,
   host: {

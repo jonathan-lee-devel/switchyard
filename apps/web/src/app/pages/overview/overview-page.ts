@@ -1,18 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HealthStatus } from '@jdevel/switchyard-common';
 import { FlagsStore } from '../../flags/flags-store';
-import { InstanceHealthService } from '../../health/instance-health';
+import { InstanceHealthService, healthTone } from '../../health/instance-health';
 import { projectPageUrl } from '../../navigation';
 import { CurrentProject } from '../../projects/current-project';
 import { ProjectsStore } from '../../projects/projects-store';
 import { SdkKeysStore } from '../../sdk-keys/sdk-keys-store';
+import { Icon } from '../../ui/icon';
 import { PageHeader } from '../../ui/page-header';
 
 interface Readout {
   readonly label: string;
   readonly value: string;
-  readonly tone?: 'primary' | 'accent' | 'danger';
+  readonly tone?: 'go' | 'caution' | 'stop';
   /** Show a status light before the value. */
   readonly dot?: boolean;
   /** Read out instead of the value, when the value alone says nothing to a screen reader. */
@@ -43,10 +43,10 @@ export function listPhrase(items: readonly string[]): string {
  */
 @Component({
   selector: 'app-overview-page',
-  imports: [PageHeader, RouterLink],
+  imports: [Icon, PageHeader, RouterLink],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.scss',
-  host: { class: 'page' },
+  host: { class: 'page page--spaced' },
 })
 export class OverviewPage {
   private readonly health = inject(InstanceHealthService).state;
@@ -75,17 +75,12 @@ export class OverviewPage {
       health.kind === 'loading'
         ? { label: 'API', value: '…', spoken: 'Checking' }
         : health.kind === 'unreachable'
-          ? { label: 'API', value: 'Down', tone: 'danger', dot: true, spoken: 'Unreachable' }
+          ? { label: 'API', value: 'Down', tone: 'stop', dot: true, spoken: 'Unreachable' }
           : {
               label: 'API',
               value: health.status,
               dot: true,
-              tone:
-                health.status === HealthStatus.Ok
-                  ? 'primary'
-                  : health.status === HealthStatus.Degraded
-                    ? 'accent'
-                    : 'danger',
+              tone: healthTone(health),
             };
     const loading = { value: '…', spoken: 'Loading' };
     const count = (ready: boolean, value: number) => (ready ? { value: String(value) } : loading);

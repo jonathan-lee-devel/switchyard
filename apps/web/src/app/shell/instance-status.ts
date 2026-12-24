@@ -1,54 +1,51 @@
 import { Component, computed, inject } from '@angular/core';
-import { HealthStatus } from '@jdevel/switchyard-common';
 import { formatUptime } from '../health/format-uptime';
-import { InstanceHealthService } from '../health/instance-health';
+import { InstanceHealthService, healthTone } from '../health/instance-health';
 
 /** The sidebar's footer: whether this instance's API answers, and for how long it has been up. */
 @Component({
   selector: 'app-instance-status',
   template: `
     @let health = state();
-    <p class="instance-status__line">
+    <span class="status-dot" [class]="'text-' + tone()"></span>
+    <p class="instance-status__text">
       @switch (health.kind) {
         @case ('loading') {
-          <span class="status-dot text-accent"></span> Checking API…
+          Checking API…
         }
         @case ('unreachable') {
-          <span class="status-dot text-danger"></span> API unreachable
+          API unreachable
+          <span class="instance-status__detail instance-status__detail--below">
+            retrying every 30s
+          </span>
         }
         @case ('up') {
-          <span class="status-dot status-dot--glow" [class]="statusClass()"></span>
           API {{ health.status }}
+          <span class="instance-status__detail">· up {{ uptime() }}</span>
         }
       }
     </p>
-    @if (detail(); as text) {
-      <p class="instance-status__detail">{{ text }}</p>
-    }
   `,
   styles: `
     :host {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 18px;
     }
 
-    .instance-status__line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-label);
-      font-size: 12px;
-      line-height: 16px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+    .instance-status__text {
+      font-weight: 500;
     }
 
     .instance-status__detail {
-      padding-left: 16px;
-      font-size: 12px;
-      line-height: 18px;
-      color: var(--color-muted);
+      font-weight: 400;
+      color: var(--color-slate);
+    }
+
+    .instance-status__detail--below {
+      display: block;
     }
   `,
   host: { role: 'status' },
@@ -56,23 +53,10 @@ import { InstanceHealthService } from '../health/instance-health';
 export class InstanceStatus {
   protected readonly state = inject(InstanceHealthService).state;
 
-  protected readonly statusClass = computed(() => {
-    const health = this.state();
-    if (health.kind !== 'up') {
-      return '';
-    }
-    return health.status === HealthStatus.Ok
-      ? 'text-primary'
-      : health.status === HealthStatus.Degraded
-        ? 'text-accent'
-        : 'text-danger';
-  });
+  protected readonly tone = computed(() => healthTone(this.state()));
 
-  protected readonly detail = computed(() => {
+  protected readonly uptime = computed(() => {
     const health = this.state();
-    if (health.kind === 'up') {
-      return `up ${formatUptime(health.uptimeSeconds)}`;
-    }
-    return health.kind === 'unreachable' ? 'retrying every 30s' : null;
+    return health.kind === 'up' ? formatUptime(health.uptimeSeconds) : '';
   });
 }

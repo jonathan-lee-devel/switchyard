@@ -12,7 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { PixelSprite } from '../pixel-sprite/pixel-sprite';
+import { BrandMark } from '../brand-mark/brand-mark';
 import { SECTION_IDS, SITE_LINKS } from '../site-links';
 
 export interface MenuItem {
@@ -28,15 +28,15 @@ export interface MenuItem {
 
 export const MENU_ITEMS: readonly MenuItem[] = [
   {
-    label: 'FEATURES',
+    label: 'Features',
     description: 'Flags · Rollouts · A/B tests',
     fragment: SECTION_IDS.features,
   },
-  { label: 'SELF-HOST', description: 'Your servers, your data', fragment: SECTION_IDS.selfHost },
-  { label: 'DOCS', description: 'Angular SDK, signals & SSE', route: SITE_LINKS.docs },
-  { label: 'CHANGELOG', description: 'What shipped, by release', href: SITE_LINKS.changelog },
+  { label: 'Self-host', description: 'Your servers, your data', fragment: SECTION_IDS.selfHost },
+  { label: 'Docs', description: 'Angular SDK, signals & SSE', route: SITE_LINKS.docs },
+  { label: 'Changelog', description: 'What shipped, by release', href: SITE_LINKS.changelog },
   {
-    label: 'GITHUB',
+    label: 'GitHub',
     description: 'Source, issues & releases',
     href: SITE_LINKS.github,
     starred: true,
@@ -45,7 +45,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, RouterLinkActive, NgTemplateOutlet, PixelSprite],
+  imports: [RouterLink, RouterLinkActive, NgTemplateOutlet, BrandMark],
   templateUrl: './site-header.html',
   styleUrl: './site-header.scss',
   host: {
@@ -88,7 +88,7 @@ export class SiteHeader {
     this.menuButton()?.nativeElement.focus();
   }
 
-  /** Arcade-style selection: arrow keys move the cursor between menu items. */
+  /** Arrow keys move the selection between menu items. */
   protected onMenuKeydown(event: KeyboardEvent): void {
     const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
     if (step === 0) {

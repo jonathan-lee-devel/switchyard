@@ -11,8 +11,8 @@ import {
 } from '../../flags/flag-serving';
 import { FlagsStore, describeError } from '../../flags/flags-store';
 import { EmptyState } from '../../ui/empty-state';
+import { Icon } from '../../ui/icon';
 import { PageHeader } from '../../ui/page-header';
-import { PixelIcon } from '../../ui/pixel-icon';
 import { AbTestDialog } from './dialogs/ab-test-dialog';
 import { DeleteFlagDialog } from './dialogs/delete-flag-dialog';
 import { KillDialog } from './dialogs/kill-dialog';
@@ -47,7 +47,7 @@ const FILTERS: readonly { readonly value: StrategyFilter; readonly label: string
     PageHeader,
     EmptyState,
     FormsModule,
-    PixelIcon,
+    Icon,
     EnvironmentSwitcher,
     FlagRow,
     NewFlagDialog,

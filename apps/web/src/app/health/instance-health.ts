@@ -1,6 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject } from '@angular/core';
-import type { HealthResponseDto, HealthStatus } from '@jdevel/switchyard-common';
+import { type HealthResponseDto, HealthStatus } from '@jdevel/switchyard-common';
 
 /** How often the admin re-checks the API while it is open. */
 export const HEALTH_POLL_INTERVAL_MS = 30_000;
@@ -9,6 +9,17 @@ export type InstanceHealth =
   | { readonly kind: 'loading' }
   | { readonly kind: 'up'; readonly status: HealthStatus; readonly uptimeSeconds: number }
   | { readonly kind: 'unreachable' };
+
+/** The colour that health shows in, as its `text-*` class names it. */
+export function healthTone(health: InstanceHealth): 'go' | 'caution' | 'stop' {
+  if (health.kind === 'loading') {
+    return 'caution';
+  }
+  if (health.kind === 'unreachable' || health.status === HealthStatus.Down) {
+    return 'stop';
+  }
+  return health.status === HealthStatus.Ok ? 'go' : 'caution';
+}
 
 /**
  * The self-hosted API's health, shared by the sidebar and the overview so the

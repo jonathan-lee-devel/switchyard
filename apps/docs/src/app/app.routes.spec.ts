@@ -28,7 +28,7 @@ describe('routes', () => {
 
     await harness.navigateByUrl('/no-such-page');
 
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('SHIP IT.');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Ship it.');
   });
 
   it('serves the Angular SDK docs, and sends /docs there', async () => {
@@ -37,7 +37,7 @@ describe('routes', () => {
     await harness.navigateByUrl('/docs');
 
     expect(TestBed.inject(Router).url).toBe('/docs/angular');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('ANGULAR SDK');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Angular SDK');
     expect(TestBed.inject(Title).getTitle()).toBe('Angular SDK · Switchyard docs');
   });
 });

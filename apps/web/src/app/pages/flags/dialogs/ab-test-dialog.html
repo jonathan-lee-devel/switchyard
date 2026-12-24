@@ -4,14 +4,18 @@
   <section class="dialog-section" aria-labelledby="split-label">
     <div class="dialog-section__head">
       <span id="split-label" class="dialog-section__label">Traffic split</span>
-      <span class="label" [class]="isRunning() ? 'text-accent' : 'text-muted'">
-        {{ running() }}
+      <span class="dialog-badge" [class.dialog-badge--running]="isRunning()">
+        <span class="status-dot"></span>{{ running() }}
       </span>
     </div>
     <app-meter size="lg" [segments]="segments()" [label]="'Split ' + total() + '% of traffic'" />
   </section>
 
-  <section class="dialog-section" aria-labelledby="variants-label">
+  <section
+    class="dialog-section"
+    aria-labelledby="variants-label"
+    [class.variants--picking]="picking()"
+  >
     <div class="variant variant--head">
       <span class="variant__swatch"></span>
       <span id="variants-label" class="variant__value dialog-section__label">
@@ -22,7 +26,12 @@
     </div>
     @for (variant of variants(); track $index; let i = $index) {
       <div class="variant">
-        <span class="dialog-swatch variant__swatch" [style.background-color]="variantColor(i)">
+        @let color = variantColor(i);
+        <span
+          class="variant__swatch"
+          [style.background-color]="color.fill"
+          [style.color]="color.text"
+        >
           {{ letter(i) }}
         </span>
         <span class="variant__value">
@@ -38,27 +47,30 @@
             <span class="input variant__fixed">{{ formatValue(variant.value) }}</span>
           }
           @if (i === 0) {
-            <span class="variant__control label text-muted">Control</span>
+            <span class="variant__control">Control</span>
           }
         </span>
-        <span class="variant__weight">
-          <input
-            class="input"
-            type="number"
-            min="0"
-            max="100"
-            [attr.aria-label]="'Variant ' + letter(i) + ' weight'"
-            [disabled]="picking()"
-            [ngModel]="variant.weight"
-            (ngModelChange)="setVariant(i, { weight: $event })"
-          />
-          <span class="dialog-unit">%</span>
-        </span>
+        @if (picking()) {
+          <span class="variant__weight variant__share">{{ variant.weight }}%</span>
+        } @else {
+          <span class="dialog-number variant__weight">
+            <input
+              class="input"
+              type="number"
+              min="0"
+              max="100"
+              [attr.aria-label]="'Variant ' + letter(i) + ' weight'"
+              [ngModel]="variant.weight"
+              (ngModelChange)="setVariant(i, { weight: $event })"
+            />
+            <span class="dialog-number__unit">%</span>
+          </span>
+        }
         <span class="variant__action">
           @if (picking()) {
             <button
               type="button"
-              class="btn btn--sm"
+              class="btn btn--sm variant__ship"
               [disabled]="saving()"
               (click)="ship(variant.value)"
             >
@@ -67,12 +79,12 @@
           } @else if (editableValues() && i > 0) {
             <button
               type="button"
-              class="icon-btn"
+              class="icon-btn icon-btn--inline"
               [attr.aria-label]="'Remove variant ' + letter(i)"
               [disabled]="variants().length <= 2"
               (click)="removeVariant(i)"
             >
-              <app-pixel-icon name="close" />
+              <app-icon name="close" />
             </button>
           }
         </span>
@@ -103,8 +115,10 @@
     @if (replacingNote(); as note) {
       {{ note }}
     } @else {
-      <span class="status-dot" [class]="total() === 100 ? 'text-primary' : 'text-accent'"></span>
-      Weights total {{ total() }}%
+      <span class="weights">
+        <span class="status-dot" [class]="total() === 100 ? 'text-go' : 'text-caution'"></span>
+        Weights total {{ total() }}%
+      </span>
     }
   </app-dialog-hint>
   <ng-container modalActions>

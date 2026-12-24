@@ -3,123 +3,135 @@
 }
 
 .stats {
-  border-block: 2px solid var(--color-line);
-  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .stats__list {
-  display: flex;
-  justify-content: space-between;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   margin-block: 0;
-  padding-block: 40px;
+  padding-inline: 0;
   list-style: none;
 
   @media (max-width: 1023px) {
-    display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 28px 20px;
-    padding-block: 32px;
   }
 }
 
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 240px;
+  gap: 6px;
+  padding: 30px 15px;
+
+  & + & {
+    border-left: 1px solid var(--color-rule);
+  }
+
+  // Level with the page's text once the frame's rules are gone.
+  @media (max-width: 1303px) {
+    padding-inline: var(--gutter);
+  }
 
   @media (max-width: 1023px) {
-    width: auto;
-    gap: 10px;
+    gap: 4px;
+    padding-block: 20px;
+
+    // The first of the second row.
+    & + &:nth-child(3) {
+      border-left: none;
+    }
+
+    &:nth-child(n + 3) {
+      border-top: 1px solid var(--color-rule);
+    }
   }
 }
 
 .stat__value {
-  font-size: 24px;
+  font-family: var(--font-code);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 34px;
   white-space: nowrap;
 
   @media (max-width: 767px) {
-    font-size: 16px;
-  }
-
-  @media (max-width: 339px) {
-    font-size: 14px;
+    font-size: 24px;
+    line-height: 30px;
   }
 }
 
 .stat__caption {
-  line-height: 22px;
-  letter-spacing: 0.1em;
-  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-slate);
 
   @media (max-width: 767px) {
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 14px;
   }
 }
 
 .final {
-  border-top: 2px solid var(--color-line);
-  background-color: var(--color-surface);
-}
+  background: url('/ribbon.svg') no-repeat;
+  background-position: calc(50% + 200px) -130px;
+  background-size: 1440px 720px;
 
-.final__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 32px;
-  padding-block: var(--section-space);
-  text-align: center;
-
-  @media (max-width: 767px) {
-    gap: 24px;
+  // Stacked, the text needs the width the ribbon would cross.
+  @media (max-width: 899px) {
+    background: none;
   }
 }
 
-.final__aliens {
-  display: flex;
-  align-items: center;
-  gap: 40px;
+.final__inner {
+  padding-block: 88px 96px;
 
   @media (max-width: 767px) {
-    gap: 28px;
+    padding-block: 64px;
   }
 }
 
 .final__title {
-  font-size: 48px;
-  line-height: 68px;
+  font-size: 60px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 62px;
 
   @media (max-width: 767px) {
-    font-size: 30px;
-    line-height: 44px;
+    font-size: 42px;
+    line-height: 45px;
   }
 }
 
 .final__lead {
-  max-width: 560px;
+  max-width: 540px;
+  padding-top: 22px;
+
+  @media (max-width: 767px) {
+    padding-top: 18px;
+  }
 }
 
 .final__ctas {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding-top: 8px;
+  gap: 28px;
+  padding-top: 34px;
 
   @media (max-width: 767px) {
     flex-direction: column;
-    align-self: stretch;
-    gap: 20px;
+    align-items: stretch;
+    gap: 18px;
+    padding-top: 26px;
+    text-align: center;
   }
 }
 
 .final__star {
-  font-size: 16px;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
+  font-weight: 600;
+  line-height: 22px;
 
-  @media (max-width: 767px) {
-    font-size: 14px;
+  &:hover {
+    color: var(--color-link);
   }
 }

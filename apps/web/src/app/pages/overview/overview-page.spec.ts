@@ -62,20 +62,20 @@ describe('OverviewPage', () => {
     await render(FAKE_PROJECT);
 
     expect(readout('API')?.textContent?.trim()).toBe('ok');
-    expect(readout('API')?.classList).toContain('text-primary');
+    expect(readout('API')?.classList).toContain('text-go');
   });
 
   it('colours a degraded API as a warning', async () => {
     await render(FAKE_PROJECT, health(HealthStatus.Degraded));
 
-    expect(readout('API')?.classList).toContain('text-accent');
+    expect(readout('API')?.classList).toContain('text-caution');
   });
 
   it('reads the API as down when it cannot be reached', async () => {
     await render(FAKE_PROJECT, 'down');
 
     expect(readout('API')?.textContent).toContain('Unreachable');
-    expect(readout('API')?.classList).toContain('text-danger');
+    expect(readout('API')?.classList).toContain('text-stop');
   });
 
   it("counts the open project's SDK keys, flags and environments", async () => {

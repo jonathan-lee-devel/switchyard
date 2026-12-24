@@ -7,7 +7,7 @@
         public: they read flags and nothing else.
       </p>
     </div>
-    <button type="button" class="btn new-key" (click)="openNew()">+ New key</button>
+    <button type="button" class="btn" (click)="openNew()">+ New key</button>
   </header>
 
   <app-environment-switcher
@@ -71,7 +71,6 @@
                     <button
                       type="button"
                       class="sdk-key__action"
-                      [class.sdk-key__action--on]="row.shown"
                       [attr.aria-pressed]="row.shown"
                       [attr.aria-label]="'Show the ' + row.key.name + ' key'"
                       (click)="toggleShown(row.key)"
@@ -89,8 +88,8 @@
                   </span>
                 </div>
                 <div class="last-used" [class]="'last-used--' + row.lastUsed.tone" role="cell">
-                  <span class="last-used__mark" aria-hidden="true"></span>
-                  {{ row.lastUsed.text }}
+                  <span class="status-dot last-used__mark" aria-hidden="true"></span>
+                  <span class="last-used__text">{{ row.lastUsed.text }}</span>
                 </div>
                 <div class="sdk-key__actions" role="cell">
                   <button

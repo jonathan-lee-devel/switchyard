@@ -21,10 +21,10 @@ import { DialogHint, FlagContext } from './dialog-parts';
     >
       <app-flag-context modalSubtitle [flag]="flag()" [environment]="environment()" />
 
-      <p class="consequence">
+      <p class="dialog-consequence">
         Apps connected to {{ environment().name }} lose
-        <span class="text-danger">{{ flag().key }}</span> within a second and fall back to the
-        default in their code.
+        <span class="dialog-code text-stop">{{ flag().key }}</span> within a second and fall back to
+        the default in their code.
         @if (elsewhere().length > 0) {
           {{ elsewhere().join(', ') }} {{ elsewhere().length === 1 ? 'keeps' : 'keep' }} it.
         } @else {
@@ -32,12 +32,12 @@ import { DialogHint, FlagContext } from './dialog-parts';
         }
       </p>
 
-      <label class="confirm">
-        <span class="text-muted">
-          Type <span class="confirm__key">{{ flag().key }}</span> to confirm
+      <label class="dialog-confirm">
+        <span>
+          Type <span class="dialog-code dialog-confirm__match">{{ flag().key }}</span> to confirm
         </span>
         <input
-          class="input confirm__input"
+          class="input input--code"
           autofocus
           autocomplete="off"
           spellcheck="false"
@@ -53,29 +53,6 @@ import { DialogHint, FlagContext } from './dialog-parts';
         </button>
       </ng-container>
     </app-modal>
-  `,
-  styles: `
-    .consequence {
-      font-size: 15px;
-      line-height: 24px;
-    }
-
-    .confirm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 18px;
-    }
-
-    .confirm__key {
-      color: var(--color-text);
-    }
-
-    .confirm__input:focus {
-      border-color: var(--color-danger);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
-    }
   `,
 })
 export class DeleteFlagDialog extends FlagEditDialog {

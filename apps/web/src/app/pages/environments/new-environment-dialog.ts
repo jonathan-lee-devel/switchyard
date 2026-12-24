@@ -22,19 +22,15 @@ const NO_FLAGS = '';
     // Production is the red choice, as it is everywhere else in the admin.
     .dialog-choice--production {
       .dialog-choice__title {
-        color: var(--color-danger);
+        color: var(--color-stop);
       }
 
       &:has(:checked) {
-        border-color: var(--color-danger);
-        background-color: color-mix(in srgb, var(--color-danger) 7%, transparent);
+        border-color: var(--color-stop);
+        background-color: var(--color-stop-soft);
 
         .dialog-choice__mark {
-          border-color: var(--color-danger);
-        }
-
-        .dialog-choice__mark::after {
-          background-color: var(--color-danger);
+          color: var(--color-stop);
         }
       }
     }

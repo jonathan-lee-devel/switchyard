@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { PixelIcon } from './pixel-icon';
+import { Icon } from './icon';
 
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
@@ -25,7 +25,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-modal',
-  imports: [PixelIcon],
+  imports: [Icon],
   template: `
     <div class="modal__scrim" aria-hidden="true" (click)="dismissed.emit()"></div>
     <form
@@ -45,8 +45,13 @@ let nextId = 0;
           <h2 class="modal__title" [id]="headingId">{{ heading() }}</h2>
           <div class="modal__subtitle"><ng-content select="[modalSubtitle]" /></div>
         </div>
-        <button type="button" class="icon-btn" aria-label="Close" (click)="dismissed.emit()">
-          <app-pixel-icon name="close" />
+        <button
+          type="button"
+          class="icon-btn modal__close"
+          aria-label="Close"
+          (click)="dismissed.emit()"
+        >
+          <app-icon name="close" [size]="20" [weight]="1.6" />
         </button>
       </header>
       <div class="modal__body"><ng-content /></div>
@@ -58,6 +63,8 @@ let nextId = 0;
   `,
   styles: `
     :host {
+      --btn-surface: var(--color-raised);
+
       position: fixed;
       inset: 0;
       z-index: 10;
@@ -69,7 +76,7 @@ let nextId = 0;
     .modal__scrim {
       position: absolute;
       inset: 0;
-      background-color: color-mix(in srgb, var(--color-bg) 82%, transparent);
+      background-color: var(--color-scrim);
     }
 
     .modal {
@@ -79,89 +86,109 @@ let nextId = 0;
       width: 100%;
       // A grid item would otherwise grow to its content and spill off narrow screens.
       min-width: 0;
-      max-height: calc(100vh - 32px);
-      border: 2px solid var(--color-line);
-      background-color: var(--color-surface);
-      box-shadow: 8px 8px 0 0 #000;
+      max-height: calc(100dvh - 32px);
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-dialog);
+      overflow: hidden;
+      background-color: var(--color-panel);
+      box-shadow: var(--shadow-panel);
     }
 
     .modal--danger {
-      border-color: var(--color-danger);
+      border-color: var(--color-stop-rule);
 
       .modal__title {
-        color: var(--color-danger);
+        color: var(--color-stop);
       }
     }
 
     .modal__header {
       display: flex;
+      flex-shrink: 0;
       align-items: flex-start;
       justify-content: space-between;
       gap: 24px;
-      padding: 28px 32px 24px;
-      border-bottom: 2px solid var(--color-line);
+      padding: 24px 32px 20px;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    .modal__close {
+      margin: -6px;
     }
 
     .modal__titles {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 4px;
       min-width: 0;
     }
 
     .modal__title {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 400;
-      line-height: 20px;
-      letter-spacing: var(--tracking-tight);
-      text-transform: uppercase;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 28px;
+      letter-spacing: -0.02em;
     }
 
     .modal__subtitle {
       font-size: 14px;
-      line-height: 22px;
-      color: var(--color-muted);
+      line-height: 20px;
+      overflow-wrap: anywhere;
+      color: var(--color-slate);
     }
 
     .modal__body {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
       overflow-y: auto;
-      padding: 28px 32px;
+      padding: 24px 32px;
     }
 
     .modal__footer {
       display: flex;
-      flex-wrap: wrap;
+      flex-shrink: 0;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 20px 32px;
-      border-top: 2px solid var(--color-line);
-      background-color: var(--color-bg);
+      gap: 12px 16px;
+      padding: 16px 32px;
+      border-top: 1px solid var(--color-rule);
+      background-color: var(--color-wash);
     }
 
     .modal__hint {
-      flex: 1 1 0;
-      min-width: 120px;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--color-muted);
+      min-width: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
     }
 
     .modal__actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+      flex-shrink: 0;
+      gap: 10px;
     }
 
     @media (max-width: 599px) {
-      .modal__header,
-      .modal__body,
+      .modal__header {
+        gap: 12px;
+        padding: 20px 20px 16px;
+      }
+
+      .modal__body {
+        gap: 20px;
+        padding: 20px;
+      }
+
       .modal__footer {
+        flex-direction: column;
+        align-items: stretch;
         padding-inline: 20px;
+      }
+
+      .modal__actions {
+        flex-wrap: wrap;
+        gap: 8px;
       }
     }
   `,

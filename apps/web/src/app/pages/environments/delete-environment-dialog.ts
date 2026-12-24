@@ -18,23 +18,25 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
       (submitted)="remove()"
     >
       <p modalSubtitle>
-        <span class="name">{{ environment().name }}</span> · {{ environment().key }}
+        <span class="dialog-subject">{{ environment().name }}</span> ·
+        <span class="dialog-code">{{ environment().key }}</span>
         @if (environment().production) {
-          · <span class="text-danger">production</span>
+          · <span class="dialog-subject text-stop">production</span>
         }
       </p>
 
-      <p class="consequence">
+      <p class="dialog-consequence">
         Every flag's state in {{ environment().name }} is deleted for good, and apps connected to
         its stream stop getting updates. A new environment with this key starts over.
       </p>
 
-      <label class="confirm">
-        <span class="text-muted">
-          Type <span class="confirm__key">{{ environment().key }}</span> to confirm
+      <label class="dialog-confirm">
+        <span>
+          Type <span class="dialog-code dialog-confirm__match">{{ environment().key }}</span> to
+          confirm
         </span>
         <input
-          class="input confirm__input"
+          class="input input--code"
           autofocus
           autocomplete="off"
           spellcheck="false"
@@ -50,30 +52,6 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
         </button>
       </ng-container>
     </app-modal>
-  `,
-  styles: `
-    .name,
-    .confirm__key {
-      color: var(--color-text);
-    }
-
-    .consequence {
-      font-size: 15px;
-      line-height: 24px;
-    }
-
-    .confirm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 18px;
-    }
-
-    .confirm__input:focus {
-      border-color: var(--color-danger);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
-    }
   `,
 })
 export class DeleteEnvironmentDialog extends DialogForm {

@@ -4,13 +4,20 @@
   gap: 12px;
 }
 
-.variant--head {
-  padding-bottom: 2px;
+.variant__swatch {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
-.variant__swatch {
-  flex-shrink: 0;
-  width: 28px;
+.variant--head .variant__swatch {
+  height: 0;
 }
 
 .variant__value {
@@ -23,47 +30,82 @@
 
 .variant__fixed {
   overflow: hidden;
+  border-color: var(--color-rule);
+  background-color: var(--color-wash);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .variant__value:has(.variant__control) .input {
-  padding-right: 96px;
+  padding-right: 72px;
 }
 
 .variant__control {
   position: absolute;
-  right: 14px;
+  right: 13px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-slate);
   pointer-events: none;
 }
 
 .variant__weight {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  width: 104px;
+  width: 92px;
+}
 
-  .input {
-    padding-inline: 10px;
-  }
+.variant__share {
+  font-family: var(--font-code);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .variant__action {
   display: flex;
   flex-shrink: 0;
-  justify-content: flex-end;
-  width: 72px;
+  width: 16px;
+}
+
+// Picking a winner swaps the weight inputs for plain numbers and a Ship button.
+.variants--picking {
+  .variant__weight {
+    width: 52px;
+  }
+
+  .variant__action,
+  .variant__ship {
+    width: 62px;
+  }
+}
+
+.variant-actions {
+  display: flex;
+  gap: 20px;
+  padding: 2px 0 0 40px;
+}
+
+.variant-actions__secondary {
+  color: var(--color-ink);
+
+  &:hover:not(:disabled) {
+    color: var(--color-link);
+  }
+}
+
+.weights {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 @media (max-width: 599px) {
-  .variant__weight {
-    width: 84px;
+  .variant {
+    gap: 8px;
   }
 
-  .variant__action {
-    width: auto;
-    min-width: 32px;
+  .variant__weight {
+    width: 76px;
   }
 
   .variant__control {
@@ -71,16 +113,10 @@
   }
 
   .variant__value:has(.variant__control) .input {
-    padding-right: 14px;
+    padding-right: 12px;
   }
-}
 
-.variant-actions {
-  display: flex;
-  gap: 24px;
-  padding-left: 40px;
-}
-
-.variant-actions__secondary {
-  color: var(--color-text);
+  .variant-actions {
+    padding-left: 36px;
+  }
 }

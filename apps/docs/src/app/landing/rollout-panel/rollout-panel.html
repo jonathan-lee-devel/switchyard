@@ -1,0 +1,38 @@
+<div class="panel">
+  <div class="panel__header">
+    <code class="panel__flag">new-checkout-flow</code>
+    <span class="panel__status" [class.panel__status--killed]="killed()">
+      <span class="status-dot"></span>
+      {{ killed() ? 'Killed' : 'Live · SSE' }}
+    </span>
+  </div>
+
+  <div class="audiences" aria-hidden="true">
+    @for (row of rows(); track row.label) {
+      <div class="audience">
+        <span class="audience__label">{{ row.label }}</span>
+        <span class="audience__blocks">
+          @for (on of row.blocks; track $index) {
+            <span class="block" [class.block--on]="on"></span>
+          }
+        </span>
+        <span class="audience__percent">{{ row.percent }}%</span>
+      </div>
+    }
+  </div>
+
+  <div class="rollout">
+    <p class="rollout__meter">
+      <span class="rollout__percent" aria-live="polite">{{ rollout() }}%</span>
+      <span class="rollout__label">Rollout</span>
+    </p>
+    <button
+      type="button"
+      class="kill-switch"
+      [attr.aria-pressed]="killed()"
+      (click)="toggleKillSwitch()"
+    >
+      {{ killed() ? 'Resume' : 'Kill switch' }}
+    </button>
+  </div>
+</div>

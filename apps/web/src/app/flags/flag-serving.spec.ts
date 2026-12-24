@@ -41,7 +41,7 @@ describe('describeServing', () => {
     expect(describeServing(booleanFlag, state, now)).toMatchObject({
       kind: 'killed',
       label: 'Killed',
-      tone: 'danger',
+      tone: 'stop',
       detail: 'serving false',
     });
   });

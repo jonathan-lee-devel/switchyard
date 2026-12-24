@@ -12,8 +12,8 @@ import {
 import type { MeterSegment } from '../ui/meter';
 import { timeUntil } from './time';
 
-/** A colour role from the design tokens. */
-export type Tone = 'primary' | 'accent' | 'danger' | 'muted' | 'text';
+/** A text colour from the design tokens, as its `text-*` class names it. */
+export type Tone = 'ink' | 'muted' | 'link' | 'go' | 'stop';
 
 /** What a flag is doing in an environment, for filtering and display. */
 export type ServingKind = 'killed' | 'off' | FlagStrategyKind;
@@ -33,17 +33,23 @@ export interface ServingSummary {
   readonly sentence: string;
 }
 
+/** A variant's fill, and the text colour that reads on it. */
+export interface VariantColor {
+  readonly fill: string;
+  readonly text: string;
+}
+
 /** Variant colours in order: control first. They repeat past the fifth variant. */
-export const VARIANT_COLORS: readonly string[] = [
-  'var(--color-primary)',
-  'var(--color-accent)',
-  'var(--color-text)',
-  'var(--color-info)',
-  'var(--color-muted)',
+const VARIANT_COLORS: readonly VariantColor[] = [
+  { fill: 'var(--color-cobalt)', text: '#fff' },
+  { fill: 'var(--color-coral)', text: 'var(--color-paper)' },
+  { fill: 'var(--color-amber)', text: 'var(--color-paper)' },
+  { fill: 'var(--color-go)', text: 'var(--color-paper)' },
+  { fill: 'var(--color-violet)', text: '#fff' },
 ];
 
-export function variantColor(index: number): string {
-  return VARIANT_COLORS[index % VARIANT_COLORS.length] ?? 'var(--color-muted)';
+export function variantColor(index: number): VariantColor {
+  return VARIANT_COLORS[index % VARIANT_COLORS.length];
 }
 
 /** User attributes the admin suggests for targeting rules and bucketing. */
@@ -153,7 +159,7 @@ export function describeServing(
     return {
       kind: 'killed',
       label: 'Killed',
-      tone: 'danger',
+      tone: 'stop',
       detail: `serving ${off}`,
       segments: [],
       sentence: `${off} for everyone`,
@@ -177,9 +183,9 @@ export function describeServing(
       return {
         kind: 'everyone',
         label: 'On · 100%',
-        tone: 'primary',
+        tone: 'ink',
         detail: 'all users',
-        segments: [{ percentage: 100, color: 'var(--color-primary)' }],
+        segments: [{ percentage: 100, color: 'var(--color-go)' }],
         sentence: `${value} for everyone`,
       };
     }
@@ -194,9 +200,9 @@ export function describeServing(
       return {
         kind: 'rollout',
         label: `Rollout ${progress.percentage}%`,
-        tone: 'accent',
+        tone: 'ink',
         detail,
-        segments: [{ percentage: progress.percentage, color: 'var(--color-accent)' }],
+        segments: [{ percentage: progress.percentage, color: 'var(--color-cobalt)' }],
         sentence: `${formatValue(strategy.serve)} for ${progress.percentage}% of users`,
       };
     }
@@ -204,11 +210,11 @@ export function describeServing(
       return {
         kind: 'ab-test',
         label: 'A/B test',
-        tone: 'accent',
+        tone: 'ink',
         detail: strategy.variants.map((variant) => variant.weight).join(' / '),
         segments: strategy.variants.map((variant, i) => ({
           percentage: variant.weight,
-          color: variantColor(i),
+          color: variantColor(i).fill,
         })),
         sentence: `split ${strategy.variants.length} ways`,
       };
@@ -218,7 +224,7 @@ export function describeServing(
       return {
         kind: 'targeting',
         label: 'Targeted',
-        tone: 'text',
+        tone: 'ink',
         detail: `${count} ${count === 1 ? 'rule' : 'rules'}`,
         segments: null,
         note: [...new Set(strategy.rules.map((rule) => rule.attribute))].join(', '),

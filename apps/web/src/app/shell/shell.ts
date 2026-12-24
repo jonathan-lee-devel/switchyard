@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, type ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   type IsActiveMatchOptions,
@@ -14,7 +14,8 @@ import { DOCS_URL } from '../links';
 import { INSTANCE_NAV, PROJECT_NAV, findNavLocation } from '../navigation';
 import { CurrentProject } from '../projects/current-project';
 import { ProjectsStore } from '../projects/projects-store';
-import { PixelAlien } from '../ui/pixel-alien';
+import { Brand } from '../ui/brand';
+import { Icon } from '../ui/icon';
 import { InstanceStatus } from './instance-status';
 import { ProjectSwitcher } from './project-switcher';
 
@@ -30,7 +31,8 @@ import { ProjectSwitcher } from './project-switcher';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    PixelAlien,
+    Brand,
+    Icon,
     InstanceStatus,
     ProjectSwitcher,
   ],
@@ -62,6 +64,7 @@ export class Shell {
   protected readonly projectKey = inject(CurrentProject).key;
   protected readonly docsUrl = DOCS_URL;
   protected readonly navOpen = signal(false);
+  private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -101,6 +104,12 @@ export class Shell {
 
   protected closeNav(): void {
     this.navOpen.set(false);
+  }
+
+  /** Closes the drawer from inside it, which would otherwise leave focus on a hidden button. */
+  protected closeNavAndFocus(): void {
+    this.closeNav();
+    this.menuButton().nativeElement.focus();
   }
 
   protected signOut(): void {

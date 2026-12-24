@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, inject, input } from '@angular/core';
 
 /**
- * A form field: a small-caps label, an optional note on the right such as `optional`,
+ * A form field: a label, an optional note on the right such as `optional`,
  * the projected control and an optional hint. On a `<label>` it names the control
  * inside; on a `<fieldset>` the label becomes the legend for a group of controls.
  */
@@ -30,7 +30,7 @@ import { Component, ElementRef, inject, input } from '@angular/core';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -40,27 +40,28 @@ import { Component, ElementRef, inject, input } from '@angular/core';
       gap: 12px;
       width: 100%;
       padding: 0;
+      line-height: 20px;
+    }
+
+    // A fieldset's legend sits outside its flex layout, so the gap doesn't reach it.
+    legend.field__head {
+      margin-bottom: 6px;
     }
 
     .field__label {
-      font-family: var(--font-label);
-      font-size: 12px;
-      line-height: 16px;
-      letter-spacing: var(--tracking-wider);
-      text-transform: uppercase;
-      color: var(--color-muted);
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .field__meta,
-    .field__hint {
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--color-muted);
-    }
-
-    .field__hint {
+    .field__meta {
       font-size: 13px;
-      line-height: 18px;
+      color: var(--color-slate);
+    }
+
+    .field__hint {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
     }
   `,
   host: { class: 'field' },

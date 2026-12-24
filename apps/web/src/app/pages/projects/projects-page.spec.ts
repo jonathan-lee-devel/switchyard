@@ -79,7 +79,7 @@ describe('ProjectsPage', () => {
     beforeEach(() => render());
 
     it('lists every project by name, with its environments, flags and age', () => {
-      expect(text(host.querySelector('.toolbar__count'))).toBe('3 Projects on this instance');
+      expect(text(host.querySelector('.toolbar__count'))).toBe('3 projects on this instance');
       expect(keys()).toEqual(['admin-console', FAKE_PROJECT, 'mobile-app']);
 
       const web = row(FAKE_PROJECT);
@@ -105,8 +105,8 @@ describe('ProjectsPage', () => {
       expect(row('mobile-app')?.querySelector('a')?.getAttribute('href')).toBe(
         '/projects/mobile-app/overview',
       );
-      expect(row(FAKE_PROJECT)?.querySelector('a')?.classList).toContain('row-btn--current');
-      expect(row('mobile-app')?.querySelector('a')?.classList).not.toContain('row-btn--current');
+      expect(row(FAKE_PROJECT)?.querySelector('a')?.classList).toContain('btn--selected');
+      expect(row('mobile-app')?.querySelector('a')?.classList).not.toContain('btn--selected');
     });
 
     it('finds projects by name or key', async () => {
@@ -125,11 +125,11 @@ describe('ProjectsPage', () => {
     });
 
     it('sorts by newest or by most flags', async () => {
-      type(host.querySelector<HTMLSelectElement>('.sort__select')!, 'newest');
+      type(host.querySelector<HTMLSelectElement>('.select--filter')!, 'newest');
       await settle();
       expect(keys()).toEqual(['mobile-app', FAKE_PROJECT, 'admin-console']);
 
-      type(host.querySelector<HTMLSelectElement>('.sort__select')!, 'flags');
+      type(host.querySelector<HTMLSelectElement>('.select--filter')!, 'flags');
       await settle();
       expect(keys()[0]).toBe(FAKE_PROJECT);
     });
@@ -218,7 +218,7 @@ describe('ProjectsPage', () => {
       expect(button('Delete project').disabled).toBe(true);
       expect(hint()).toBe("Can't be undone.");
 
-      type(dialog()!.querySelector<HTMLInputElement>('.confirm__input')!, FAKE_PROJECT);
+      type(dialog()!.querySelector<HTMLInputElement>('.dialog-confirm input')!, FAKE_PROJECT);
       await settle();
       button('Delete project').click();
       await settle();

@@ -103,16 +103,18 @@ describe('FlagsPage', () => {
     });
 
     it('marks the strategy each flag runs', () => {
-      expect(button('Rollout', row('checkout-v2')).classList).toContain('btn--accent');
-      expect(button('A/B test', row('checkout-v2')).classList).not.toContain('btn--accent');
-      expect(button('Targeting', row('bulk-edit')).classList).toContain('btn--accent');
+      expect(button('Rollout', row('checkout-v2')).classList).toContain('btn--selected');
+      expect(button('A/B test', row('checkout-v2')).classList).not.toContain('btn--selected');
+      expect(button('Targeting', row('bulk-edit')).classList).toContain('btn--selected');
     });
 
     it('locks a killed flag until it is restored', () => {
       const killed = row('recs-widget');
 
       expect(button('Rollout', killed).disabled).toBe(true);
-      expect(killed?.querySelector<HTMLButtonElement>('[role="switch"]')?.disabled).toBe(true);
+      const toggle = killed?.querySelector<HTMLButtonElement>('[role="switch"]');
+      expect(toggle?.disabled).toBe(true);
+      expect(toggle?.getAttribute('aria-checked')).toBe('false');
       expect(button('Restore', killed)).toBeTruthy();
     });
 

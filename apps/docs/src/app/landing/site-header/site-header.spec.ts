@@ -40,16 +40,18 @@ describe('SiteHeader', () => {
     expect(menuButton().getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('opens a modal menu with every stage, focuses the first one and locks scrolling', async () => {
+  it('opens a modal menu with every item, focuses the first one and locks scrolling', async () => {
     await openMenu();
 
     expect(menu()?.getAttribute('aria-modal')).toBe('true');
     expect(menuButton().getAttribute('aria-expanded')).toBe('true');
     expect(
-      menuLinks().map((link) => link.querySelector('.menu__label')?.textContent?.trim()),
-    ).toEqual(MENU_ITEMS.map((item) => (item.starred ? `${item.label} ★` : item.label)));
+      menuLinks().map((link) =>
+        link.querySelector('.menu__label')?.textContent?.replace(/\s+/g, ' ').trim(),
+      ),
+    ).toEqual(MENU_ITEMS.map((item) => (item.starred ? `★ ${item.label}` : item.label)));
     expect(document.activeElement).toBe(menuLinks()[0]);
-    expect(selected()).toContain('FEATURES');
+    expect(selected()).toContain('Features');
     expect(document.body.style.overflow).toBe('hidden');
   });
 
@@ -57,12 +59,12 @@ describe('SiteHeader', () => {
     await openMenu();
 
     await press('ArrowDown');
-    expect(selected()).toContain('SELF-HOST');
+    expect(selected()).toContain('Self-host');
     expect(document.activeElement).toBe(menuLinks()[1]);
 
     await press('ArrowUp');
     await press('ArrowUp');
-    expect(selected()).toContain('GITHUB');
+    expect(selected()).toContain('GitHub');
     expect(document.activeElement).toBe(menuLinks()[MENU_ITEMS.length - 1]);
   });
 
@@ -76,7 +78,7 @@ describe('SiteHeader', () => {
     expect(document.activeElement).toBe(menuButton());
   });
 
-  it('closes when a stage is chosen', async () => {
+  it('closes when an item is chosen', async () => {
     await openMenu();
 
     menuLinks()[0].click();

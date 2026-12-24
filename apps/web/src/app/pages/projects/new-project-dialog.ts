@@ -45,23 +45,25 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
         </label>
       </div>
 
-      <section class="starts" aria-labelledby="starts-with">
-        <div class="starts__head">
-          <h3 id="starts-with" class="label starts__label">Starts with</h3>
-          <span>{{ environments.length }} environments · no flags</span>
+      <section class="dialog-section" aria-labelledby="starts-with">
+        <div class="dialog-section__head">
+          <h3 id="starts-with" class="dialog-section__label">Starts with</h3>
+          <span class="dialog-section__note"
+            >{{ environments.length }} environments · no flags</span
+          >
         </div>
         <ul class="starts__list">
           @for (env of environments; track env.key) {
             <li class="starts__env">
               <span
-                class="starts__marker"
-                [class.starts__marker--production]="env.production"
+                class="status-dot starts__marker"
+                [class.text-stop]="env.production"
                 aria-hidden="true"
               ></span>
               <span class="starts__name">{{ env.name }}</span>
               <span class="starts__key">{{ env.key }}</span>
               @if (env.production) {
-                <span class="label starts__tag">Production</span>
+                <span class="pill pill--stop">Production</span>
               }
             </li>
           }
@@ -84,36 +86,14 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
     </app-modal>
   `,
   styles: `
-    .starts {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .starts__head {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--color-muted);
-    }
-
-    .starts__label {
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 16px;
-      letter-spacing: var(--tracking-wider);
-      text-transform: uppercase;
-    }
-
     .starts__list {
       display: flex;
       flex-direction: column;
       margin: 0;
       padding: 0;
-      border: 2px solid var(--color-line);
-      background-color: var(--color-bg);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-box);
+      background-color: var(--color-wash);
       list-style: none;
     }
 
@@ -121,52 +101,44 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
+      min-height: 44px;
+      padding: 8px 16px;
+      line-height: 20px;
 
       & + & {
-        border-top: 2px solid var(--color-line);
+        border-top: 1px solid var(--color-rule);
       }
     }
 
-    .starts__marker {
-      width: 8px;
-      height: 8px;
-      flex-shrink: 0;
-      border: 2px solid var(--color-dim);
-    }
-
-    .starts__marker--production {
-      border: none;
-      background-color: var(--color-danger);
+    .starts__marker:not(.text-stop) {
+      color: var(--color-rule-strong);
     }
 
     .starts__name {
-      width: 140px;
       flex-shrink: 0;
-      font-size: 14px;
-      line-height: 18px;
+      width: 112px;
+      font-size: 15px;
+      font-weight: 500;
     }
 
     .starts__key {
       flex-grow: 1;
+      font-family: var(--font-code);
       font-size: 13px;
-      line-height: 18px;
-      color: var(--color-muted);
-    }
-
-    .starts__tag {
-      padding: 2px 6px;
-      border: 2px solid var(--color-danger);
-      font-size: 10px;
-      line-height: 12px;
-      text-transform: uppercase;
-      color: var(--color-danger);
+      color: var(--color-slate);
     }
 
     .starts__note {
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--color-muted);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
+    }
+
+    // The red dot already marks production where there is no room for the tag.
+    @media (max-width: 419px) {
+      .starts__env .pill {
+        display: none;
+      }
     }
   `,
 })

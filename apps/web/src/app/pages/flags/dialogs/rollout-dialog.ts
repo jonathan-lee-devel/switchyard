@@ -6,12 +6,7 @@ import {
   onValue,
   rolloutProgress,
 } from '@jdevel/switchyard-common';
-import {
-  type RolloutStepStatus,
-  type Tone,
-  formatValue,
-  stepStatus,
-} from '../../../flags/flag-serving';
+import { type RolloutStepStatus, formatValue, stepStatus } from '../../../flags/flag-serving';
 import {
   DAY_MS,
   formatDateTime,
@@ -19,8 +14,8 @@ import {
   timeUntil,
   toDateTimeLocal,
 } from '../../../flags/time';
+import { Icon } from '../../../ui/icon';
 import { Modal } from '../../../ui/modal';
-import { PixelIcon } from '../../../ui/pixel-icon';
 import { FlagEditDialog } from './dialog-form';
 import { BucketByField, DialogHint, FlagContext } from './dialog-parts';
 
@@ -38,7 +33,7 @@ const METER_BLOCKS = 20;
 /** Sets up or edits a gradual rollout: a schedule of growing percentages. */
 @Component({
   selector: 'app-rollout-dialog',
-  imports: [Modal, FormsModule, PixelIcon, FlagContext, DialogHint, BucketByField],
+  imports: [Modal, FormsModule, Icon, FlagContext, DialogHint, BucketByField],
   templateUrl: './rollout-dialog.html',
   styleUrl: './rollout-dialog.scss',
 })
@@ -88,21 +83,23 @@ export class RolloutDialog extends FlagEditDialog {
     Math.round((this.progress().percentage / 100) * METER_BLOCKS),
   );
 
-  protected readonly badge = computed((): { label: string; tone: Tone } => {
-    const progress = this.progress();
-    if (!this.existing()) {
-      return { label: 'New', tone: 'muted' };
-    }
-    if (this.paused()) {
-      return { label: 'Paused', tone: 'muted' };
-    }
-    if (progress.liveIndex < 0) {
-      return { label: 'Scheduled', tone: 'muted' };
-    }
-    return progress.next || progress.percentage < 100
-      ? { label: 'Running', tone: 'accent' }
-      : { label: 'Complete', tone: 'primary' };
-  });
+  protected readonly badge = computed(
+    (): { label: string; tone: 'idle' | 'running' | 'complete' } => {
+      const progress = this.progress();
+      if (!this.existing()) {
+        return { label: 'New', tone: 'idle' };
+      }
+      if (this.paused()) {
+        return { label: 'Paused', tone: 'idle' };
+      }
+      if (progress.liveIndex < 0) {
+        return { label: 'Scheduled', tone: 'idle' };
+      }
+      return progress.next || progress.percentage < 100
+        ? { label: 'Running', tone: 'running' }
+        : { label: 'Complete', tone: 'complete' };
+    },
+  );
 
   protected readonly since = computed(() => {
     const live = this.parsedSteps()?.[this.progress().liveIndex];
@@ -145,14 +142,10 @@ export class RolloutDialog extends FlagEditDialog {
         : 'The flag is off here: the rollout runs once you turn it on.'),
   );
 
-  protected stepNumber(index: number): string {
-    return String(index + 1).padStart(2, '0');
-  }
-
   protected status(index: number): string {
     const status = stepStatus(index, this.progress());
     if (status !== 'upcoming') {
-      return status;
+      return status === 'live' ? 'Live' : 'Done';
     }
     const startsAt = this.parsedSteps()?.[index]?.startsAt;
     return startsAt ? timeUntil(startsAt, this.now()) : '';

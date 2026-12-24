@@ -3,15 +3,15 @@ import { FormsModule } from '@angular/forms';
 import { FLAG_KEY_PATTERN, FlagType } from '@jdevel/switchyard-common';
 import { toFlagKey } from '../../../flags/flag-serving';
 import { Field } from '../../../ui/field';
+import { Icon } from '../../../ui/icon';
 import { Modal } from '../../../ui/modal';
-import { PixelIcon } from '../../../ui/pixel-icon';
 import { DialogForm } from './dialog-form';
 import { DialogHint } from './dialog-parts';
 
 /** Creates a flag, off everywhere except the environments ticked at the bottom. */
 @Component({
   selector: 'app-new-flag-dialog',
-  imports: [Modal, Field, FormsModule, PixelIcon, DialogHint],
+  imports: [Modal, Field, FormsModule, Icon, DialogHint],
   templateUrl: './new-flag-dialog.html',
   styles: `
     .values {
@@ -22,7 +22,15 @@ import { DialogHint } from './dialog-parts';
 
     .value {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .values__hint {
+      padding-block: 2px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
     }
   `,
 })

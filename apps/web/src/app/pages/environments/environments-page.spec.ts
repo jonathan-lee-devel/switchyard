@@ -102,8 +102,8 @@ describe('EnvironmentsPage', () => {
     });
 
     it('marks production', () => {
-      expect(row('production')?.querySelector('.production-tag')).not.toBeNull();
-      expect(row('staging')?.querySelector('.production-tag')).toBeNull();
+      expect(row('production')?.querySelector('.pill--stop')).not.toBeNull();
+      expect(row('staging')?.querySelector('.pill--stop')).toBeNull();
     });
   });
 
@@ -122,7 +122,7 @@ describe('EnvironmentsPage', () => {
       await submit();
 
       expect(dialog()).toBeNull();
-      expect(row('qa-env')?.querySelector('.production-tag')).not.toBeNull();
+      expect(row('qa-env')?.querySelector('.pill--stop')).not.toBeNull();
       expect(text(row('qa-env')?.querySelector('.env__flags'))).toBe('6 of 6 all on');
     });
 
@@ -236,7 +236,7 @@ describe('EnvironmentsPage', () => {
     it('revokes a key once its name is typed', async () => {
       await act(() => button('Revoke', keyRow('Marketing site')).click());
 
-      const compare = text(dialog()?.querySelector('.compare'));
+      const compare = text(dialog()?.querySelector('.dialog-compare'));
       expect(compare).toContain('used 3d ago');
       expect(compare).toContain('refused, 401');
       expect(button('Revoke key', dialog()!).disabled).toBe(true);

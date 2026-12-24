@@ -3,215 +3,261 @@
 }
 
 .levels {
+  border-bottom: 1px solid var(--color-rule);
+  background-color: var(--color-wash);
+}
+
+.levels__inner {
   display: flex;
   flex-direction: column;
-  gap: 56px;
-  padding-block: var(--section-space);
+  gap: 64px;
+  padding-block: 112px 120px;
 
   @media (max-width: 767px) {
-    gap: 32px;
+    gap: 36px;
+    padding-block: 64px;
   }
 }
 
-.levels__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-
-  @media (max-width: 899px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-}
-
+// The title runs on into its introduction, as one two-tone paragraph.
 .levels__heading {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  max-width: 860px;
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 47px;
 
   @media (max-width: 767px) {
-    gap: 16px;
+    font-size: 28px;
+    line-height: 36px;
   }
 }
 
 .levels__title {
-  font-size: 32px;
-  line-height: 48px;
-
-  @media (max-width: 767px) {
-    font-size: 22px;
-    line-height: 34px;
-  }
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 .levels__intro {
-  max-width: 400px;
+  display: inline;
+  color: var(--color-slate);
 }
 
 .levels__cards {
   display: grid;
   // minmax(0, …): a card's contents never widen its column.
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 378fr) minmax(0, 444fr) minmax(0, 378fr);
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 
   @media (max-width: 1023px) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
   }
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 32px;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--color-panel);
+}
+
+.card__text {
+  padding: 28px 32px 36px;
 
   @media (max-width: 767px) {
-    gap: 24px;
-    padding: 24px;
+    padding: 22px 20px 28px;
   }
 }
 
 .card__level {
-  color: var(--color-muted);
-  letter-spacing: var(--tracking-wider);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .card__title {
-  margin-bottom: -14px;
-  font-size: 16px;
-  line-height: 24px;
+  padding-top: 6px;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 30px;
+}
+
+.card__body {
+  padding-top: 12px;
+  line-height: 25px;
+  color: var(--color-slate);
 }
 
 .card__visual {
   display: flex;
-  height: 108px;
-  padding: 20px;
-  border: 2px solid var(--color-line);
-  background-color: var(--color-bg);
+  height: 232px;
+  padding-inline: 32px;
+  border-bottom: 1px solid var(--color-rule);
+  background-image: linear-gradient(
+    in oklab 180deg,
+    var(--color-panel) 0%,
+    var(--color-cobalt-soft) 100%
+  );
+  font-family: var(--font-code);
   container-type: inline-size;
+
+  @media (max-width: 767px) {
+    height: 188px;
+    padding-inline: 20px;
+  }
 }
 
 .card__visual--stack {
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
+
+  @media (max-width: 767px) {
+    gap: 10px;
+  }
 }
 
 .card__visual--waves {
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 12px;
+  padding-bottom: 30px;
+
+  @media (max-width: 767px) {
+    gap: 8px;
+    padding-bottom: 26px;
+  }
 }
 
-.toggle-row {
+.tile {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background-color: var(--color-raised);
+  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 30%);
   font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 
-  // The longest flag's name and its toggle, side by side.
-  @container (max-width: 204px) {
-    font-size: 12px;
+  @media (max-width: 767px) {
+    padding: 14px 16px;
   }
+}
+
+.tile--spread {
+  justify-content: space-between;
 }
 
 .toggle {
   display: flex;
   flex-shrink: 0;
-  width: 44px;
-  height: 20px;
+  width: 40px;
+  height: 24px;
   padding: 3px;
-  background-color: var(--color-danger);
+  border-radius: 12px;
+  background-color: var(--color-rule-strong);
 }
 
 .toggle--on {
   justify-content: flex-end;
-  background-color: var(--color-primary);
+  background-color: var(--color-go-fill);
 }
 
 .toggle__knob {
-  width: 14px;
-  height: 14px;
-  background-color: var(--color-bg);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #fff;
 }
 
 .wave {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
 .wave__bar {
-  width: 40px;
-  max-width: 100%;
-}
+  width: 100%;
+  height: var(--height);
+  border-radius: 4px;
+  background-color: var(--color-cobalt);
 
-.wave__bar--done,
-.wave__bar--current {
-  background-color: var(--color-primary);
-}
-
-.wave__bar--next {
-  border: 2px dashed var(--color-line);
+  @media (max-width: 767px) {
+    height: calc(0.75 * var(--height));
+  }
 }
 
 .wave__label {
-  font-family: var(--font-label);
-  font-size: 12px;
-  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-slate);
 }
 
-.wave__label--current {
-  color: var(--color-text);
+.wave--current {
+  .wave__bar {
+    background-color: var(--color-coral);
+  }
+
+  .wave__label {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
 }
 
-.variant {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--font-label);
-  font-size: 14px;
-  color: var(--color-accent);
-}
-
-.variant--winner {
-  color: var(--color-primary);
+.wave--next .wave__bar {
+  border: 1px dashed rgb(147 165 255 / 45%);
+  background-color: rgb(61 89 245 / 20%);
 }
 
 .variant__name {
   flex-shrink: 0;
-  width: 20px;
+  width: 12px;
+  font-weight: 600;
+}
+
+.variant__track {
+  flex-grow: 1;
+  min-width: 0;
 }
 
 .variant__bar {
-  --longest: 172px;
-
-  // Both bars are drawn to one scale: the longest, or what the name and value leave of the
-  // row if that is less.
-  flex-shrink: 0;
-  width: calc(var(--length) * min(var(--longest), 100% - 100px));
-  height: 14px;
-  background-color: currentColor;
-
-  @media (max-width: 767px) {
-    --longest: 136px;
-  }
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background-color: var(--color-rule-strong);
 }
 
+// One width for both, so the bars are drawn to one scale.
 .variant__value {
   flex-shrink: 0;
+  width: 62px;
+  font-weight: 400;
+  text-align: right;
   white-space: nowrap;
-  color: var(--color-muted);
+  color: var(--color-slate);
+}
 
-  .variant--winner & {
-    color: var(--color-text);
+.variant__star {
+  font-family: var(--font-sans);
+}
+
+.variant--winner {
+  .variant__bar {
+    background-color: var(--color-cobalt);
+  }
+
+  .variant__value {
+    font-weight: 600;
+    color: var(--color-ink);
   }
 }

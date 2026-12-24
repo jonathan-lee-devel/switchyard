@@ -9,6 +9,7 @@ import { ProjectsStore, projectInitials } from '../../projects/projects-store';
 import { CurrentProject } from '../../projects/current-project';
 import { matchesProject } from '../../shell/project-switcher';
 import { EmptyState } from '../../ui/empty-state';
+import { Icon } from '../../ui/icon';
 import { PageHeader } from '../../ui/page-header';
 import { DeleteProjectDialog } from './delete-project-dialog';
 import { EditProjectDialog } from './edit-project-dialog';
@@ -78,6 +79,7 @@ export function createdLabel(createdAt: string, now: number): string {
     PageHeader,
     EmptyState,
     FormsModule,
+    Icon,
     RouterLink,
     NewProjectDialog,
     EditProjectDialog,

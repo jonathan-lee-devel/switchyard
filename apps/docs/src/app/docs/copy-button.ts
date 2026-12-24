@@ -14,7 +14,12 @@ const COPIED_MS = 2000;
       [attr.aria-label]="label()"
       (click)="copy()"
     >
-      {{ copied() ? 'COPIED' : 'COPY' }}
+      @if (copied()) {
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M3 7.5L6 10.5L11 4" />
+        </svg>
+      }
+      {{ copied() ? 'Copied' : 'Copy' }}
     </button>
     <span class="visually-hidden" role="status">{{ copied() ? 'Copied' : '' }}</span>
   `,
@@ -23,36 +28,41 @@ const COPIED_MS = 2000;
       flex-shrink: 0;
     }
 
+    /* Wide enough for "Copied" with its tick, so text beside the button doesn't re-wrap. */
     .copy {
-      display: block;
-      padding: 6px 10px;
-      border: 2px solid var(--color-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 92px;
+      padding: 6px 0;
+      border: 1px solid rgb(255 255 255 / 24%);
+      border-radius: var(--radius-control);
       background: none;
-      font-family: var(--font-label);
-      font-size: 12px;
-      letter-spacing: var(--tracking-wider);
-      line-height: 16px;
-      color: var(--color-muted);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
       cursor: pointer;
       transition: border-color 120ms;
 
       &:hover {
-        border-color: var(--color-muted);
-        color: var(--color-text);
+        border-color: var(--color-slate);
       }
     }
 
     .copy--copied,
     .copy--copied:hover {
-      border-color: var(--color-primary);
-      color: var(--color-primary);
+      border-color: var(--color-go);
+      background-color: var(--color-go-soft);
+      color: var(--color-go);
     }
 
-    /* Room for "COPIED", so text beside the button doesn't re-wrap when it shows. */
-    @media (max-width: 767px) {
-      .copy {
-        min-width: 82px;
-      }
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   `,
 })

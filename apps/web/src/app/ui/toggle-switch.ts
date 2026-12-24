@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 
-/** A pixel on/off switch. It reports a change and leaves the state to its owner. */
+/** An on/off switch. It reports a change and leaves the state to its owner. */
 @Component({
   selector: 'app-toggle-switch',
   template: `
@@ -17,39 +17,41 @@ import { Component, input, output } from '@angular/core';
     </button>
   `,
   styles: `
+    // The size comes from custom properties, so a row can make its switch easier to tap.
     :host {
       display: inline-flex;
     }
 
     .switch {
-      display: flex;
-      width: 40px;
-      height: 20px;
-      padding: 1px;
-      border: 2px solid var(--color-dim);
-      background: none;
+      width: var(--switch-width, 40px);
+      height: var(--switch-height, 24px);
+      padding: 3px;
+      border: none;
+      border-radius: 999px;
+      background-color: var(--color-rule-strong);
       cursor: pointer;
+      transition: background-color 120ms;
 
       &[aria-checked='true'] {
-        justify-content: flex-end;
-        border-color: var(--color-primary);
-        background-color: var(--color-primary);
+        background-color: var(--color-go-fill);
 
         .switch__knob {
-          background-color: var(--color-bg);
+          transform: translateX(calc(var(--switch-width, 40px) - var(--switch-height, 24px)));
         }
       }
 
       &:disabled {
         cursor: not-allowed;
-        opacity: 0.4;
       }
     }
 
     .switch__knob {
-      width: 14px;
-      height: 14px;
-      background-color: var(--color-dim);
+      display: block;
+      height: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background-color: #fff;
+      transition: transform 120ms;
     }
   `,
 })

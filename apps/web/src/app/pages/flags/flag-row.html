@@ -1,7 +1,7 @@
 @let flagName = flag().name;
 <div role="cell" class="toggle">
   <app-toggle-switch
-    [checked]="state().enabled"
+    [checked]="state().enabled && !killed()"
     [disabled]="killed()"
     [label]="flagName + ' in ' + environment().name"
     (changed)="enabledChange.emit($event)"
@@ -31,8 +31,8 @@
   @for (strategy of strategies; track strategy.kind) {
     <button
       type="button"
-      class="btn btn--sm"
-      [class.btn--accent]="state().strategy.kind === strategy.kind"
+      class="btn btn--sm actions__strategy"
+      [class.btn--selected]="state().strategy.kind === strategy.kind"
       [attr.aria-label]="strategy.label + ': ' + flagName"
       [disabled]="killed()"
       (click)="action.emit(strategy.kind)"
@@ -66,6 +66,6 @@
     [title]="'Delete from ' + environment().name"
     (click)="action.emit('delete')"
   >
-    <app-pixel-icon name="trash" [size]="14" />
+    <app-icon name="trash" />
   </button>
 </div>

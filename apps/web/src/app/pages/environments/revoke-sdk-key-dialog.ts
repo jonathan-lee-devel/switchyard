@@ -4,9 +4,10 @@ import type { EnvironmentDto, SdkKeyDto } from '@jdevel/switchyard-common';
 import { CLOCK } from '../../clock';
 import { describeLastUsed, keyPrefix } from '../../sdk-keys/sdk-key-format';
 import { SdkKeysStore } from '../../sdk-keys/sdk-keys-store';
+import { Icon } from '../../ui/icon';
 import { Modal } from '../../ui/modal';
 import { DialogForm } from '../flags/dialogs/dialog-form';
-import { DialogHint } from '../flags/dialogs/dialog-parts';
+import { DialogHint, EnvironmentName } from '../flags/dialogs/dialog-parts';
 
 /**
  * Confirms revoking an SDK key, which you do by typing its name, in every environment:
@@ -14,7 +15,7 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
  */
 @Component({
   selector: 'app-revoke-sdk-key-dialog',
-  imports: [Modal, FormsModule, DialogHint],
+  imports: [Modal, FormsModule, Icon, DialogHint, EnvironmentName],
   template: `
     <app-modal
       heading="Revoke key?"
@@ -24,40 +25,33 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
       (submitted)="revoke()"
     >
       <p modalSubtitle>
-        <span class="name">{{ sdkKey().name }}</span> · {{ prefix() }}… ·
-        <span [class.text-danger]="environment().production">{{
-          environment().name.toLowerCase()
-        }}</span>
+        <span class="dialog-subject">{{ sdkKey().name }}</span> ·
+        <span class="dialog-code">{{ prefix() }}…</span> ·
+        <app-environment-name [environment]="environment()" />
       </p>
 
-      <p class="consequence">
+      <p class="dialog-consequence">
         Apps using this key stop getting flag changes at once, and are
-        <span class="text-danger">refused</span> from then on. Ship a new key to those apps first.
+        <strong class="text-stop">refused</strong> from then on. Ship a new key to those apps first.
       </p>
 
-      <div class="compare">
-        <div class="compare__side">
-          <span class="dialog-section__label">Now</span>
+      <div class="dialog-compare">
+        <div class="dialog-compare__side">
+          <span class="dialog-compare__label">Now</span>
           <span [class]="nowTone()">{{ now() }}</span>
         </div>
-        <span class="compare__arrow" aria-hidden="true">→</span>
-        <div class="compare__side compare__side--after">
-          <span class="dialog-section__label">After</span>
-          <span class="text-danger">refused, 401</span>
+        <app-icon class="dialog-compare__arrow" name="arrow" />
+        <div class="dialog-compare__side dialog-compare__side--after">
+          <span class="dialog-compare__label">After</span>
+          <span class="text-stop">refused, 401</span>
         </div>
       </div>
 
-      <label class="confirm">
-        <span class="text-muted">
-          Type <span class="confirm__name">{{ sdkKey().name }}</span> to confirm
+      <label class="dialog-confirm">
+        <span>
+          Type <span class="dialog-confirm__match">{{ sdkKey().name }}</span> to confirm
         </span>
-        <input
-          class="input confirm__input"
-          autofocus
-          autocomplete="off"
-          spellcheck="false"
-          [(ngModel)]="typed"
-        />
+        <input class="input" autofocus autocomplete="off" spellcheck="false" [(ngModel)]="typed" />
       </label>
 
       <app-dialog-hint modalHint [problem]="message()">Can't be undone.</app-dialog-hint>
@@ -68,56 +62,6 @@ import { DialogHint } from '../flags/dialogs/dialog-parts';
         </button>
       </ng-container>
     </app-modal>
-  `,
-  styles: `
-    .name,
-    .confirm__name {
-      color: var(--color-text);
-    }
-
-    .consequence {
-      font-size: 15px;
-      line-height: 24px;
-    }
-
-    .compare {
-      display: flex;
-      align-items: stretch;
-      border: 2px solid var(--color-line);
-      font-size: 14px;
-      line-height: 20px;
-    }
-
-    .compare__side {
-      display: flex;
-      flex: 1 1 0;
-      flex-direction: column;
-      gap: 6px;
-      padding: 14px;
-    }
-
-    .compare__side--after {
-      background-color: color-mix(in srgb, var(--color-danger) 8%, transparent);
-    }
-
-    .compare__arrow {
-      align-self: center;
-      padding-inline: 4px;
-      color: var(--color-muted);
-    }
-
-    .confirm {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      line-height: 18px;
-    }
-
-    .confirm__input:focus {
-      border-color: var(--color-danger);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
-    }
   `,
 })
 export class RevokeSdkKeyDialog extends DialogForm {
@@ -138,7 +82,7 @@ export class RevokeSdkKeyDialog extends DialogForm {
     this.lastUsed().tone === 'never' ? 'never used' : `used ${this.lastUsed().text}`,
   );
   protected readonly nowTone = computed(() =>
-    this.lastUsed().tone === 'recent' ? 'text-primary' : 'text-muted',
+    this.lastUsed().tone === 'recent' ? 'text-go' : 'text-muted',
   );
 
   protected readonly problem = computed(() =>

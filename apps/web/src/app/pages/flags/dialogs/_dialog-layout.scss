@@ -1,5 +1,24 @@
-// Layout shared by the flag dialogs. Loaded once from styles.scss rather than per
-// component, so five dialogs do not each carry a copy.
+// Layout shared by the dialogs. Loaded once from styles.scss rather than per component,
+// so each dialog does not carry a copy.
+
+// On phones a dialog's buttons share its width.
+@media (max-width: 599px) {
+  .modal__actions .btn {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+  }
+}
+
+// What a dialog is about, in its subtitle: a name, then a key.
+.dialog-subject {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.dialog-code {
+  font-family: var(--font-code);
+  font-variant-ligatures: none;
+}
 
 // Two or more fields side by side, stacking on narrow screens.
 .dialog-columns {
@@ -12,14 +31,15 @@
 
   @media (max-width: 599px) {
     flex-direction: column;
+    gap: 20px;
   }
 }
 
-// A small-caps heading over a group, with an optional action on the right.
+// A heading over a group, with an optional note or action on the right.
 .dialog-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .dialog-section__head {
@@ -30,92 +50,134 @@
 }
 
 .dialog-section__label {
-  font-family: var(--font-label);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
-// A bordered list of rows, such as rollout steps.
-.dialog-table {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 2px solid var(--color-line);
+.dialog-section__note {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
-.dialog-table__row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 52px;
-  padding: 8px 14px;
+// A number input with its unit inside the box.
+.dialog-number {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
 
-  & + & {
-    border-top: 2px solid var(--color-line);
+  .input {
+    padding-right: 28px;
+    appearance: textfield;
+    font-family: var(--font-code);
+    font-size: 14px;
+    font-weight: 600;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    @media (max-width: 599px) {
+      font-size: 16px;
+    }
   }
 }
 
-// Mono text beside a control, such as `%`.
-.dialog-unit {
-  font-size: 13px;
-  color: var(--color-muted);
+.dialog-number__unit {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--color-slate);
+  pointer-events: none;
 }
 
 // A tag inside a control, such as one value of a targeting rule.
 .dialog-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 4px 2px 8px;
-  background-color: var(--color-line);
+  gap: 1px;
+  padding: 4px 3px 4px 7px;
+  border-radius: 5px;
+  background-color: var(--color-raised);
+  font-family: var(--font-code);
   font-size: 13px;
-  line-height: 20px;
+  line-height: 18px;
   white-space: nowrap;
 }
 
 .dialog-chip__remove {
   display: inline-flex;
-  padding: 4px;
+  padding: 3px 4px;
   border: none;
+  border-radius: 4px;
   background: none;
-  color: var(--color-muted);
+  color: var(--color-slate);
   cursor: pointer;
 
   &:hover {
-    color: var(--color-text);
+    color: var(--color-ink);
   }
 }
 
-// A small status tag, such as RUNNING.
+// A status with a light, such as "Running".
 .dialog-badge {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 2px solid color-mix(in srgb, currentColor 40%, transparent);
-  font-family: var(--font-label);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background-color: var(--color-raised);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
   white-space: nowrap;
+  color: var(--color-slate);
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+  }
+}
+
+.dialog-badge--running {
+  background-color: var(--color-cobalt-soft);
+  color: var(--color-link);
+
+  .status-dot {
+    background-color: #5b74ff;
+  }
+}
+
+.dialog-badge--complete {
+  background-color: var(--color-go-soft);
+  color: var(--color-go);
 }
 
 // The keyboard key in "esc to cancel".
 .dialog-key {
-  color: var(--color-secondary-text);
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--color-ink);
 }
 
 // Radio cards and checkbox segments hide the native input but keep it focusable.
 .dialog-choice,
 .dialog-check {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  cursor: pointer;
+
   &:has(:focus-visible) {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-link);
     outline-offset: 2px;
   }
 
@@ -132,68 +194,73 @@
 
   @media (max-width: 599px) {
     flex-direction: column;
+    gap: 10px;
   }
 }
 
 .dialog-choice {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
   gap: 12px;
-  padding: 14px;
-  border: 2px solid var(--color-line);
-  cursor: pointer;
+  padding: 13px 14px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-box);
+
+  &:hover {
+    border-color: var(--color-slate);
+  }
 
   &:has(:checked) {
-    border-color: var(--color-primary);
-    background-color: color-mix(in srgb, var(--color-primary) 7%, transparent);
+    border-color: var(--color-link);
+    background-color: var(--color-cobalt-soft);
+
+    .dialog-choice__mark {
+      color: var(--color-link);
+    }
 
     .dialog-choice__mark::after {
       content: '';
-      width: 6px;
-      height: 6px;
-      background-color: var(--color-primary);
-    }
-
-    .dialog-choice__mark {
-      border-color: var(--color-primary);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
     }
   }
 }
 
 .dialog-choice__mark {
-  display: flex;
+  display: grid;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--color-dim);
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  color: var(--color-slate);
 }
 
 .dialog-choice__text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .dialog-choice__title {
-  font-family: var(--font-label);
-  font-size: 14px;
-  line-height: 16px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .dialog-choice__body {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .dialog-checks {
   display: flex;
-  border: 2px solid var(--color-line);
+  flex-wrap: wrap;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-box);
 
   @media (max-width: 599px) {
     flex-direction: column;
@@ -201,51 +268,112 @@
 }
 
 .dialog-check {
-  position: relative;
-  display: flex;
-  flex: 1 1 0;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
-  font-family: var(--font-label);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
 
   & + & {
-    border-left: 2px solid var(--color-line);
+    border-left: 1px solid var(--color-rule-strong);
   }
 
   &:has(:checked) .dialog-check__box {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary);
-    color: var(--color-bg);
+    border-color: var(--color-cobalt);
+    background-color: var(--color-cobalt);
+    color: #fff;
+  }
+
+  @media (max-width: 599px) {
+    & + & {
+      border-top: 1px solid var(--color-rule-strong);
+      border-left: none;
+    }
   }
 }
 
 .dialog-check__box {
-  display: flex;
+  display: grid;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--color-dim);
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--color-slate);
+  border-radius: 4px;
   color: transparent;
 }
 
-// A coloured square naming a variant, such as A.
-.dialog-swatch {
+// Confirming something destructive: what it does, now against after, and the name to type.
+
+.dialog-consequence {
+  font-size: 16px;
+  line-height: 24px;
+
+  .dialog-code {
+    font-size: 15px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+.dialog-compare {
   display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  font-family: var(--font-label);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-box);
+  overflow: hidden;
+}
+
+.dialog-compare__side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.dialog-compare__side--after {
+  background-color: var(--color-stop-soft);
+}
+
+.dialog-compare__label {
   font-size: 13px;
-  line-height: 16px;
-  color: var(--color-bg);
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--color-slate);
+}
+
+.dialog-compare__arrow {
+  align-self: center;
+  width: 32px;
+  color: var(--color-slate);
+}
+
+.dialog-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
+
+  .input:focus {
+    border-color: var(--color-stop);
+    box-shadow: var(--ring-stop);
+  }
+}
+
+// What to type: a key, in the code font, or a name.
+.dialog-confirm__match {
+  color: var(--color-ink);
+
+  &:not(.dialog-code) {
+    font-weight: 600;
+  }
 }

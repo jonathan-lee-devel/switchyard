@@ -45,8 +45,8 @@
                 <span class="env__title">
                   {{ row.env.name }}
                   @if (row.env.production) {
-                    <span class="production-tag">
-                      <span class="production-tag__dot" aria-hidden="true"></span>
+                    <span class="pill pill--stop">
+                      <span class="status-dot" aria-hidden="true"></span>
                       Production
                     </span>
                   }
@@ -55,19 +55,19 @@
               </div>
               <div class="env__flags" role="cell">
                 <span class="env__flags-top">
-                  <span class="env__count" [class.text-primary]="row.on > 0">
+                  <span class="env__count" [class.text-muted]="row.on === 0">
                     {{ row.on }} of {{ row.total }}
                   </span>
                   <span class="env__note">{{ row.summary }}</span>
                 </span>
                 <app-meter
-                  [segments]="[{ percentage: row.share, color: 'var(--color-primary)' }]"
+                  [segments]="[{ percentage: row.share, color: 'var(--color-go)' }]"
                   [label]="row.on + ' of ' + row.total + ' flags on in ' + row.env.name"
                 />
               </div>
               <div class="keys-summary" role="cell">
                 @if (keysStore.status() === 'ready') {
-                  <span class="keys-summary__count" [class.text-accent]="row.keys.missing">
+                  <span class="keys-summary__count" [class.text-caution]="row.keys.missing">
                     {{ row.keys.count }}
                   </span>
                   <span class="keys-summary__detail">{{ row.keys.detail }}</span>

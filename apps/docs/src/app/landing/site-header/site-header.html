@@ -1,25 +1,25 @@
 <header class="bar">
   <div class="container bar__inner">
     <a class="logo" routerLink="/" aria-label="Switchyard home">
-      <app-pixel-sprite name="scout" [pixel]="3" class="text-primary" />
-      <span class="logo__word">SWITCHYARD</span>
+      <app-brand-mark />
+      <span class="logo__word">Switchyard</span>
     </a>
 
     <nav class="links" aria-label="Primary">
-      <a class="label links__item" routerLink="/" [fragment]="sections.features">FEATURES</a>
-      <a class="label links__item" routerLink="/" [fragment]="sections.selfHost">SELF-HOST</a>
+      <a class="links__item" routerLink="/" [fragment]="sections.features">Features</a>
+      <a class="links__item" routerLink="/" [fragment]="sections.selfHost">Self-host</a>
       <a
-        class="label links__item"
+        class="links__item"
         [routerLink]="links.docs"
         routerLinkActive="links__item--active"
         ariaCurrentWhenActive="page"
-        >DOCS</a
+        >Docs</a
       >
     </nav>
 
     <div class="actions">
-      <a class="label actions__github" [href]="links.github">★ GITHUB</a>
-      <a class="btn btn--primary btn--small" [routerLink]="links.docs">PRESS START</a>
+      <a class="actions__github" [href]="links.github">★ GitHub</a>
+      <a class="btn btn--primary btn--small" [routerLink]="links.docs">Get started</a>
     </div>
 
     <button
@@ -31,7 +31,6 @@
       (click)="openMenu()"
     >
       <span class="visually-hidden">Open menu</span>
-      <span class="menu-button__bar"></span>
       <span class="menu-button__bar"></span>
       <span class="menu-button__bar"></span>
     </button>
@@ -50,22 +49,19 @@
     <div class="bar">
       <div class="container bar__inner">
         <a class="logo" routerLink="/" (click)="closeMenu()">
-          <app-pixel-sprite name="scout" [pixel]="3" class="text-primary" />
-          <span class="logo__word">SWITCHYARD</span>
+          <app-brand-mark />
+          <span class="logo__word">Switchyard</span>
         </a>
         <button type="button" class="menu-close" (click)="closeMenu()">
           <span class="visually-hidden">Close menu</span>
-          <app-pixel-sprite name="close" [pixel]="3" />
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6L18 18M18 6L6 18" />
+          </svg>
         </button>
       </div>
     </div>
 
     <nav class="menu__body container" aria-label="Menu">
-      <div class="menu__hud">
-        <span class="eyebrow">SELECT STAGE</span>
-        <span class="label menu__credit">CREDIT <span class="text-primary">FREE PLAY</span></span>
-      </div>
-
       <ul class="menu__list">
         @for (item of items; track item.label; let i = $index) {
           <li>
@@ -82,7 +78,7 @@
               >
                 <ng-container
                   [ngTemplateOutlet]="itemContent"
-                  [ngTemplateOutletContext]="{ $implicit: item, index: i }"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
                 />
               </a>
             } @else {
@@ -97,7 +93,7 @@
               >
                 <ng-container
                   [ngTemplateOutlet]="itemContent"
-                  [ngTemplateOutletContext]="{ $implicit: item, index: i }"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
                 />
               </a>
             }
@@ -109,33 +105,28 @@
     <div class="menu__footer">
       <div class="container menu__footer-inner">
         <a class="btn btn--primary" [routerLink]="links.docs" (click)="closeMenu()">
-          <span class="btn__display">FREE PLAY</span>
-          <span class="btn__aside">· SELF-HOST</span>
+          Self-host for free
         </a>
-        <div class="controls" aria-hidden="true">
-          <span class="controls__hint"><span class="controls__key">▲▼</span> SELECT</span>
-          <span class="controls__hint"><span class="controls__button"></span> START</span>
-          <span class="controls__hint"><span class="controls__key">ESC</span> BACK</span>
-        </div>
       </div>
     </div>
   </div>
 }
 
-<ng-template #itemContent let-item let-index="index">
-  <span class="menu__cursor">
-    @if (selectedIndex() === index) {
-      <app-pixel-sprite name="cursor" [pixel]="3" />
-    }
-  </span>
+<ng-template #itemContent let-item>
   <span class="menu__text">
     <span class="menu__label">
-      {{ item.label }}
       @if (item.starred) {
-        <span class="text-accent">★</span>
+        ★
       }
+      {{ item.label }}
     </span>
     <span class="menu__description">{{ item.description }}</span>
   </span>
-  <span class="menu__number">0{{ index + 1 }}</span>
+  <svg class="menu__arrow" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+    @if (item.starred) {
+      <path d="M6 14L14 6M7.5 6H14V12.5" />
+    } @else {
+      <path d="M7.5 5L12.5 10L7.5 15" />
+    }
+  </svg>
 </ng-template>

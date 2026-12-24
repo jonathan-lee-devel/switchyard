@@ -1,6 +1,6 @@
 # Switchyard
 
-![The Switchyard landing page: "Ship it. Wave by wave." next to an arcade screen where rows of pixel aliens show a feature rolling out to staff, beta users and 40% of everyone](docs/images/landing-desktop.png)
+![The Switchyard landing page: "Ship it. Wave by wave." beside a rollout panel that shows a feature reaching staff, beta users and 40% of everyone](docs/images/landing-desktop.png)
 
 **Free, open-source, self-hosted release control.** Switchyard covers feature flags, gradual rollouts and A/B tests. Its Angular SDK gives you each flag as a signal and keeps it current over server-sent events (SSE), so flipping a kill switch updates every open tab instantly. There are no paid plans: you run it on your own infrastructure, under the [MIT License](LICENSE).
 
@@ -13,7 +13,7 @@
 - **A/B testing.** Split traffic between variants, read the variant as a signal, and ship the winner to everyone.
 - **Kill switch.** Turn a flag off and the change streams over SSE to every connected client, with no polling, reload or redeploy.
 
-The arcade screen on the landing page is a working demo of the kill switch. Press it and every audience drops to 0%; press **Resume** to bring the rollout back.
+The rollout panel on the landing page is a working demo of the kill switch. Press it and every audience drops to 0%; press **Resume** to bring the rollout back.
 
 <p align="center">
   <img src="docs/images/kill-switch-live.png" width="420" alt="The rollout live: staff and beta at 100% and everyone at 40%, with a red Kill switch button" />
@@ -67,12 +67,12 @@ curl -N http://localhost:3000/api/sdk/v1/stream -H 'Authorization: Bearer sysdk_
 
 ### On a phone
 
-The docs site uses one dark, retro arcade theme throughout. On small screens the navigation becomes a full-screen "select stage" menu, which you can move through with the arrow keys and close with Esc.
+Both the docs site and the admin portal are dark only. On small screens the docs site's navigation becomes a full-screen menu, which you can move through with the arrow keys and close with Esc.
 
 <p align="center">
-  <img src="docs/images/landing-mobile.png" width="260" alt="The landing page on a phone: the headline, introduction and Free play button stacked in one column" />
+  <img src="docs/images/landing-mobile.png" width="260" alt="The landing page on a phone: the headline, introduction and buttons stacked in one column" />
   &nbsp;
-  <img src="docs/images/landing-mobile-menu.png" width="260" alt="The mobile menu: Features, Self-host, Docs, Changelog and GitHub as stages, with a pixel cursor on Features" />
+  <img src="docs/images/landing-mobile-menu.png" width="260" alt="The mobile menu: Features, Self-host, Docs, Changelog and GitHub in large type" />
 </p>
 
 ## Repository layout
@@ -146,7 +146,7 @@ To target one package: `pnpm turbo run build --filter=@jdevel/switchyard-api`, o
 
 **Flags** is working: it lists flags per environment, with search, a strategy filter and on/off switches, and opens dialogs to create a flag, set up a gradual rollout, run an A/B test, edit targeting rules and pull the kill switch. It talks to the API through `FLAGS_API` (`HttpFlagsApi`); tests swap in the in-memory `FakeFlagsApi` with `provideFakeFlagsApi()`. Environments, SDK keys and Settings still show empty states whose actions stay disabled until the API can manage them.
 
-It uses the docs site's tokens and fonts more quietly: the pixel font only for the wordmark and page titles. Below 900px the sidebar becomes a drawer behind a menu button. The design is the "Admin Portal" page of the Switchyard design file.
+It uses the docs site's colours and fonts (Hanken Grotesk, and Geist Mono for keys and code), laid out for a working tool. Below 900px the sidebar becomes a drawer behind a menu button. The design is the "Admin Portal" page of the Switchyard design file.
 
 ## Adding dependencies
 

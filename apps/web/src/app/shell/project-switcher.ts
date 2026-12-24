@@ -5,6 +5,7 @@ import type { ProjectDto } from '@jdevel/switchyard-common';
 import { projectPageUrl } from '../navigation';
 import { CurrentProject } from '../projects/current-project';
 import { ProjectsStore, projectInitials } from '../projects/projects-store';
+import { Icon } from '../ui/icon';
 
 /** How many projects the menu lists at once; typing narrows the rest down. */
 export const SWITCHER_LIMIT = 8;
@@ -37,9 +38,9 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
  */
 @Component({
   selector: 'app-project-switcher',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Icon],
   template: `
-    <span class="label switcher__label" id="switcher-label">Project</span>
+    <span class="visually-hidden" id="switcher-label">Project</span>
     <button
       #button
       type="button"
@@ -53,26 +54,15 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
       <span class="mark mark--current" aria-hidden="true">{{ initials() }}</span>
       <span class="switcher__text">
         <span class="switcher__name">{{ name() }}</span>
-        <span class="switcher__key">{{ key() }}</span>
+        <span class="switcher__detail switcher__key">{{ key() }}</span>
       </span>
-      <span class="switcher__chevron" aria-hidden="true">▾</span>
+      <app-icon class="switcher__chevron" name="updown" />
     </button>
 
     @if (open()) {
       <div id="switcher-menu" class="switcher__menu" role="dialog" aria-label="Switch project">
         <label class="switcher__search">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 7 7"
-            shape-rendering="crispEdges"
-            aria-hidden="true"
-          >
-            <path
-              d="M1 0h3v1h-3zM0 1h1v3h-1zM4 1h1v3h-1zM1 4h3v1h-3zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"
-              fill="currentColor"
-            />
-          </svg>
+          <app-icon name="search" />
           <span class="visually-hidden">Find a project</span>
           <input
             class="switcher__input"
@@ -87,7 +77,7 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
         </label>
 
         <div class="switcher__head">
-          <span class="label">{{ query().trim() ? 'Matches' : 'Projects' }}</span>
+          <span>{{ query().trim() ? 'Matches' : 'Projects' }}</span>
           <span>{{ matches().length }} of {{ store.projects().length }}</span>
         </div>
 
@@ -111,12 +101,14 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
                     {{ parts.before }}<mark class="switcher__match">{{ parts.match }}</mark
                     >{{ parts.after }}
                   </span>
-                  <span class="switcher__key">
-                    {{ project.key }} · {{ project.environments.length }} envs ·
-                    {{ project.flagCount }} flags
+                  <span class="switcher__detail">
+                    <span class="switcher__key">{{ project.key }}</span> ·
+                    {{ project.environments.length }} envs · {{ project.flagCount }} flags
                   </span>
                 </span>
-                <span class="label switcher__row-note">{{ current ? 'Current' : '' }}</span>
+                @if (current) {
+                  <span class="switcher__row-note">Current</span>
+                }
               </a>
             </li>
           } @empty {
@@ -131,11 +123,11 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
         </ul>
 
         <div class="switcher__foot">
-          <a class="label switcher__foot-link" routerLink="/projects" (click)="close()">
+          <a class="switcher__foot-link" routerLink="/projects" (click)="close()">
             All projects →
           </a>
           <a
-            class="label switcher__foot-link text-primary"
+            class="switcher__foot-link switcher__foot-link--new"
             routerLink="/projects"
             [queryParams]="{ new: 1 }"
             (click)="close()"
@@ -149,92 +141,68 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
   styles: `
     :host {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .switcher__label {
-      padding-inline: 12px;
-      color: var(--color-muted);
-      text-transform: uppercase;
+      display: block;
     }
 
     .switcher__button {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      padding: 10px 12px;
-      border: 2px solid var(--color-line);
-      background-color: var(--color-bg);
-      color: var(--color-text);
+      padding: 9px 10px;
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-box);
+      background-color: var(--color-panel);
       text-align: left;
       cursor: pointer;
 
       &:hover {
-        border-color: var(--color-dim);
+        border-color: var(--color-slate);
       }
     }
 
     .switcher__button--open {
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
-
-      .switcher__chevron {
-        color: var(--color-primary);
+      &,
+      &:hover {
+        border-color: var(--color-link);
+        box-shadow: var(--ring-focus);
       }
-    }
-
-    .mark {
-      display: grid;
-      flex-shrink: 0;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border: 2px solid var(--color-dim);
-      font-family: var(--font-display);
-      font-size: 9px;
-      line-height: 12px;
-      color: var(--color-text);
-    }
-
-    .mark--current {
-      border-color: var(--color-accent);
-      background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
-      color: var(--color-accent);
     }
 
     .switcher__text {
       display: flex;
       flex-direction: column;
       flex-grow: 1;
-      gap: 2px;
       min-width: 0;
     }
 
-    .switcher__name {
+    .switcher__name,
+    .switcher__detail {
       overflow: hidden;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 18px;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .switcher__name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 18px;
+    }
+
+    .switcher__detail {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-slate);
     }
 
     .switcher__key {
-      overflow: hidden;
+      font-family: var(--font-code);
       font-size: 12px;
       line-height: 16px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--color-muted);
     }
 
     .switcher__chevron {
-      flex-shrink: 0;
-      font-size: 14px;
-      color: var(--color-muted);
+      color: var(--color-slate);
     }
 
     .switcher__menu {
@@ -244,57 +212,63 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
       z-index: 3;
       display: flex;
       flex-direction: column;
-      width: min(428px, calc(100vw - 24px));
-      border: 2px solid var(--color-line);
-      background-color: var(--color-surface);
-      box-shadow: 6px 6px 0 #000;
+      width: min(400px, calc(100vw - 32px));
+      border: 1px solid var(--color-rule-strong);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background-color: var(--color-panel);
+      box-shadow: 0 24px 48px -12px rgb(0 0 0 / 60%);
     }
 
     .switcher__search {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 16px;
-      border-bottom: 2px solid var(--color-line);
-      color: var(--color-primary);
+      padding-inline: 16px;
+      border-bottom: 1px solid var(--color-rule);
+      color: var(--color-slate);
     }
 
     .switcher__input {
       flex-grow: 1;
       min-width: 0;
-      padding-block: 10px;
+      padding: 13px 0;
       border: none;
       outline: none;
       background: none;
-      font: inherit;
-      font-size: 14px;
-      line-height: 18px;
-      color: var(--color-text);
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--color-ink);
 
       &::placeholder {
-        color: var(--color-placeholder);
+        color: var(--color-slate);
+        opacity: 1;
+      }
+
+      @media (max-width: 599px) {
+        font-size: 16px;
       }
     }
 
     .switcher__head {
       display: flex;
       justify-content: space-between;
-      padding: 14px 16px 8px;
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--color-muted);
+      padding: 12px 16px 6px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-slate);
 
-      .label {
-        text-transform: uppercase;
+      span:first-child {
+        font-weight: 500;
       }
     }
 
     .switcher__list {
       display: flex;
       flex-direction: column;
-      max-height: 360px;
+      max-height: min(360px, 50vh);
       margin: 0;
-      padding: 0 0 8px;
+      padding: 0 0 6px;
       overflow-y: auto;
       list-style: none;
     }
@@ -304,63 +278,72 @@ export function matchesProject(project: ProjectDto, query: string): boolean {
       align-items: center;
       gap: 12px;
       padding: 10px 16px;
-      color: var(--color-text);
 
       &:hover,
       &:focus-visible {
-        background-color: color-mix(in srgb, var(--color-text) 5%, transparent);
+        background-color: var(--color-raised);
       }
 
-      .mark {
-        width: 24px;
-        height: 24px;
-        font-size: 8px;
-        line-height: 10px;
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+
+      .switcher__name {
+        line-height: 20px;
       }
     }
 
     .switcher__row--current {
-      background-color: color-mix(in srgb, var(--color-primary) 8%, transparent);
-      box-shadow: inset 3px 0 0 var(--color-primary);
-
-      .switcher__row-note {
-        color: var(--color-primary);
+      &,
+      &:hover {
+        background-color: var(--color-cobalt-soft);
       }
     }
 
     .switcher__match {
       background: none;
-      color: var(--color-primary);
+      color: var(--color-link);
     }
 
     .switcher__row-note {
       flex-shrink: 0;
-      width: 84px;
-      text-align: right;
-      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 18px;
+      color: var(--color-link);
     }
 
     .switcher__empty {
       padding: 10px 16px;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--color-muted);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-slate);
     }
 
     .switcher__foot {
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 16px;
-      border-top: 2px solid var(--color-line);
+      padding: 13px 16px;
+      border-top: 1px solid var(--color-rule);
+      background-color: var(--color-wash);
     }
 
     .switcher__foot-link {
-      text-transform: uppercase;
-      color: var(--color-text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
 
       &:hover {
-        color: var(--color-primary);
+        color: var(--color-link);
+      }
+    }
+
+    .switcher__foot-link--new {
+      color: var(--color-link);
+
+      &:hover {
+        color: var(--color-ink);
       }
     }
   `,

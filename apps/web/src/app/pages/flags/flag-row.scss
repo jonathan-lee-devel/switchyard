@@ -2,20 +2,25 @@
 // header row. Both sides read the page's "flags" container width.
 
 :host {
-  padding-block: 18px;
-  border-bottom: 2px solid var(--color-line);
+  min-height: 80px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.toggle {
+  display: flex;
 }
 
 .flag {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
 }
 
 .flag__name {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 20px;
 }
 
@@ -28,12 +33,13 @@
 
 .flag__meta {
   font-size: 13px;
-  line-height: 16px;
-  color: var(--color-muted);
+  line-height: 18px;
+  color: var(--color-slate);
 }
 
 .flag__key {
-  color: var(--color-secondary-text);
+  font-family: var(--font-code);
+  color: var(--color-ink);
 }
 
 .serving {
@@ -48,65 +54,96 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  line-height: 18px;
 }
 
 .serving__label {
   flex-shrink: 0;
-  font-family: var(--font-label);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .serving__detail,
 .serving__note {
   overflow: hidden;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-muted);
+  color: var(--color-slate);
+}
+
+.serving__note {
+  font-family: var(--font-code);
+  font-size: 12px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 
-// Kill and Restore share a slot, so the other buttons hold still between them.
+.actions__strategy:not(.btn--selected) {
+  font-weight: 500;
+}
+
+// Kill and Restore share a slot, so nothing moves when one replaces the other.
 .actions__last {
-  width: 112px;
-}
-
-.actions__delete {
-  width: 36px;
-  height: 36px;
-
-  &:hover:not(:disabled) {
-    border-color: var(--color-danger);
-    color: var(--color-danger);
-  }
+  width: 74px;
+  margin-left: auto;
+  padding-inline: 0;
 }
 
 .actions__restore {
-  border-color: var(--color-danger);
-  background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  border-color: var(--color-stop);
+  background-color: var(--color-stop-soft);
 }
 
-// Narrow tables move the buttons onto their own line under the flag.
+.actions__delete:hover:not(:disabled) {
+  color: var(--color-stop);
+}
+
 @container flags (max-width: 1080px) {
   .actions {
     grid-column: 2 / -1;
-    justify-content: flex-start;
   }
 }
 
 @container flags (max-width: 640px) {
-  .serving {
-    grid-column: 2 / -1;
+  .toggle {
+    --switch-width: 44px;
+    --switch-height: 26px;
+
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .flag {
+    grid-row: 1;
+    grid-column: 1;
+    gap: 2px;
+  }
+
+  .flag__name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .serving,
+  .actions {
+    grid-column: 1 / -1;
+  }
+
+  .actions__last {
+    flex: 1 0 58px;
+    width: auto;
+  }
+
+  // "Restore" is longer than "Kill", and takes its room from the buttons it disables.
+  .actions:has(.actions__restore) .actions__strategy {
+    padding-inline: 9px;
   }
 }

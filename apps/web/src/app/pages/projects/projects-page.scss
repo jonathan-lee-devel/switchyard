@@ -1,112 +1,42 @@
 .projects {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
 }
 
 // Count on the left; search and sort on the right.
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
 
 .toolbar__count {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .toolbar__number {
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 20px;
-}
-
-.toolbar__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 380px;
-  max-width: 100%;
-  padding-inline: 14px;
-  border: 2px solid var(--color-line);
-  background-color: var(--color-bg);
-  color: var(--color-muted);
-
-  &:focus-within {
-    border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
-  }
-}
-
-.search__input {
-  flex-grow: 1;
-  min-width: 0;
-  padding-block: 10px;
-  border: none;
-  outline: none;
-  background: none;
-  font: inherit;
-  font-size: 14px;
-  line-height: 16px;
-  color: var(--color-text);
-
-  &::placeholder {
-    color: var(--color-muted);
-  }
-}
-
-.sort__select {
-  width: auto;
-  padding-block: 10px;
-  background-color: transparent;
-  font-family: var(--font-label);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-family: var(--font-code);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
 }
 
 // Columns, shared by the header row and every project row.
 
 .projects-grid {
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 280px) 100px minmax(0, 1fr) 170px;
+  grid-template-columns: minmax(0, 1fr) 296px 80px 110px 150px;
   align-items: center;
-  gap: 12px 24px;
-}
-
-.table {
-  display: flex;
-  flex-direction: column;
-  border-top: 2px solid var(--color-line);
-}
-
-.table__head {
-  padding-block: 14px;
-  border-bottom: 2px solid var(--color-line);
-  font-family: var(--font-label);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-muted);
+  gap: 12px 20px;
 }
 
 .project {
-  padding-block: 18px;
-  border-bottom: 2px solid var(--color-line);
+  min-height: 76px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .project__name {
@@ -114,30 +44,18 @@
   align-items: center;
   gap: 14px;
   min-width: 0;
-}
 
-.mark {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 2px solid var(--color-dim);
-  font-family: var(--font-display);
-  font-size: 11px;
-  line-height: 12px;
-}
-
-.mark--current {
-  border-color: var(--color-accent);
-  background-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  color: var(--color-accent);
+  .mark {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
 }
 
 .project__text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -145,29 +63,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  font-size: 16px;
-  font-weight: 700;
+  gap: 2px 8px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 20px;
-}
-
-.current-tag {
-  padding: 2px 6px;
-  border: 2px solid var(--color-accent);
-  font-size: 10px;
-  font-weight: 400;
-  line-height: 12px;
-  text-transform: uppercase;
-  color: var(--color-accent);
 }
 
 .project__key {
   overflow: hidden;
+  font-family: var(--font-code);
   font-size: 13px;
-  line-height: 16px;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-muted);
+  color: var(--color-slate);
 }
 
 .project__envs {
@@ -178,58 +87,48 @@
 }
 
 .env-tag {
-  padding: 4px 8px;
-  border: 2px solid var(--color-line);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background-color: var(--color-raised);
+  font-family: var(--font-code);
   font-size: 12px;
-  line-height: 16px;
+  line-height: 18px;
   white-space: nowrap;
 }
 
 .env-tag--production {
-  border-color: color-mix(in srgb, var(--color-danger) 60%, transparent);
-  color: var(--color-danger);
-}
-
-.env-tag--more {
-  color: var(--color-muted);
+  background-color: var(--color-stop-soft);
+  color: var(--color-stop);
 }
 
 .no-envs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+}
 
-  .label {
-    text-transform: uppercase;
-  }
+.no-envs__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-caution);
 }
 
 .no-envs__note {
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-slate);
 }
 
-.project__flags {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 16px;
-  color: var(--color-muted);
+.project__flags,
+.project__created {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .project__flag-count {
-  font-family: var(--font-display);
-  font-size: 14px;
-  line-height: 18px;
-  color: var(--color-text);
-}
-
-.project__created {
-  font-size: 13px;
-  line-height: 16px;
-  color: var(--color-muted);
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 .project__actions {
@@ -238,58 +137,82 @@
   gap: 8px;
 }
 
-.row-btn {
-  border-color: var(--color-line);
-  font-size: 12px;
-  letter-spacing: var(--tracking-wide);
-}
-
-.row-btn--current {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary);
-  }
-}
-
-.notice {
-  padding-block: 24px;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.notice--error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  color: var(--color-danger);
-}
-
-// Narrow screens: each project becomes a block, its cells stacked.
+// Narrow screens: each project becomes a block, its cells stacked, and the head keeps only
+// its rule for the eye.
 
 @media (max-width: 1199px) {
   .projects-grid {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0;
   }
 
   .table__head {
-    display: none;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
   }
 
-  .project__envs,
-  .project__flags,
-  .project__created {
-    grid-column: 1;
+  .project {
+    padding-block: 18px;
+  }
+
+  .project__name {
+    grid-column: 1 / 3;
+  }
+
+  .project__title {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .project__envs {
+    grid-column: 1 / -1;
+  }
+
+  .no-envs {
+    flex-flow: row wrap;
+    align-items: baseline;
+  }
+
+  .no-envs__note {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .no-envs__note::before,
+  .project__created::before {
+    content: '·';
+    padding-inline: 4px;
+  }
+
+  .project__created::before {
+    content: '· created';
   }
 
   .project__actions {
     grid-row: 1;
-    grid-column: 2;
+    grid-column: 3;
+    padding-left: 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .projects {
+    gap: 24px;
   }
 
-  .search {
-    width: 100%;
+  .project__name {
+    grid-column: 1 / -1;
+    gap: 12px;
+  }
+
+  .project__actions {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    padding-left: 0;
+
+    .btn {
+      flex: 1 1 0;
+    }
   }
 }

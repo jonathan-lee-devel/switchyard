@@ -45,11 +45,6 @@ export const DOC_GROUPS: readonly { readonly label: string; readonly sections: D
 
 const SECTIONS = DOC_GROUPS.flatMap((group) => group.sections);
 
-/** A section's number, `01` to `10`, as its heading shows it. */
-export function sectionNumber(id: string): string {
-  return String(SECTIONS.findIndex((section) => section.id === id) + 1).padStart(2, '0');
-}
-
 /** The options `provideSwitchyard()` takes, for the reference table. */
 export const CONFIG_OPTIONS = [
   {
@@ -109,7 +104,6 @@ export class AngularSdkPage {
   protected readonly members = SWITCHYARD_MEMBERS;
   protected readonly links = SITE_LINKS;
   protected readonly selfHostId = SECTION_IDS.selfHost;
-  protected readonly number = sectionNumber;
 
   /** The section being read, which the sidebar marks. */
   protected readonly current = signal(SECTIONS[0]?.id ?? '');

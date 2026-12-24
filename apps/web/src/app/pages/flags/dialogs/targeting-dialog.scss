@@ -1,34 +1,34 @@
+.targeting,
 .rules {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+.rules {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .rule {
-  border: 2px solid var(--color-line);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-box);
+  overflow: hidden;
 }
 
 .rule__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 6px 14px;
-  border-bottom: 2px solid var(--color-line);
-  background-color: var(--color-bg);
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--color-rule);
+  background-color: var(--color-wash);
 }
 
 .rule__tools {
   display: flex;
-  gap: 4px;
-
-  .icon-btn {
-    width: 28px;
-    height: 28px;
-    border-color: transparent;
-  }
+  gap: 16px;
 }
 
 .rule__condition,
@@ -36,100 +36,141 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px;
+  padding: 16px;
 }
 
 .rule__keyword {
   flex-shrink: 0;
-  width: 24px;
-  font-family: var(--font-label);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+  width: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .rule__attribute {
-  flex: 0 0 110px;
+  flex: 0 0 104px;
 }
 
 .rule__operator {
-  flex: 0 0 150px;
-}
-
-@media (max-width: 759px) {
-  .rule__condition {
-    flex-wrap: wrap;
-  }
+  flex: 0 0 126px;
+  font-size: 14px;
 }
 
 // Looks like one input holding chips; the real input is the last thing in it.
 .rule__values {
   display: flex;
-  flex: 1 1 160px;
+  flex: 1 1 0;
   flex-wrap: wrap;
   gap: 6px;
+  min-height: 40px;
   padding: 6px;
 
   &:focus-within {
-    border-color: var(--color-primary);
+    border-color: var(--color-link);
+    box-shadow: var(--ring-focus);
   }
 }
 
 .rule__draft {
-  flex: 1 1 60px;
-  min-width: 60px;
-  padding: 2px 4px;
+  flex: 1 1 24px;
+  min-width: 24px;
+  padding: 3px 5px;
   border: none;
-  background: none;
-  font-size: 14px;
-  line-height: 20px;
   outline: none;
+  background: none;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 20px;
 
   &::placeholder {
-    color: var(--color-placeholder);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-slate);
+    opacity: 1;
   }
 }
 
 .rule__arrow {
-  color: var(--color-muted);
+  color: var(--color-slate);
 }
 
 .rule__serve {
-  flex: 0 0 110px;
+  flex: 0 0 88px;
+  padding-right: 28px;
 }
 
 .add-rule {
-  padding: 12px;
-  border: 2px dashed var(--color-line);
+  padding: 11px;
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--radius-box);
   background: none;
-  font-family: var(--font-label);
   font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-primary);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-link);
   cursor: pointer;
 
   &:hover {
-    border-color: var(--color-primary);
+    border-color: var(--color-link);
   }
 }
 
 .fallthrough {
-  border: 2px solid var(--color-line);
-  background-color: var(--color-bg);
+  padding-block: 14px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-box);
+  background-color: var(--color-wash);
 }
 
 .fallthrough__text {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  line-height: 18px;
-  text-transform: none;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
+}
 
-  .label {
-    text-transform: uppercase;
+// Narrow screens stack a rule: what it checks, the values, then what it serves.
+@media (max-width: 759px) {
+  .rule__condition {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 11fr) minmax(0, 13fr);
+    padding: 14px;
+  }
+
+  .rule__operator {
+    font-size: 16px;
+  }
+
+  .rule__draft {
+    font-size: 16px;
+  }
+
+  .rule__values,
+  .rule__serve {
+    grid-column: 2 / -1;
+  }
+
+  .rule__arrow {
+    justify-self: center;
+  }
+
+  .rule__tools {
+    gap: 20px;
+  }
+
+  .fallthrough {
+    flex-wrap: wrap;
+    padding: 14px;
+
+    .rule__serve {
+      flex: 1 1 0;
+    }
+  }
+
+  .fallthrough__text {
+    flex-basis: 100%;
   }
 }

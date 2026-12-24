@@ -1,38 +1,60 @@
-// Switchyard design system: retro arcade, dark only.
-// Token values mirror the design tokens in the "Switchyard" Paper file.
+// Switchyard design system: a calm signal box, dark only. Track lines, thin rules and one
+// bright route. Token values mirror the design tokens in the "Switchyard" Paper file, and
+// apps/web uses the same ones.
 
 :root {
   color-scheme: dark;
 
-  --color-bg: #050608;
-  --color-surface: #0c0f14;
-  --color-line: #1e2630;
-  --color-text: #e6f2e9;
-  --color-muted: #8a9aa6;
-  --color-primary: #3dff6e;
-  --color-primary-shadow: #1a7a35;
-  --color-danger: #ff3d5a;
-  --color-danger-soft: #ff6b80;
-  --color-accent: #ffc23d;
-  --color-dim: #2a3644;
-  --color-panel-shadow: #0a1a10;
+  // Surfaces, from the page up.
+  --color-paper: #0b0f19;
+  --color-wash: #0f1523;
+  --color-panel: #131b2b;
+  --color-raised: #1e293d;
 
-  --font-display: 'Press Start 2P', ui-monospace, monospace;
-  --font-label: 'Silkscreen', ui-monospace, monospace;
-  --font-body: 'JetBrains Mono', ui-monospace, monospace;
+  --color-rule: #1f2937;
+  --color-rule-strong: #3a4963;
 
-  --tracking-tight: -0.02em;
-  --tracking-wide: 0.08em;
-  --tracking-wider: 0.12em;
+  --color-ink: #f2f5fb;
+  --color-slate: #9ba8bf;
 
-  --container-page: 1200px;
+  // Cobalt is for fills; as text on a dark surface it is too dim, so links are lighter.
+  --color-cobalt: #3d59f5;
+  --color-cobalt-hover: #536cf7;
+  --color-cobalt-soft: #1a2450;
+  --color-link: #93a5ff;
+  --color-coral: #ff6b47;
+
+  --color-go: #3dd598;
+  --color-go-fill: #148a61;
+  --color-go-soft: #0f2f27;
+  --color-caution: #f5b95f;
+  --color-stop: #ff8a9f;
+  --color-stop-fill: #cc2045;
+
+  // Code
+  --color-code: #e8edf8;
+  --color-code-muted: #b7c2d9;
+  --color-code-comment: #8494b5;
+  --color-code-keyword: #ff9a80;
+  --color-code-string: #ffd08a;
+  --color-code-call: #9db0ff;
+
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'Geist Mono', ui-monospace, monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-panel: 20px;
+  --shadow-panel: 0 30px 60px -12px rgb(0 0 0 / 60%);
+
+  --container-page: 1232px;
   --gutter: 20px;
-  --section-space: 120px;
+  --header-height: 72px;
 }
 
 @media (max-width: 767px) {
   :root {
-    --section-space: 72px;
+    --header-height: 64px;
   }
 }
 
@@ -48,9 +70,9 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -73,14 +95,20 @@ button {
   color: inherit;
 }
 
+code,
+pre {
+  font-family: var(--font-code);
+  font-variant-ligatures: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-link);
   outline-offset: 3px;
 }
 
 ::selection {
-  background-color: var(--color-primary);
-  color: var(--color-bg);
+  background-color: var(--color-cobalt);
+  color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -105,6 +133,22 @@ button {
   padding-inline: var(--gutter);
 }
 
+// A band's content between two vertical rules, which line up down the page. Its text sits on
+// the same edges as .container's.
+.frame {
+  width: 100%;
+  max-width: calc(var(--container-page) + 32px);
+  margin-inline: auto;
+  padding-inline: 15px;
+  border-inline: 1px solid var(--color-rule);
+
+  // Without room for the rules beside the text, only the text's margins stay.
+  @media (max-width: 1303px) {
+    padding-inline: var(--gutter);
+    border-inline: none;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -116,164 +160,110 @@ button {
 
 // Typography
 
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-text);
-}
-
-.label {
-  font-family: var(--font-label);
-  font-size: 14px;
-  letter-spacing: var(--tracking-wide);
-}
-
-.eyebrow {
-  font-family: var(--font-label);
-  font-size: 14px;
-  letter-spacing: var(--tracking-wider);
-  color: var(--color-accent);
-
-  @media (max-width: 767px) {
-    font-size: 12px;
-  }
+.text-muted {
+  color: var(--color-slate);
 }
 
 .lead {
   font-size: 18px;
-  line-height: 30px;
-  color: var(--color-muted);
+  line-height: 29px;
+  color: var(--color-slate);
 
   @media (max-width: 767px) {
-    font-size: 16px;
+    font-size: 17px;
     line-height: 27px;
   }
 }
 
-.body-muted {
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--color-muted);
-}
-
-.text-primary {
-  color: var(--color-primary);
-}
-
-.text-accent {
-  color: var(--color-accent);
-}
-
-.text-danger {
-  color: var(--color-danger);
-}
-
-// Buttons: square corners and a hard offset shadow, like an arcade cabinet button.
+// Buttons
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 16px 26px;
-  border: 2px solid var(--color-line);
-  background: none;
-  font-family: var(--font-label);
+  padding: 12px 21px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--color-paper);
   font-size: 16px;
-  letter-spacing: var(--tracking-wide);
-  color: var(--color-text);
+  font-weight: 600;
+  line-height: 22px;
+  white-space: nowrap;
+  color: var(--color-ink);
   cursor: pointer;
   transition:
-    transform 80ms steps(2),
-    box-shadow 80ms steps(2),
+    background-color 120ms,
     border-color 120ms;
 
   &:hover {
-    border-color: var(--color-muted);
+    border-color: var(--color-slate);
   }
 }
 
 .btn--primary {
-  padding: 18px 28px;
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  box-shadow: 6px 6px 0 0 var(--color-primary-shadow);
-  color: var(--color-bg);
+  border-color: var(--color-cobalt);
+  background-color: var(--color-cobalt);
+  color: #fff;
 
   &:hover {
-    border-color: var(--color-primary);
-    transform: translate(2px, 2px);
-    box-shadow: 4px 4px 0 0 var(--color-primary-shadow);
-  }
-
-  &:active {
-    transform: translate(6px, 6px);
-    box-shadow: 0 0 0 0 var(--color-primary-shadow);
+    border-color: var(--color-cobalt-hover);
+    background-color: var(--color-cobalt-hover);
   }
 }
 
 .btn--small {
-  padding: 12px 20px;
-  box-shadow: 4px 4px 0 0 var(--color-primary-shadow);
-  font-weight: 700;
+  padding: 9px 15px;
+  font-size: 15px;
+  line-height: 20px;
 }
 
-.btn__display,
-.btn__aside {
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.btn__display {
-  font-family: var(--font-display);
-  letter-spacing: 0;
-}
-
-// "FREE PLAY · SELF-HOST" on one line, down to 320px.
-@media (max-width: 359px) {
-  .btn:has(.btn__aside) {
-    gap: 8px;
-    padding-inline: 12px;
-  }
-}
-
-// Surfaces
-
-.panel {
-  background-color: var(--color-surface);
-  border: 2px solid var(--color-line);
-}
-
-.chip {
-  display: inline-block;
-  padding: 6px 10px;
-  border: 2px solid var(--color-line);
-  font-family: var(--font-label);
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  color: var(--color-text);
-
-  @media (max-width: 767px) {
-    font-size: 12px;
-  }
-}
-
-.pixel-dot {
+.status-dot {
   display: inline-block;
   flex-shrink: 0;
   width: 8px;
   height: 8px;
+  border-radius: 50%;
   background-color: currentColor;
 }
 
-.pixel-dot--glow {
-  box-shadow: 0 0 8px 0 currentColor;
-  animation: pixel-blink 1.6s steps(2, jump-none) infinite;
+// Highlighted code: one line per .code__line, coloured by token kind. The panels around it
+// set their own padding and size.
+
+.code {
+  display: block;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 14px;
+  font-variant-ligatures: none;
+  line-height: 23px;
+  color: var(--color-code);
+
+  @media (max-width: 767px) {
+    font-size: 12px;
+    line-height: 20px;
+  }
 }
 
-@keyframes pixel-blink {
-  50% {
-    opacity: 0.35;
-  }
+.code__line {
+  display: block;
+  min-height: 1lh;
+  white-space: pre;
+}
+
+.tok--keyword {
+  color: var(--color-code-keyword);
+}
+
+.tok--string,
+.tok--decorator {
+  color: var(--color-code-string);
+}
+
+.tok--call {
+  color: var(--color-code-call);
+}
+
+.tok--comment {
+  color: var(--color-code-comment);
 }

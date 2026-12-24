@@ -3,9 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { type AbTestStrategyDto, type FlagValue, FlagType } from '@jdevel/switchyard-common';
 import { evenWeights, formatValue, totalWeight, variantColor } from '../../../flags/flag-serving';
 import { shortDuration } from '../../../flags/time';
+import { Icon } from '../../../ui/icon';
 import { Meter, type MeterSegment } from '../../../ui/meter';
 import { Modal } from '../../../ui/modal';
-import { PixelIcon } from '../../../ui/pixel-icon';
 import { FlagEditDialog } from './dialog-form';
 import { BucketByField, DialogHint, FlagContext } from './dialog-parts';
 
@@ -23,7 +23,7 @@ const MIN_VARIANTS = 2;
  */
 @Component({
   selector: 'app-ab-test-dialog',
-  imports: [Modal, Meter, FormsModule, PixelIcon, FlagContext, DialogHint, BucketByField],
+  imports: [Modal, Meter, FormsModule, Icon, FlagContext, DialogHint, BucketByField],
   templateUrl: './ab-test-dialog.html',
   styleUrl: './ab-test-dialog.scss',
 })
@@ -56,8 +56,9 @@ export class AbTestDialog extends FlagEditDialog {
   protected readonly segments = computed((): MeterSegment[] =>
     this.variants().map((variant, i) => ({
       percentage: variant.weight,
-      color: variantColor(i),
+      color: variantColor(i).fill,
       label: `${this.letter(i)} · ${variant.weight}%`,
+      labelColor: variantColor(i).text,
     })),
   );
 

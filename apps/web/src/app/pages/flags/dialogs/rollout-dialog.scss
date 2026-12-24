@@ -1,92 +1,106 @@
 .readout {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .readout__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.readout__figure {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px 18px;
 }
 
 .readout__percentage {
-  font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 40px;
-  letter-spacing: -0.04em;
-  color: var(--color-accent);
+  font-family: var(--font-code);
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 52px;
+  letter-spacing: -0.06em;
 }
 
 .readout__caption {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
+}
+
+.readout__serving {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--color-ink);
 }
 
 .blocks {
   display: flex;
   gap: 4px;
-  height: 20px;
+  height: 18px;
 }
 
 .blocks__cell {
   flex: 1 1 0;
-  background-color: var(--color-line);
+  border-radius: 3px;
+  background-color: var(--color-rule);
 }
 
 .blocks__cell--on {
-  background-color: var(--color-accent);
+  background-color: var(--color-cobalt);
 }
 
-.step--done {
-  .step__fixed,
-  .step__status {
-    color: var(--color-muted);
+.steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-box);
+  overflow: hidden;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 46px;
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & + & {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .input {
+    padding: 7px 10px;
+    font-size: 14px;
   }
 }
 
-.step--live {
-  background-color: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  box-shadow: inset 3px 0 0 var(--color-accent);
+.step--done {
+  color: var(--color-slate);
+}
 
-  .step__number,
+.step--live {
+  background-color: var(--color-cobalt-soft);
+
   .step__status {
-    color: var(--color-accent);
+    color: var(--color-link);
   }
 }
 
 .step__number {
   flex-shrink: 0;
-  width: 24px;
-  font-family: var(--font-label);
-  font-size: 12px;
-  color: var(--color-muted);
+  min-width: 20px;
+  font-family: var(--font-code);
+  color: var(--color-slate);
 }
 
 .step__percentage {
-  flex-shrink: 0;
-  width: 96px;
-}
-
-.step__input {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  .input {
-    padding-inline: 10px;
-  }
+  width: 84px;
 }
 
 .step__time {
@@ -95,21 +109,107 @@
 
 // Text in a started step lines up with the text inside inputs below it.
 .step__fixed {
-  padding-left: 12px;
-  font-size: 15px;
+  flex-shrink: 0;
+  padding-left: 11px;
+}
+
+.step__percentage.step__fixed {
+  font-family: var(--font-code);
+  font-weight: 600;
 }
 
 .step__status {
   flex-shrink: 0;
-  width: 72px;
-  font-family: var(--font-label);
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  min-width: 52px;
+  font-weight: 600;
   text-align: right;
-  text-transform: uppercase;
+  color: var(--color-slate);
 }
 
 .step__remove {
+  display: flex;
   flex-shrink: 0;
-  width: 32px;
+  width: 16px;
+}
+
+@media (max-width: 599px) {
+  // The caption moves under the figure and the badge.
+  .readout__top {
+    grid-template-columns: 1fr auto;
+  }
+
+  .readout__percentage {
+    font-size: 44px;
+    line-height: 48px;
+  }
+
+  .readout__caption {
+    flex-flow: row wrap;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 0 5px;
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .blocks {
+    gap: 3px;
+    height: 16px;
+  }
+
+  .step {
+    gap: 14px;
+    padding: 12px 14px;
+
+    .input {
+      padding-block: 9px;
+      font-size: 16px;
+    }
+  }
+
+  .step__number {
+    min-width: 0;
+  }
+
+  .step__fixed {
+    padding-left: 0;
+  }
+
+  .step__percentage.step__fixed {
+    width: 40px;
+  }
+
+  .step--started .step__remove {
+    display: none;
+  }
+
+  // A step still to come has its inputs on a second line.
+  .step:not(.step--started) {
+    flex-wrap: wrap;
+    gap: 10px 8px;
+
+    .step__number {
+      margin-right: 6px;
+    }
+
+    .step__status {
+      flex: 1 1 calc(100% - 70px);
+      order: 1;
+      text-align: left;
+    }
+
+    .step__remove {
+      order: 1;
+    }
+
+    .step__percentage {
+      order: 2;
+      width: 88px;
+    }
+
+    .step__time {
+      flex: 1 1 0;
+      order: 2;
+    }
+  }
 }

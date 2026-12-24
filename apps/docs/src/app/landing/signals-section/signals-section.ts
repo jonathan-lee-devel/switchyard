@@ -63,7 +63,7 @@ export class SignalsSection {
   protected readonly sectionId = SECTION_IDS.signals;
   protected readonly wideLines = highlight(WIDE_SAMPLE);
   protected readonly compactLines = highlight(COMPACT_SAMPLE);
-  protected readonly chips = ['ANGULAR', 'SIGNALS', 'SSE', 'TYPESCRIPT'];
+  protected readonly chips = ['Angular', 'Signals', 'SSE', 'TypeScript'];
 
   /** The stream an app's SDK reads, with its SDK key; the key picks the project and environment. */
   protected readonly streamPath = SDK_STREAM_PATH;

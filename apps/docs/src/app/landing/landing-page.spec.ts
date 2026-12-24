@@ -26,8 +26,8 @@ describe('LandingPage', () => {
   it('presents Switchyard as free, open source and self-hosted', () => {
     httpTesting.expectOne('/api/health');
 
-    expect(host.querySelector('h1')?.textContent).toContain('SHIP IT.');
-    expect(host.textContent).toContain('FREE & OPEN SOURCE');
+    expect(host.querySelector('h1')?.textContent).toContain('Ship it.');
+    expect(host.textContent).toContain('Free & open source');
     expect(host.textContent).toContain('no paid plans');
     expect(host.textContent).not.toMatch(/pricing|talk to sales/i);
   });

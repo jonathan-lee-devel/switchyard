@@ -36,24 +36,13 @@
         <div class="toolbar">
           <p class="toolbar__count">
             <span class="toolbar__number">{{ store.projects().length }}</span>
-            <span class="label text-muted">
-              {{ store.projects().length === 1 ? 'Project' : 'Projects' }} on this instance
+            <span>
+              {{ store.projects().length === 1 ? 'project' : 'projects' }} on this instance
             </span>
           </p>
-          <div class="toolbar__controls">
+          <div class="toolbar__filters">
             <label class="search">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 7 7"
-                shape-rendering="crispEdges"
-                aria-hidden="true"
-              >
-                <path
-                  d="M1 0h3v1h-3zM0 1h1v3h-1zM4 1h1v3h-1zM1 4h3v1h-3zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1z"
-                  fill="currentColor"
-                />
-              </svg>
+              <app-icon name="search" />
               <span class="visually-hidden">Search projects</span>
               <input
                 class="search__input"
@@ -64,14 +53,11 @@
                 [(ngModel)]="query"
               />
             </label>
-            <label class="sort">
-              <span class="visually-hidden">Sort by</span>
-              <select class="select sort__select" [(ngModel)]="order">
-                @for (option of orders; track option.value) {
-                  <option [value]="option.value">{{ option.label }}</option>
-                }
-              </select>
-            </label>
+            <select class="select select--filter" aria-label="Sort by" [(ngModel)]="order">
+              @for (option of orders; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
           </div>
         </div>
 
@@ -93,7 +79,7 @@
                   <span class="project__title">
                     {{ row.project.name }}
                     @if (row.current) {
-                      <span class="label current-tag">Current</span>
+                      <span class="pill">Current</span>
                     }
                   </span>
                   <span class="project__key">{{ row.project.key }}</span>
@@ -106,12 +92,12 @@
                   </span>
                 } @empty {
                   <span class="no-envs">
-                    <span class="label text-accent">No environments</span>
+                    <span class="no-envs__title">No environments</span>
                     <span class="no-envs__note">add one before creating flags</span>
                   </span>
                 }
                 @if (row.tags.more > 0) {
-                  <span class="env-tag env-tag--more">+{{ row.tags.more }}</span>
+                  <span class="env-tag">+{{ row.tags.more }}</span>
                 }
               </div>
               <div class="project__flags" role="cell">
@@ -122,15 +108,15 @@
               <div class="project__actions" role="cell">
                 <button
                   type="button"
-                  class="btn btn--sm row-btn"
+                  class="btn btn--sm"
                   [attr.aria-label]="'Edit ' + row.project.name"
                   (click)="openEdit(row.project)"
                 >
                   Edit
                 </button>
                 <a
-                  class="btn btn--sm row-btn"
-                  [class.row-btn--current]="row.current"
+                  class="btn btn--sm"
+                  [class.btn--selected]="row.current"
                   [routerLink]="row.home"
                   [attr.aria-label]="'Open ' + row.project.name"
                 >

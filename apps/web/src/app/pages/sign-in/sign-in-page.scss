@@ -1,91 +1,68 @@
-// The "Admin — Sign in" artboard of the Paper file: one panel on the CRT black,
-// the brand above it and the instance's status below.
-
-:host {
-  display: block;
-}
+// The "Admin — Sign in" artboard of the Paper file: one panel over the ribbon of tracks,
+// with the brand above it and the instance's status at its foot.
 
 .sign-in {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 32px;
+  gap: 28px;
   min-height: 100dvh;
   padding: 40px 20px;
+  background: url('/ribbon.svg') left top / 1800px 900px no-repeat;
+
+  // Wider than the ribbon, let it grow to reach the far edge.
+  @media (min-width: 1800px) {
+    background-size: 100vw auto;
+  }
 }
 
-.brand,
-.panel,
-.footer {
+app-brand,
+.panel {
   width: min(440px, 100%);
 }
 
-.brand {
+.panel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.brand__logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand__word {
-  font-family: var(--font-display);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: 0.02em;
-}
-
-.brand__instance {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.panel {
-  border: 2px solid var(--color-line);
-  background-color: var(--color-surface);
-  box-shadow: 8px 8px 0 0 #000;
+  gap: 28px;
+  padding: 36px 40px 24px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--radius-dialog);
+  background-color: var(--color-panel);
+  box-shadow: var(--shadow-panel);
 }
 
 .panel__header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 32px 36px 24px;
-  border-bottom: 2px solid var(--color-line);
+  gap: 8px;
 }
 
 .panel__title {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 24px;
-  letter-spacing: var(--tracking-tight);
-  text-transform: uppercase;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.025em;
 }
 
 .panel__lede {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 22px;
-  color: var(--color-muted);
+  color: var(--color-slate);
 }
 
 .panel__body {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 28px 36px 32px;
+  gap: 18px;
 }
 
-// The SHOW toggle sits inside the input's box, but outside its label, so it
+.input {
+  padding-block: 10px;
+}
+
+// The Show toggle sits inside the input's box, but outside its label, so it
 // doesn't become part of the field's accessible name.
 .password-field {
   position: relative;
@@ -95,59 +72,64 @@
 }
 
 .password__input {
-  padding-right: 72px;
+  padding-right: 68px;
 }
 
 .password__toggle {
   position: absolute;
-  top: 24px;
-  right: 2px;
-  height: 44px;
-  padding: 0 14px;
+  top: 27px;
+  right: 1px;
+  height: 40px;
+  padding: 0 13px;
   border: none;
+  border-radius: 5px;
   background: none;
-  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-link);
   cursor: pointer;
 
   &:hover {
-    color: var(--color-text);
+    color: var(--color-ink);
   }
-}
-
-.input[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
 }
 
 .error {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 2px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--color-stop);
 }
 
 .actions {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
-  padding-top: 8px;
+  padding-top: 10px;
 }
 
 .actions__submit {
   width: 100%;
-  padding-block: 14px;
+  padding-block: 10px;
+  font-size: 16px;
+  line-height: 22px;
 }
 
 .actions__hint {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .actions__key {
-  color: var(--color-secondary-text);
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--color-ink);
 }
 
 .footer {
@@ -155,33 +137,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-rule);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .footer__status {
   display: flex;
   align-items: center;
   gap: 8px;
-  text-transform: uppercase;
-}
-
-.footer__uptime {
-  font-family: var(--font-body);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--color-muted);
+  font-weight: 500;
 }
 
 .footer__docs {
-  color: var(--color-muted);
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--color-link);
 
   &:hover {
-    color: var(--color-text);
+    color: var(--color-ink);
   }
 }
 
 @media (max-width: 480px) {
-  .panel__header,
-  .panel__body {
-    padding-inline: 20px;
+  .sign-in {
+    gap: 26px;
+    background-position: -560px 0;
+  }
+
+  .panel {
+    padding: 28px 24px 24px;
   }
 }

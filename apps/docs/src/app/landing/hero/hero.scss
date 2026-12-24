@@ -2,135 +2,106 @@
   display: block;
 }
 
+// The ribbon starts as one track at the bottom left and splits towards the panel.
 .hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-  padding-block: 48px var(--section-space);
+  border-bottom: 1px solid var(--color-rule);
+  background: url('/ribbon.svg') left bottom / cover no-repeat;
 
-  @media (max-width: 767px) {
-    gap: 28px;
-    padding-block: 20px 64px;
-  }
-}
-
-.star {
-  position: absolute;
-  opacity: 0.45;
-  background-color: var(--color-text);
-
-  // Positioned for the two-column layout; once the hero stacks they would land on the text.
   @media (max-width: 1099px) {
-    display: none;
+    background-size: auto 720px;
   }
-}
-
-.star--accent {
-  background-color: var(--color-accent);
-}
-
-.star--primary {
-  background-color: var(--color-primary);
-}
-
-.hud {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 16px;
-  border-bottom: 2px dashed var(--color-line);
-  letter-spacing: 0.1em;
-  color: var(--color-muted);
 
   @media (max-width: 767px) {
-    padding-bottom: 12px;
-    font-size: 12px;
+    background-position: -212px calc(100% + 40px);
+    background-size: 960px 480px;
   }
 }
 
-.hud__value {
-  color: var(--color-text);
-}
-
-.hud__hiscore {
-  @media (max-width: 767px) {
-    display: none;
-  }
-}
-
-.hero__body {
+.hero__inner {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 48px;
+  min-height: 720px;
+  padding-block: 96px;
 
   @media (max-width: 1099px) {
     flex-direction: column;
     align-items: stretch;
+    gap: 72px;
+    padding-block: 72px 96px;
   }
 
   @media (max-width: 767px) {
-    gap: 44px;
+    gap: 88px;
+    padding-block: 44px 92px;
   }
 }
 
 .hero__copy {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-  max-width: 580px;
-
-  @media (max-width: 767px) {
-    gap: 22px;
-    padding-top: 8px;
-  }
+  max-width: 600px;
 }
 
 .hero__eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
 
-  .pixel-dot {
-    width: 10px;
-    height: 10px;
-  }
+.hero__eyebrow-aside {
+  font-weight: 400;
+  color: var(--color-slate);
 }
 
 .hero__title {
-  font-size: 52px;
-  line-height: 72px;
+  padding-top: 24px;
+  font-size: 80px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
 
+  // "Wave by wave." on one line, down to 320px.
   @media (max-width: 767px) {
-    font-size: 34px;
-    line-height: 50px;
+    padding-top: 16px;
+    font-size: clamp(44px, 13.8vw, 72px);
+    line-height: 1.02;
   }
 }
 
+.hero__title-accent {
+  color: var(--color-link);
+}
+
 .hero__lead {
-  max-width: 500px;
+  max-width: 520px;
+  padding-top: 24px;
+
+  @media (max-width: 767px) {
+    padding-top: 20px;
+  }
 }
 
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
-  padding-top: 8px;
+  gap: 12px;
+  padding-top: 36px;
 
   @media (max-width: 767px) {
     flex-direction: column;
-    gap: 14px;
-    padding-top: 6px;
+    gap: 10px;
+    padding-top: 28px;
   }
 }
 
-.hero__screen {
+// Centred in the band, while the copy starts at its top.
+.hero__panel {
   flex-shrink: 0;
-  width: 540px;
+  align-self: center;
+  width: 496px;
 
   @media (max-width: 1099px) {
     width: 100%;
     max-width: 540px;
-    align-self: center;
   }
 }

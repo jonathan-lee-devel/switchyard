@@ -1,14 +1,5 @@
 <div class="sign-in">
-  <header class="brand">
-    <p class="brand__logo">
-      <app-pixel-alien class="text-primary" />
-      <span class="brand__word">SWITCHYARD</span>
-    </p>
-    <p class="brand__instance">
-      <span class="label text-accent">ADMIN</span>
-      <span class="text-muted">· self-hosted</span>
-    </p>
-  </header>
+  <app-brand size="lg" />
 
   <main class="panel">
     <div class="panel__header">
@@ -47,12 +38,12 @@
         </label>
         <button
           type="button"
-          class="label password__toggle"
+          class="password__toggle"
           [attr.aria-pressed]="showPassword()"
           aria-label="Show password"
           (click)="togglePassword()"
         >
-          {{ showPassword() ? 'HIDE' : 'SHOW' }}
+          {{ showPassword() ? 'Hide' : 'Show' }}
         </button>
         @if (error(); as message) {
           <p id="sign-in-error" class="error" role="alert">
@@ -69,16 +60,18 @@
         <p class="actions__hint"><span class="actions__key">enter</span> to sign in</p>
       </div>
     </form>
-  </main>
 
-  <footer class="footer">
-    <p class="label footer__status" role="status" [class]="healthClass()">
-      <span class="status-dot" [class.status-dot--glow]="health().kind === 'up'"></span>
-      {{ healthText() }}
-      @if (uptime(); as text) {
-        <span class="footer__uptime">· up {{ text }}</span>
-      }
-    </p>
-    <a class="label footer__docs" [href]="docsUrl" target="_blank" rel="noopener">DOCS ↗</a>
-  </footer>
+    <footer class="footer">
+      <p class="footer__status" role="status">
+        <span class="status-dot" [class]="'text-' + tone()"></span>
+        <span>
+          {{ healthText() }}
+          @if (uptime(); as text) {
+            · up {{ text }}
+          }
+        </span>
+      </p>
+      <a class="footer__docs" [href]="docsUrl" target="_blank" rel="noopener">Docs ↗</a>
+    </footer>
+  </main>
 </div>

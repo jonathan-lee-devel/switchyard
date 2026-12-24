@@ -1,31 +1,29 @@
-// Readouts: instrument values on the page itself, divided by hairlines.
+// Readouts share one box; the grid's gaps show its background as the rules between them.
 
 .readouts {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
   margin: 0;
-  border-block: 2px solid var(--color-line);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: var(--color-rule);
 }
 
 .readout {
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   min-width: 0;
-  padding: 24px;
-
-  &:first-child {
-    padding-left: 0;
-  }
-
-  & + & {
-    border-left: 2px solid var(--color-line);
-  }
+  padding: 20px 24px;
+  background-color: var(--color-paper);
 }
 
 .readout__label {
-  color: var(--color-muted);
-  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .readout__value {
@@ -33,10 +31,11 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 24px;
-  text-transform: uppercase;
+  font-family: var(--font-code);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.04em;
 }
 
 .readout__dot {
@@ -50,137 +49,118 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-rule-strong);
 }
 
 .setup__title {
-  font-family: var(--font-label);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-accent);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.015em;
 }
 
 .setup__count {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
 }
 
 .setup__steps {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 2px solid var(--color-line);
+}
+
+.setup__loading {
+  padding-block: 25px;
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-slate);
 }
 
 .step {
   display: flex;
   align-items: center;
   gap: 20px;
-  padding-block: 18px;
-  border-top: 2px solid var(--color-line);
+  padding-block: 22px;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .step__number {
+  display: grid;
   flex-shrink: 0;
-  width: 40px;
-  font-family: var(--font-display);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-muted);
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 50%;
+  font-family: var(--font-code);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
 }
 
 .step__text {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
-  flex-grow: 1;
-  gap: 4px;
+  gap: 3px;
 }
 
 .step__title {
   font-size: 16px;
-  line-height: 24px;
+  font-weight: 600;
+  line-height: 22px;
 }
 
 .step__description {
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-slate);
 }
 
 .step--done {
   .step__number {
-    color: var(--color-primary);
+    border-color: var(--color-go-soft);
+    background-color: var(--color-go-soft);
+    color: var(--color-go);
   }
 
   .step__title {
-    color: var(--color-muted);
+    color: var(--color-slate);
   }
-}
-
-.step__title {
-  font-weight: 700;
 }
 
 .step__done {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  font-family: var(--font-label);
-  font-size: 16px;
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
-
-.setup__loading {
-  padding-block: 18px;
-  border-top: 2px solid var(--color-line);
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.step__action {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: flex-end;
-  width: 240px;
-
-  .btn {
-    text-transform: uppercase;
-  }
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-go);
 }
 
 @media (max-width: 899px) {
   .readouts {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .readout {
-    flex-basis: 50%;
-    padding-left: 0;
-
-    & + & {
-      border-left: none;
-    }
+    padding: 16px 18px;
+    gap: 4px;
   }
 
+  // The action goes under the text.
   .step {
     flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 14px;
+    padding-block: 20px;
   }
 
   .step__text {
-    flex-basis: calc(100% - 60px);
+    flex-basis: calc(100% - 46px);
   }
 
   .step__action {
-    justify-content: flex-start;
-    width: auto;
-    padding-left: 60px;
+    padding-left: 46px;
   }
 }

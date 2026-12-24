@@ -148,6 +148,22 @@ describe('Shell', () => {
     expect(shell()?.classList).not.toContain('shell--nav-open');
   });
 
+  it('closes the menu drawer from its own button, and hands focus back to the menu button', async () => {
+    const { harness, host } = await openAt(OVERVIEW_URL);
+    httpTesting.expectOne('/api/health').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    const menuButton = host.querySelector<HTMLButtonElement>('.menu-button')!;
+    // Hidden at the test DOM's desktop width, so it can't really take focus here.
+    const focus = vi.spyOn(menuButton, 'focus');
+
+    menuButton.click();
+    await harness.fixture.whenStable();
+    host.querySelector<HTMLButtonElement>('.sidebar [aria-label="Close menu"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+    expect(focus).toHaveBeenCalledOnce();
+  });
+
   it('signs out from the sidebar, under Instance', async () => {
     const { host } = await openAt(OVERVIEW_URL);
     httpTesting.expectOne('/api/health');
