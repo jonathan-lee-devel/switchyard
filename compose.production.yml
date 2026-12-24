@@ -1,0 +1,50 @@
+# A self-hosted Switchyard instance: Postgres, the API and the admin portal. Set
+# POSTGRES_PASSWORD (letters and digits, as it goes into a URL), ADMIN_EMAIL and
+# ADMIN_PASSWORD (12 characters or more) in .env beside this file, then run:
+#   docker compose -f compose.production.yml up -d --build
+# docker-compose.yml is only the database for development.
+name: switchyard-production
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: switchyard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U switchyard']
+      interval: 5s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://switchyard:${POSTGRES_PASSWORD}@postgres:5432/switchyard
+      # Only for the first start: ignored once an account exists.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # nginx and the HTTPS proxy, so the rate limits count each visitor separately.
+      TRUST_PROXY: loopback, linklocal, uniquelocal
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:3000
+    ports:
+      # This machine only: put an HTTPS proxy in front, as sign-in needs HTTPS
+      # everywhere but localhost.
+      - '127.0.0.1:8080:8080'
+
+volumes:
+  postgres-data:
