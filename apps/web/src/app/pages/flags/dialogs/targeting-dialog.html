@@ -1,12 +1,6 @@
 <app-modal heading="Targeting" [width]="760" (dismissed)="closed.emit()" (submitted)="submit()">
   <app-flag-context modalSubtitle [flag]="flag()" [environment]="environment()" />
 
-  <datalist id="targeting-attributes">
-    @for (name of attributes; track name) {
-      <option [value]="name"></option>
-    }
-  </datalist>
-
   <div class="targeting">
     <ol class="rules">
       @for (rule of rules(); track $index; let i = $index; let first = $first; let last = $last) {
@@ -46,15 +40,12 @@
           </div>
           <div class="rule__condition">
             <span class="rule__keyword">If</span>
-            <input
-              class="input input--code rule__attribute"
-              list="targeting-attributes"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="attribute"
-              [attr.aria-label]="'Rule ' + (i + 1) + ' attribute'"
-              [ngModel]="rule.attribute"
-              (ngModelChange)="setRule(i, { attribute: $event })"
+            <app-attribute-picker
+              class="rule__attribute"
+              [label]="'Rule ' + (i + 1) + ' attribute'"
+              [invalid]="attempted() && !rule.attribute"
+              [attribute]="rule.attribute"
+              (attributeChange)="setRule(i, { attribute: $event })"
             />
             <select
               class="select rule__operator"
@@ -66,30 +57,15 @@
                 <option [value]="operator.value">{{ operator.label }}</option>
               }
             </select>
-            <span class="input rule__values">
-              @for (value of rule.values; track value; let j = $index) {
-                <span class="dialog-chip">
-                  {{ value }}
-                  <button
-                    type="button"
-                    class="dialog-chip__remove"
-                    [attr.aria-label]="'Remove ' + value"
-                    (click)="removeValue(i, j)"
-                  >
-                    <app-icon name="close" [size]="12" />
-                  </button>
-                </span>
-              }
-              <input
-                class="rule__draft"
-                autocomplete="off"
-                [placeholder]="rule.values.length ? '' : 'type, then Enter'"
-                [attr.aria-label]="'Rule ' + (i + 1) + ' values'"
-                [ngModel]="rule.draft"
-                (ngModelChange)="setRule(i, { draft: $event })"
-                (keydown)="onValueKeydown(i, $event)"
-              />
-            </span>
+            <app-chips-input
+              class="rule__values"
+              [label]="'Rule ' + (i + 1) + ' values'"
+              [suggestions]="attributes.knownValues(rule.attribute)"
+              [values]="rule.values"
+              (valuesChange)="setRule(i, { values: $event })"
+              [draft]="rule.draft"
+              (draftChange)="setRule(i, { draft: $event })"
+            />
             <app-icon class="rule__arrow" name="arrow" />
             <select
               class="select input--code rule__serve"

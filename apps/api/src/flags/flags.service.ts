@@ -16,11 +16,12 @@ import {
   changeStrategy,
   onValue,
   pauseProblem,
+  strategyAttributes,
 } from '@jdevel/switchyard-common';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Database, Executor } from '../database/database.js';
 import { isForeignKeyViolation, isUniqueViolation } from '../database/errors.js';
-import { environments, flagStates, flags } from '../database/schema.js';
+import { environments, flagStates, flags, userAttributes } from '../database/schema.js';
 import { environmentExists, noProject, requireProject } from '../projects/project-lookup.js';
 import { FlagEvents } from './flag-events.js';
 import { strategyProblem } from './flag-rules.js';
@@ -227,6 +228,9 @@ export class FlagsService {
       if (pausing) {
         throw new BadRequestException(pausing);
       }
+      if (body.strategy) {
+        await requireAttributes(tx, project, strategyAttributes(body.strategy));
+      }
 
       const now = new Date();
       const values = body.values ?? row.values;
@@ -348,6 +352,32 @@ async function notInEnvironment(
   return (await environmentExists(db, project, environment))
     ? new NotFoundException(`The flag "${key}" is not in the environment "${environment}".`)
     : new BadRequestException(`There is no environment "${environment}".`);
+}
+
+/**
+ * Throws a bad request unless the project lists every attribute in `names`: a misspelt one
+ * would match nobody and say nothing. Locks their rows until the transaction ends, so none
+ * is deleted before the strategy that uses it is saved.
+ */
+async function requireAttributes(
+  tx: Executor,
+  project: string,
+  names: readonly string[],
+): Promise<void> {
+  if (names.length === 0) {
+    return;
+  }
+  const rows = await tx
+    .select({ name: userAttributes.name })
+    .from(userAttributes)
+    .where(and(eq(userAttributes.projectKey, project), inArray(userAttributes.name, [...names])))
+    .for('share');
+  const unknown = names.find((name) => !rows.some((row) => row.name === name));
+  if (unknown !== undefined) {
+    throw new BadRequestException(
+      `The project has no user attribute "${unknown}". Add it under User attributes first.`,
+    );
+  }
 }
 
 function conflict(key: string): ConflictException {

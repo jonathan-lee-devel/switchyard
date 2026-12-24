@@ -95,23 +95,30 @@ describe('OverviewPage', () => {
   it('ticks off every step in a project that is serving apps', async () => {
     await render(FAKE_PROJECT);
 
-    expect(text(host.querySelector('.setup__count'))).toBe('3 of 3 done');
+    expect(text(host.querySelector('.setup__count'))).toBe('4 of 4 done');
     expect(steps().every((step) => step.classList.contains('step--done'))).toBe(true);
     expect(host.querySelectorAll('.step a')).toHaveLength(0);
+    expect(text(steps()[1]?.querySelector('.step__description'))).toBe(
+      'Flags can target userId, email, plan, country and 1 more. Add or remove attributes any time.',
+    );
   });
 
-  it('leads a new project to its first flag, then to an SDK key', async () => {
+  it('leads a new project to its user attributes, first flag and SDK key', async () => {
     await render('mobile-app');
 
-    expect(text(host.querySelector('.setup__count'))).toBe('1 of 3 done');
+    expect(text(host.querySelector('.setup__count'))).toBe('1 of 4 done');
     expect(text(steps()[0]?.querySelector('.step__title'))).toBe('Environments are ready');
     expect(text(steps()[0]?.querySelector('.step__description'))).toBe(
       'development, staging and production are set up. Add or remove environments any time.',
     );
     expect(text(steps()[0]?.querySelector('.step__done'))).toBe('Done');
+    expect(text(steps()[1]?.querySelector('.step__description'))).toBe(
+      'Flags can target userId so far. Add what else your app knows, such as plan or email.',
+    );
 
     const links = [...host.querySelectorAll<HTMLAnchorElement>('.step a')];
     expect(links.map((link) => [text(link), link.getAttribute('href')])).toEqual([
+      ['Add attributes', '/projects/mobile-app/user-attributes'],
       ['New flag', '/projects/mobile-app/flags'],
       ['Create SDK key', '/projects/mobile-app/environments'],
     ]);
@@ -122,7 +129,7 @@ describe('OverviewPage', () => {
   it('asks for an environment first in a project without any', async () => {
     await render('mobile-app', health(HealthStatus.Ok), { listEnvironments: () => of([]) });
 
-    expect(text(host.querySelector('.setup__count'))).toBe('0 of 3 done');
+    expect(text(host.querySelector('.setup__count'))).toBe('0 of 4 done');
     expect(text(steps()[0]?.querySelector('.step__title'))).toBe('Create an environment');
     const first = steps()[0]?.querySelector('a');
     expect(text(first)).toBe('New environment');

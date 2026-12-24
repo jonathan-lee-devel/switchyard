@@ -102,6 +102,10 @@ places each user by the attribute it buckets by (usually `userId`), so a user ke
 answer across visits and as a rollout grows. A user without that attribute gets the
 flag's off value.
 
+A project's flags can only use the attributes listed on its User attributes page in the
+admin, so add each one there under the name you pass here. Names are case-sensitive, and an
+attribute the project doesn't list has no effect.
+
 `evaluation(key)` gives the value with the reason for it, for debugging or analytics:
 
 ```ts

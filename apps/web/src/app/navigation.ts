@@ -12,6 +12,7 @@ export interface NavItem {
 export const PROJECT_NAV: readonly NavItem[] = [
   { label: 'Overview', path: 'overview' },
   { label: 'Flags', path: 'flags' },
+  { label: 'User attributes', path: 'user-attributes' },
   { label: 'Environments', path: 'environments' },
 ];
 

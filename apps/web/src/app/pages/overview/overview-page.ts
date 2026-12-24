@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DEFAULT_USER_ATTRIBUTES } from '@jdevel/switchyard-common';
 import { FlagsStore } from '../../flags/flags-store';
 import { InstanceHealthService, healthTone } from '../../health/instance-health';
 import { projectPageUrl } from '../../navigation';
@@ -8,6 +9,7 @@ import { ProjectsStore } from '../../projects/projects-store';
 import { SdkKeysStore } from '../../sdk-keys/sdk-keys-store';
 import { Icon } from '../../ui/icon';
 import { PageHeader } from '../../ui/page-header';
+import { UserAttributesStore } from '../../user-attributes/user-attributes-store';
 
 interface Readout {
   readonly label: string;
@@ -27,6 +29,9 @@ export interface SetupStep {
   /** The project page the action opens. */
   readonly path: string;
 }
+
+/** How many user attributes the setup step names before it only counts them. */
+const ATTRIBUTES_NAMED = 4;
 
 /** `a`, `a and b`, `a, b and c`. */
 export function listPhrase(items: readonly string[]): string {
@@ -52,6 +57,7 @@ export class OverviewPage {
   private readonly health = inject(InstanceHealthService).state;
   private readonly flagsStore = inject(FlagsStore);
   private readonly keysStore = inject(SdkKeysStore);
+  private readonly attributesStore = inject(UserAttributesStore);
   private readonly projects = inject(ProjectsStore);
   private readonly projectKey = inject(CurrentProject).key;
 
@@ -114,6 +120,7 @@ export class OverviewPage {
             action: 'New environment',
             path: projectPageUrl(project, 'environments'),
           },
+      this.attributesStep(project),
       {
         title: 'Create your first flag',
         description: 'A boolean switch or A/B variants, with targeting and gradual rollout.',
@@ -137,7 +144,29 @@ export class OverviewPage {
   protected readonly nextStep = computed(() => this.steps().findIndex((step) => !step.done));
 
   /** Shows the steps once the project's data has loaded, so none flickers from todo to done. */
-  protected readonly ready = computed(
-    () => this.flagsStore.status() === 'ready' && this.keysStore.status() === 'ready',
+  protected readonly ready = computed(() =>
+    [this.flagsStore, this.keysStore, this.attributesStore].every(
+      (store) => store.status() === 'ready',
+    ),
   );
+
+  /** Done once the project lists something about its users beyond what it started with. */
+  private attributesStep(project: string): SetupStep {
+    const names = this.attributesStore.names();
+    const done = names.some((name) => !DEFAULT_USER_ATTRIBUTES.some((attr) => attr.name === name));
+    const shown = names.slice(0, ATTRIBUTES_NAMED);
+    const rest = names.length - shown.length;
+    const listed = listPhrase(rest > 0 ? [...shown, `${rest} more`] : shown);
+    return {
+      title: 'Describe your users',
+      description: done
+        ? `Flags can target ${listed}. Add or remove attributes any time.`
+        : listed
+          ? `Flags can target ${listed} so far. Add what else your app knows, such as plan or email.`
+          : "Flags can't target anyone yet. Add what your app knows, such as userId, plan or email.",
+      done,
+      action: 'Add attributes',
+      path: projectPageUrl(project, 'user-attributes'),
+    };
+  }
 }

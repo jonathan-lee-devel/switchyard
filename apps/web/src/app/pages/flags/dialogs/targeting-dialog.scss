@@ -48,46 +48,18 @@
 }
 
 .rule__attribute {
-  flex: 0 0 104px;
+  flex: 0 0 126px;
 }
 
 .rule__operator {
-  flex: 0 0 126px;
+  flex: 0 0 122px;
+  padding-right: 28px;
+  background-position-x: right 10px;
   font-size: 14px;
 }
 
-// Looks like one input holding chips; the real input is the last thing in it.
 .rule__values {
-  display: flex;
   flex: 1 1 0;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 40px;
-  padding: 6px;
-
-  &:focus-within {
-    border-color: var(--color-link);
-    box-shadow: var(--ring-focus);
-  }
-}
-
-.rule__draft {
-  flex: 1 1 24px;
-  min-width: 24px;
-  padding: 3px 5px;
-  border: none;
-  outline: none;
-  background: none;
-  font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 20px;
-
-  &::placeholder {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    color: var(--color-slate);
-    opacity: 1;
-  }
 }
 
 .rule__arrow {
@@ -141,10 +113,6 @@
   }
 
   .rule__operator {
-    font-size: 16px;
-  }
-
-  .rule__draft {
     font-size: 16px;
   }
 

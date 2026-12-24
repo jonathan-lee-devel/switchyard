@@ -48,6 +48,14 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/flags/flags-page').then((m) => m.FlagsPage),
           },
           {
+            path: 'user-attributes',
+            title: title('User attributes'),
+            loadComponent: () =>
+              import('./pages/user-attributes/user-attributes-page').then(
+                (m) => m.UserAttributesPage,
+              ),
+          },
+          {
             path: 'environments',
             title: title('Environments'),
             loadComponent: () =>

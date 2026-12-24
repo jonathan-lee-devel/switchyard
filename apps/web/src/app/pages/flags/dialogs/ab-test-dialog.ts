@@ -1,4 +1,4 @@
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { type AbTestStrategyDto, type FlagValue, FlagType } from '@jdevel/switchyard-common';
 import { evenWeights, formatValue, totalWeight, variantColor } from '../../../flags/flag-serving';
@@ -6,6 +6,7 @@ import { shortDuration } from '../../../flags/time';
 import { Icon } from '../../../ui/icon';
 import { Meter, type MeterSegment } from '../../../ui/meter';
 import { Modal } from '../../../ui/modal';
+import { UserAttributesStore } from '../../../user-attributes/user-attributes-store';
 import { FlagEditDialog } from './dialog-form';
 import { BucketByField, DialogHint, FlagContext } from './dialog-parts';
 
@@ -28,6 +29,7 @@ const MIN_VARIANTS = 2;
   styleUrl: './ab-test-dialog.scss',
 })
 export class AbTestDialog extends FlagEditDialog {
+  private readonly attributes = inject(UserAttributesStore);
   protected readonly formatValue = formatValue;
   protected readonly variantColor = variantColor;
 
@@ -48,7 +50,9 @@ export class AbTestDialog extends FlagEditDialog {
     return this.flag().values.map((value, i) => ({ value, weight: weights[i] ?? 0 }));
   });
 
-  protected readonly bucketBy = linkedSignal(() => this.existing()?.bucketBy ?? 'userId');
+  protected readonly bucketBy = linkedSignal(
+    () => this.existing()?.bucketBy ?? this.attributes.defaultBucketBy(),
+  );
   protected readonly picking = signal(false);
 
   protected readonly total = computed(() => totalWeight(this.variants()));

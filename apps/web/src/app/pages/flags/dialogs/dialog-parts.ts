@@ -1,7 +1,7 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { EnvironmentDto, FlagDto } from '@jdevel/switchyard-common';
-import { USER_ATTRIBUTES } from '../../../flags/flag-serving';
+import { UserAttributesStore } from '../../../user-attributes/user-attributes-store';
 
 /** An environment's name inside a dialog's subtitle, in red when it is production. */
 @Component({
@@ -57,7 +57,7 @@ export class DialogHint {
         <span>{{ hint() }}</span>
       </span>
       <select class="select input--code bucket__select" [(ngModel)]="attribute">
-        @for (name of attributes; track name) {
+        @for (name of names(); track name) {
           <option [value]="name">{{ name }}</option>
         }
       </select>
@@ -101,5 +101,16 @@ export class DialogHint {
 export class BucketByField {
   readonly attribute = model.required<string>();
   readonly hint = input.required<string>();
-  protected readonly attributes = USER_ATTRIBUTES;
+
+  private readonly store = inject(UserAttributesStore);
+
+  /** The project's attributes. The one in use is there even before they load. */
+  protected readonly names = computed(() => {
+    const names = this.store.names();
+    return names.includes(this.attribute()) ? names : [this.attribute(), ...names];
+  });
+
+  constructor() {
+    this.store.reload();
+  }
 }

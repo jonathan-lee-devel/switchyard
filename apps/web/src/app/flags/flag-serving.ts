@@ -52,9 +52,6 @@ export function variantColor(index: number): VariantColor {
   return VARIANT_COLORS[index % VARIANT_COLORS.length];
 }
 
-/** User attributes the admin suggests for targeting rules and bucketing. */
-export const USER_ATTRIBUTES: readonly string[] = ['userId', 'email', 'plan', 'country', 'segment'];
-
 export const OPERATOR_LABELS: Readonly<Record<TargetingOperator, string>> = {
   [TargetingOperator.IsOneOf]: 'is one of',
   [TargetingOperator.IsNotOneOf]: 'is not one of',

@@ -1,4 +1,4 @@
-import { Component, computed, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   type RolloutStepDto,
@@ -16,6 +16,7 @@ import {
 } from '../../../flags/time';
 import { Icon } from '../../../ui/icon';
 import { Modal } from '../../../ui/modal';
+import { UserAttributesStore } from '../../../user-attributes/user-attributes-store';
 import { FlagEditDialog } from './dialog-form';
 import { BucketByField, DialogHint, FlagContext } from './dialog-parts';
 
@@ -38,6 +39,7 @@ const METER_BLOCKS = 20;
   styleUrl: './rollout-dialog.scss',
 })
 export class RolloutDialog extends FlagEditDialog {
+  private readonly attributes = inject(UserAttributesStore);
   protected readonly formatDateTime = formatDateTime;
   protected readonly blocks = Array.from({ length: METER_BLOCKS }, (_, i) => i);
 
@@ -61,7 +63,9 @@ export class RolloutDialog extends FlagEditDialog {
 
   protected readonly serves = computed(() => formatValue(onValue(this.flag())));
 
-  protected readonly bucketBy = linkedSignal(() => this.existing()?.bucketBy ?? 'userId');
+  protected readonly bucketBy = linkedSignal(
+    () => this.existing()?.bucketBy ?? this.attributes.defaultBucketBy(),
+  );
   /** When the saved rollout was paused, or null while it runs. */
   private readonly pausedAt = computed(() => this.existing()?.pausedAt ?? null);
   protected readonly paused = computed(() => this.pausedAt() !== null);

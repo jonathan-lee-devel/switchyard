@@ -1,0 +1,159 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6e2ae136-fed2-4a51-b383-d0a0dd816ed0",
+  "prevIds": ["5d884902-80db-4287-92c5-2722abe95f4d"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "user_attributes"],
+      "writes": [
+        "s|tbl|public.user_attributes",
+        "n|tbl|public.user_attributes",
+        "e|tbl|public.user_attributes",
+        "n|rel|public.user_attributes",
+        "n|type|public.user_attributes",
+        "n|rel|public.user_attributes_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "user_attributes"],
+      "writes": [
+        "s|fk|public.user_attributes.user_attributes_project_key_projects_key_fkey",
+        "n|fk|public.user_attributes.user_attributes_project_key_projects_key_fkey",
+        "e|fk|public.user_attributes.user_attributes_project_key_projects_key_fkey",
+        "n|con|public.user_attributes.user_attributes_project_key_projects_key_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_attributes",
+        "n|sch|public",
+        "n|tbl|public.projects",
+        "n|sch|public",
+        "n|col|public.user_attributes.project_key",
+        "n|col|public.projects.key",
+        "e|uniqueness|public.projects.key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_attributes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "project_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "values",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "user_attributes_project_key_projects_key_fkey",
+        "nameExplicit": false,
+        "columns": ["project_key"],
+        "schemaTo": "public",
+        "tableTo": "projects",
+        "columnsTo": ["key"],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_attributes",
+        "name": "user_attributes_pkey",
+        "columns": ["project_key", "name"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

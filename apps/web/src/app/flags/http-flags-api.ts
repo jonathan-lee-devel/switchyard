@@ -5,12 +5,15 @@ import type {
   CreateFlagDto,
   CreateProjectDto,
   CreateSdkKeyDto,
+  CreateUserAttributeDto,
   EnvironmentDto,
   FlagDto,
   ProjectDto,
   SdkKeyDto,
   UpdateFlagDto,
   UpdateProjectDto,
+  UpdateUserAttributeDto,
+  UserAttributeDto,
 } from '@jdevel/switchyard-common';
 import { type Observable, catchError, throwError } from 'rxjs';
 import type { FlagsApi } from './flags-api';
@@ -85,6 +88,34 @@ export class HttpFlagsApi implements FlagsApi {
       .pipe(catchError(toApiError));
   }
 
+  listUserAttributes(project: string): Observable<UserAttributeDto[]> {
+    return this.http
+      .get<UserAttributeDto[]>(userAttributesPath(project))
+      .pipe(catchError(toApiError));
+  }
+
+  createUserAttribute(project: string, body: CreateUserAttributeDto): Observable<UserAttributeDto> {
+    return this.http
+      .post<UserAttributeDto>(userAttributesPath(project), body)
+      .pipe(catchError(toApiError));
+  }
+
+  updateUserAttribute(
+    project: string,
+    name: string,
+    body: UpdateUserAttributeDto,
+  ): Observable<UserAttributeDto> {
+    return this.http
+      .patch<UserAttributeDto>(`${userAttributesPath(project)}/${encodeURIComponent(name)}`, body)
+      .pipe(catchError(toApiError));
+  }
+
+  deleteUserAttribute(project: string, name: string): Observable<void> {
+    return this.http
+      .delete<void>(`${userAttributesPath(project)}/${encodeURIComponent(name)}`)
+      .pipe(catchError(toApiError));
+  }
+
   listSdkKeys(project: string, environment: string): Observable<SdkKeyDto[]> {
     return this.http
       .get<SdkKeyDto[]>(sdkKeysPath(project, environment))
@@ -107,6 +138,11 @@ export class HttpFlagsApi implements FlagsApi {
 /** The admin's endpoint for a project; everything else it holds is under it. */
 function projectPath(project: string): string {
   return `/api/projects/${encodeURIComponent(project)}`;
+}
+
+/** The admin's endpoint for a project's user attributes. */
+function userAttributesPath(project: string): string {
+  return `${projectPath(project)}/user-attributes`;
 }
 
 /** The admin's endpoint for an environment's SDK keys. */

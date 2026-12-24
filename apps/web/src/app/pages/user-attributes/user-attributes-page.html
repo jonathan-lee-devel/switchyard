@@ -1,0 +1,118 @@
+@let hasAttributes = status() === 'ready' && rows().length > 0;
+
+<app-page-header heading="User attributes" [description]="description()">
+  @if (hasAttributes) {
+    <button type="button" class="btn btn--primary" (click)="dialog.set({ kind: 'new' })">
+      + New attribute
+    </button>
+  }
+</app-page-header>
+
+@switch (status()) {
+  @case ('loading') {
+    <p class="notice" role="status">Loading user attributes…</p>
+  }
+  @case ('error') {
+    <div class="notice notice--error" role="alert">
+      <span>Could not load user attributes. {{ loadError() }}</span>
+      <button type="button" class="btn btn--sm" (click)="reload()">Retry</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!hasAttributes) {
+      <app-empty-state
+        heading="No user attributes yet"
+        actionLabel="New attribute"
+        [actionReady]="true"
+        (action)="dialog.set({ kind: 'new' })"
+      >
+        Add what your app knows about each user, like userId, plan or email. Then a flag can roll
+        out to a share of users, or target only some of them.
+      </app-empty-state>
+    } @else {
+      <section class="attributes" aria-label="User attributes">
+        <div class="table" role="table" aria-label="User attributes">
+          <div class="attributes-grid table__head" role="row">
+            <span role="columnheader">Attribute</span>
+            <span role="columnheader">Known values</span>
+            <span role="columnheader">Used by</span>
+            <span role="columnheader"><span class="visually-hidden">Actions</span></span>
+          </div>
+          @for (row of rows(); track row.attribute.name) {
+            <div class="attributes-grid attribute" role="row">
+              <div class="attribute__about" role="cell">
+                <span class="attribute__name">{{ row.attribute.name }}</span>
+                @if (row.attribute.description) {
+                  <span class="attribute__description">{{ row.attribute.description }}</span>
+                }
+              </div>
+              <div
+                class="attribute__values"
+                [class.attribute__values--any]="row.attribute.values.length === 0"
+                role="cell"
+              >
+                @for (value of row.attribute.values; track value) {
+                  <span class="attribute__value">{{ value }}</span>
+                } @empty {
+                  Any value
+                }
+              </div>
+              <div class="attribute__usage" role="cell">
+                @if (row.users.length > 0) {
+                  <span class="attribute__count">{{ row.count }}</span>
+                  <span class="attribute__kinds">{{ row.kinds }}</span>
+                } @else {
+                  No flags yet
+                }
+              </div>
+              <div class="attribute__actions" role="cell">
+                <button
+                  type="button"
+                  class="btn btn--sm attribute__edit"
+                  [attr.aria-label]="'Edit ' + row.attribute.name"
+                  (click)="dialog.set({ kind: 'edit', name: row.attribute.name })"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn--sm btn--danger attribute__delete"
+                  [attr.aria-label]="'Delete ' + row.attribute.name"
+                  (click)="dialog.set({ kind: 'delete', name: row.attribute.name })"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <p class="footnote">
+        Your app sets these with <code>identify()</code>, spelled exactly as here:
+        <code>userId</code> and <code>userid</code> are different attributes. Switchyard stores this
+        list only. Your users' own values never leave the app.
+      </p>
+    }
+  }
+}
+
+@if (dialog(); as open) {
+  @if (open.kind === 'new') {
+    <app-user-attribute-dialog (closed)="closeDialog()" />
+  } @else if (openRow(); as row) {
+    @if (open.kind === 'edit') {
+      <app-user-attribute-dialog
+        [attribute]="row.attribute"
+        [flagsUsing]="row.users.length"
+        (closed)="closeDialog()"
+      />
+    } @else {
+      <app-delete-user-attribute-dialog
+        [attribute]="row.attribute"
+        [users]="row.users"
+        (closed)="closeDialog()"
+      />
+    }
+  }
+}

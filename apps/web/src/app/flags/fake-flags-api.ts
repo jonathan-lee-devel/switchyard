@@ -5,6 +5,8 @@ import {
   type CreateFlagDto,
   type CreateProjectDto,
   type CreateSdkKeyDto,
+  type CreateUserAttributeDto,
+  DEFAULT_USER_ATTRIBUTES,
   ENVIRONMENT_KEY_PATTERN,
   type EnvironmentDto,
   FLAG_KEY_PATTERN,
@@ -18,9 +20,12 @@ import {
   type SdkKeyDto,
   type UpdateFlagDto,
   type UpdateProjectDto,
+  type UpdateUserAttributeDto,
+  type UserAttributeDto,
   changeStrategy,
   onValue,
   pauseProblem,
+  strategyAttributes,
 } from '@jdevel/switchyard-common';
 import { type Observable, map, timer } from 'rxjs';
 import { CLOCK } from '../clock';
@@ -51,15 +56,16 @@ interface FakeProject {
   createdAt: string;
   environments: EnvironmentDto[];
   flags: FlagDto[];
+  userAttributes: UserAttributeDto[];
   sdkKeys: SdkKeyDto[];
 }
 
 /**
  * An in-memory stand-in for the admin API, seeded with the example projects, flags and
  * SDK keys from the design. It applies the API's main rules (unique keys, known projects
- * and environments, values only on variant flags, keys revoked only in their own
- * environment, flags deleted once in no environment) so tests can drive every screen
- * without a server.
+ * and environments, values only on variant flags, strategies only on listed user attributes,
+ * keys revoked only in their own environment, flags deleted once in no environment) so tests
+ * can drive every screen without a server.
  */
 @Injectable({ providedIn: 'root' })
 export class FakeFlagsApi implements FlagsApi {
@@ -98,6 +104,7 @@ export class FakeFlagsApi implements FlagsApi {
         createdAt: new Date(this.now()).toISOString(),
         environments: DEFAULT_ENVIRONMENTS.map((env) => ({ ...env })),
         flags: [],
+        userAttributes: DEFAULT_USER_ATTRIBUTES.map((attr) => structuredClone(attr)),
         sdkKeys: [],
       };
       this.projects = [...this.projects, created];
@@ -226,6 +233,14 @@ export class FakeFlagsApi implements FlagsApi {
       if (pausing) {
         throw new Error(pausing);
       }
+      const unlisted = (body.strategy ? strategyAttributes(body.strategy) : []).find(
+        (name) => !data.userAttributes.some((attr) => attr.name === name),
+      );
+      if (unlisted !== undefined) {
+        throw new Error(
+          `The project has no user attribute "${unlisted}". Add it under User attributes first.`,
+        );
+      }
 
       const now = new Date(this.now()).toISOString();
       const updated: FlagDto = {
@@ -254,6 +269,56 @@ export class FakeFlagsApi implements FlagsApi {
         throw this.notInEnvironment(data, key, environment);
       }
       data.flags = removeEnvironment(data.flags, environment, key);
+    });
+  }
+
+  listUserAttributes(project: string): Observable<UserAttributeDto[]> {
+    return this.respond(() => this.project(project).userAttributes);
+  }
+
+  createUserAttribute(project: string, body: CreateUserAttributeDto): Observable<UserAttributeDto> {
+    return this.respond(() => {
+      const data = this.project(project);
+      if (data.userAttributes.some((attr) => attr.name === body.name)) {
+        throw new Error(`The project already has a user attribute "${body.name}".`);
+      }
+      const created: UserAttributeDto = { ...body };
+      data.userAttributes = [...data.userAttributes, created];
+      return created;
+    });
+  }
+
+  updateUserAttribute(
+    project: string,
+    name: string,
+    body: UpdateUserAttributeDto,
+  ): Observable<UserAttributeDto> {
+    return this.respond(() => {
+      const data = this.project(project);
+      this.requireUserAttribute(data, name);
+      const updated: UserAttributeDto = { name, ...body };
+      data.userAttributes = data.userAttributes.map((attr) =>
+        attr.name === name ? updated : attr,
+      );
+      return updated;
+    });
+  }
+
+  deleteUserAttribute(project: string, name: string): Observable<void> {
+    return this.respond(() => {
+      const data = this.project(project);
+      this.requireUserAttribute(data, name);
+      const users = data.flags.filter((flag) =>
+        Object.values(flag.environments).some((state) =>
+          strategyAttributes(state.strategy).includes(name),
+        ),
+      );
+      if (users.length > 0) {
+        throw new Error(
+          `Flags still use "${name}": ${users.map((flag) => flag.key).join(', ')}. Take it out of them first.`,
+        );
+      }
+      data.userAttributes = data.userAttributes.filter((attr) => attr.name !== name);
     });
   }
 
@@ -330,6 +395,12 @@ export class FakeFlagsApi implements FlagsApi {
     }
   }
 
+  private requireUserAttribute(data: FakeProject, name: string): void {
+    if (!data.userAttributes.some((attr) => attr.name === name)) {
+      throw new Error(`The project has no user attribute "${name}".`);
+    }
+  }
+
   /** Runs `handler` after the latency, as a server would, and hands back a copy. */
   private respond<T>(handler: () => T): Observable<T> {
     return timer(this.latency).pipe(map(() => structuredClone(handler())));
@@ -359,6 +430,7 @@ function seedProjects(now: number): FakeProject[] {
     createdAt: at(-createdAgoMs),
     environments: envs.map((env) => ({ ...env })),
     flags: [],
+    userAttributes: DEFAULT_USER_ATTRIBUTES.map((attr) => structuredClone(attr)),
     sdkKeys: [],
   });
   return [
@@ -368,6 +440,7 @@ function seedProjects(now: number): FakeProject[] {
       createdAt: at(-30 * DAY_MS),
       environments: DEFAULT_ENVIRONMENTS.map((env) => ({ ...env })),
       flags: seedFlags(now),
+      userAttributes: seedUserAttributes(),
       sdkKeys: seedSdkKeys(now),
     },
     empty(
@@ -462,6 +535,10 @@ export function fakeFlagsApiWith(overrides: Partial<FlagsApi>): Provider {
         createFlag: (project, body) => fake.createFlag(project, body),
         updateFlag: (project, key, body) => fake.updateFlag(project, key, body),
         removeFlag: (project, key, environment) => fake.removeFlag(project, key, environment),
+        listUserAttributes: (project) => fake.listUserAttributes(project),
+        createUserAttribute: (project, body) => fake.createUserAttribute(project, body),
+        updateUserAttribute: (project, name, body) => fake.updateUserAttribute(project, name, body),
+        deleteUserAttribute: (project, name) => fake.deleteUserAttribute(project, name),
         listSdkKeys: (project, environment) => fake.listSdkKeys(project, environment),
         createSdkKey: (project, environment, body) => fake.createSdkKey(project, environment, body),
         revokeSdkKey: (project, environment, id) => fake.revokeSdkKey(project, environment, id),
@@ -469,6 +546,25 @@ export function fakeFlagsApiWith(overrides: Partial<FlagsApi>): Provider {
       };
     },
   };
+}
+
+/** The example user attributes from the design. Flags use the first three. */
+function seedUserAttributes(): UserAttributeDto[] {
+  return [
+    { name: 'userId', description: 'Stable ID, from the sub claim', values: [] },
+    { name: 'email', description: 'Profile email, in lowercase', values: [] },
+    {
+      name: 'plan',
+      description: 'Billing plan, from the plan claim',
+      values: ['free', 'pro', 'business', 'enterprise'],
+    },
+    { name: 'country', description: 'Two-letter code from the profile', values: [] },
+    {
+      name: 'betaTester',
+      description: 'Opted in from account settings',
+      values: ['true', 'false'],
+    },
+  ];
 }
 
 /** The example flags from the design, timed relative to `now`. */

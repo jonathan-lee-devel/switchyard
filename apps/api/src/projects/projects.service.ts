@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import {
   type CreateProjectDto,
   DEFAULT_ENVIRONMENTS,
+  DEFAULT_USER_ATTRIBUTES,
   type ProjectDto,
   type UpdateProjectDto,
 } from '@jdevel/switchyard-common';
@@ -11,7 +12,7 @@ import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { type Observable, Subject } from 'rxjs';
 import type { Database, Executor } from '../database/database.js';
 import { isUniqueViolation } from '../database/errors.js';
-import { environments, flags, projects, sdkKeys } from '../database/schema.js';
+import { environments, flags, projects, sdkKeys, userAttributes } from '../database/schema.js';
 import { noProject } from './project-lookup.js';
 
 @Injectable()
@@ -39,7 +40,10 @@ export class ProjectsService {
     return project;
   }
 
-  /** Creates a project with the default environments (`DEFAULT_ENVIRONMENTS`). */
+  /**
+   * Creates a project with the default environments and user attributes
+   * (`DEFAULT_ENVIRONMENTS`, `DEFAULT_USER_ATTRIBUTES`).
+   */
   async create(body: CreateProjectDto): Promise<ProjectDto> {
     try {
       return await this.db.transaction(async (tx) => {
@@ -58,6 +62,14 @@ export class ProjectsService {
             name: env.name,
             production: env.production,
             position,
+          })),
+        );
+        await tx.insert(userAttributes).values(
+          DEFAULT_USER_ATTRIBUTES.map((attr) => ({
+            projectKey: body.key,
+            name: attr.name,
+            description: attr.description,
+            values: attr.values,
           })),
         );
         const [project] = await this.select(tx, body.key);
@@ -83,8 +95,8 @@ export class ProjectsService {
   }
 
   /**
-   * Deletes the project with its environments, flags and SDK keys, and closes the flag
-   * streams of its environments.
+   * Deletes the project with its environments, flags, user attributes and SDK keys, and
+   * closes the flag streams of its environments.
    */
   async remove(key: string): Promise<void> {
     const deleted = await this.db

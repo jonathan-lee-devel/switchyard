@@ -4,20 +4,23 @@ import type {
   CreateFlagDto,
   CreateProjectDto,
   CreateSdkKeyDto,
+  CreateUserAttributeDto,
   EnvironmentDto,
   FlagDto,
   ProjectDto,
   SdkKeyDto,
   UpdateFlagDto,
   UpdateProjectDto,
+  UpdateUserAttributeDto,
+  UserAttributeDto,
 } from '@jdevel/switchyard-common';
 import type { Observable } from 'rxjs';
 import { HttpFlagsApi } from './http-flags-api';
 
 /**
- * The admin endpoints of the API: projects, and each project's environments, flags and
- * SDK keys. Components reach them through `ProjectsStore`, `FlagsStore` and
- * `SdkKeysStore`.
+ * The admin endpoints of the API: projects, and each project's environments, flags, user
+ * attributes and SDK keys. Components reach them through `ProjectsStore`, `FlagsStore`,
+ * `UserAttributesStore` and `SdkKeysStore`.
  */
 export interface FlagsApi {
   /** `GET /api/projects` */
@@ -44,6 +47,18 @@ export interface FlagsApi {
   updateFlag(project: string, key: string, body: UpdateFlagDto): Observable<FlagDto>;
   /** `DELETE /api/projects/:project/flags/:key/environments/:environment` */
   removeFlag(project: string, key: string, environment: string): Observable<void>;
+  /** `GET /api/projects/:project/user-attributes` */
+  listUserAttributes(project: string): Observable<UserAttributeDto[]>;
+  /** `POST /api/projects/:project/user-attributes` */
+  createUserAttribute(project: string, body: CreateUserAttributeDto): Observable<UserAttributeDto>;
+  /** `PATCH /api/projects/:project/user-attributes/:name` */
+  updateUserAttribute(
+    project: string,
+    name: string,
+    body: UpdateUserAttributeDto,
+  ): Observable<UserAttributeDto>;
+  /** `DELETE /api/projects/:project/user-attributes/:name` */
+  deleteUserAttribute(project: string, name: string): Observable<void>;
   /** `GET /api/projects/:project/environments/:environment/sdk-keys` */
   listSdkKeys(project: string, environment: string): Observable<SdkKeyDto[]>;
   /** `POST /api/projects/:project/environments/:environment/sdk-keys` */

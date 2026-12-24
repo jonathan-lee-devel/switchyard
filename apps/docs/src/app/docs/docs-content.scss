@@ -58,6 +58,11 @@
   color: var(--color-ink);
 }
 
+.prose strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
 .prose a {
   color: var(--color-link);
 

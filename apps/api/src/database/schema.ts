@@ -14,8 +14,8 @@ import {
 } from 'drizzle-orm/pg-core';
 
 /**
- * Products or apps the instance serves flags to. Each owns its environments, flags and SDK
- * keys, and deleting it deletes them all.
+ * Products or apps the instance serves flags to. Each owns its environments, flags, user
+ * attributes and SDK keys, and deleting it deletes them all.
  */
 export const projects = pgTable('projects', {
   key: text('key').primaryKey(),
@@ -27,6 +27,24 @@ const projectKey = () =>
   text('project_key')
     .notNull()
     .references(() => projects.key, { onDelete: 'cascade', onUpdate: 'cascade' });
+
+/**
+ * What a project's app knows about its users, which its flags can target and bucket by.
+ * Strategies name attributes inside `flag_states.strategy`, where no foreign key can reach,
+ * so `FlagsService` and `UserAttributesService` keep the two in step.
+ */
+export const userAttributes = pgTable(
+  'user_attributes',
+  {
+    projectKey: projectKey(),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    /** Values the admin suggests in targeting rules; empty when it can be anything. */
+    values: jsonb('values').$type<string[]>().notNull().default([]),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.projectKey, table.name] })],
+);
 
 /** Places a project's apps run, such as staging. New projects start with three. */
 export const environments = pgTable(

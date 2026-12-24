@@ -11,6 +11,7 @@ import { ProjectsModule } from './projects/projects.module.js';
 import { SdkKeysModule } from './sdk-keys/sdk-keys.module.js';
 import { SdkModule } from './sdk/sdk.module.js';
 import { throttlerOptions } from './rate-limits.js';
+import { UserAttributesModule } from './user-attributes/user-attributes.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { throttlerOptions } from './rate-limits.js';
     ProjectsModule,
     EnvironmentsModule,
     FlagsModule,
+    UserAttributesModule,
     SdkKeysModule,
     SdkModule,
   ],

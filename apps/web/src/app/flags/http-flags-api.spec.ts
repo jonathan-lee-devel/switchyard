@@ -57,6 +57,35 @@ describe('HttpFlagsApi', () => {
     expect(await flags).toEqual([]);
   });
 
+  it("manages a project's user attributes, whatever is in their names", async () => {
+    const url = '/api/projects/web/user-attributes';
+    const name = 'https://example.com/plan';
+    const encoded = `${url}/https%3A%2F%2Fexample.com%2Fplan`;
+
+    const listed = firstValueFrom(api.listUserAttributes('web'));
+    http.expectOne({ method: 'GET', url }).flush([]);
+    expect(await listed).toEqual([]);
+
+    const body = { description: 'Billing plan', values: ['pro'] };
+    const created = firstValueFrom(api.createUserAttribute('web', { name, ...body }));
+    const post = http.expectOne({ method: 'POST', url });
+    expect(post.request.body).toEqual({ name, ...body });
+    post.flush({ name, ...body });
+    expect((await created).name).toBe(name);
+
+    const updated = firstValueFrom(api.updateUserAttribute('web', name, body));
+    const patch = http.expectOne({ method: 'PATCH', url: encoded });
+    expect(patch.request.body).toEqual(body);
+    patch.flush({ name, ...body });
+    expect((await updated).values).toEqual(['pro']);
+
+    const deleted = firstValueFrom(api.deleteUserAttribute('web', name));
+    http
+      .expectOne({ method: 'DELETE', url: encoded })
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await expect(deleted).resolves.toBeNull();
+  });
+
   it('creates flags with POST and changes them with PATCH on the flag key', async () => {
     const body = {
       key: 'dark-mode',

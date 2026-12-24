@@ -1,8 +1,13 @@
 import { PGlite } from '@electric-sql/pglite';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { type CreateFlagDto, toFlagConfig } from '@jdevel/switchyard-common';
+import {
+  type CreateFlagDto,
+  type TargetingStrategyDto,
+  toFlagConfig,
+} from '@jdevel/switchyard-common';
 import { createTestDatabase } from '../../test/test-database.js';
 import { ProjectsService } from '../projects/projects.service.js';
+import { UserAttributesService } from '../user-attributes/user-attributes.service.js';
 import { FlagEvents, type FlagRemoval } from './flag-events.js';
 import { FlagsService } from './flags.service.js';
 
@@ -23,11 +28,26 @@ const heroCopy: CreateFlagDto = {
   enabledIn: [],
 };
 
+/** Targeting with a rule for each of `attributes`. */
+function targeting(...attributes: string[]): TargetingStrategyDto {
+  return {
+    kind: 'targeting',
+    rules: attributes.map((attribute) => ({
+      attribute,
+      operator: 'is-one-of',
+      values: ['pro'],
+      serve: true,
+    })),
+    fallthrough: false,
+  };
+}
+
 describe('FlagsService', () => {
   let client: PGlite;
   let service: FlagsService;
   let events: FlagEvents;
   let projects: ProjectsService;
+  let userAttributes: UserAttributesService;
 
   beforeEach(async () => {
     client = new PGlite();
@@ -35,12 +55,20 @@ describe('FlagsService', () => {
     const db = await createTestDatabase(client);
     service = new FlagsService(db, events);
     projects = new ProjectsService(db);
+    userAttributes = new UserAttributesService(db);
     await projects.create({ key: 'web', name: 'Web' });
   });
 
   /** The dark-mode flag's strategy in `environment`. */
   const strategyIn = async (environment: string) =>
     (await service.get('web', 'dark-mode')).environments[environment]?.strategy;
+
+  /** Targets the dark-mode flag in production by `attributes`. */
+  const target = (...attributes: string[]) =>
+    service.update('web', 'dark-mode', {
+      environment: 'production',
+      strategy: targeting(...attributes),
+    });
 
   afterEach(() => client.close());
 
@@ -182,6 +210,20 @@ describe('FlagsService', () => {
       expect(restored.environments['staging']?.killedAt).toBeNull();
     });
 
+    it('refuses an attribute the project does not list, and changes nothing', async () => {
+      // Names are case-sensitive, as they are when a flag is evaluated.
+      await expect(target('userId', 'userid')).rejects.toThrow(
+        new BadRequestException(
+          'The project has no user attribute "userid". Add it under User attributes first.',
+        ),
+      );
+      expect(await strategyIn('production')).toEqual({ kind: 'everyone', serve: true });
+
+      await userAttributes.create('web', { name: 'plan', description: '', values: [] });
+      await target('userId', 'plan');
+      expect((await strategyIn('production'))?.kind).toBe('targeting');
+    });
+
     describe('pausing a rollout', () => {
       const HOUR = 3_600_000;
       const T0 = Date.parse('2026-12-20T00:00:00.000Z');
@@ -229,6 +271,7 @@ describe('FlagsService', () => {
       });
 
       it('keeps a new schedule for a paused rollout paused, from now', async () => {
+        await userAttributes.create('web', { name: 'email', description: '', values: [] });
         vi.setSystemTime(T0 + 2 * HOUR);
         await service.update('web', 'dark-mode', { environment: 'production', paused: true });
         vi.setSystemTime(T0 + 4 * HOUR);

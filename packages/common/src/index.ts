@@ -7,3 +7,4 @@ export * from './health/health-response.dto.js';
 export * from './pagination/pagination.dto.js';
 export * from './projects/project.dto.js';
 export * from './sdk/sdk.dto.js';
+export * from './user-attributes/user-attribute.dto.js';

@@ -69,6 +69,22 @@
     <app-code-panel file="console" [code]="samples.EVALUATION" />
   </section>
 
+  <section id="user-attributes" class="section" aria-labelledby="user-attributes-title">
+    <h2 id="user-attributes-title" class="section__heading">User attributes</h2>
+    <p class="prose">
+      Each project lists the attributes its flags can use, on its
+      <strong>User attributes</strong> page in the admin. A new project starts with
+      <code>userId</code>. Add the others your app knows from a user's JWT claims or profile, then
+      pass them under the same names.
+    </p>
+    <app-code-panel file="auth.ts" [code]="samples.USER_ATTRIBUTES" />
+    <p class="prose">
+      Names are case-sensitive. A user without an attribute matches no rule that checks it, and an
+      attribute the project doesn't list has no effect. Switchyard stores the list, never your
+      users' values.
+    </p>
+  </section>
+
   <section id="loading" class="section" aria-labelledby="loading-title">
     <h2 id="loading-title" class="section__heading">Loading and status</h2>
     <ul class="facts">

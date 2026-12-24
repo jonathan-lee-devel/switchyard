@@ -4,6 +4,7 @@ import {
   type FlagStrategyInputDto,
   FlagType,
   TargetingOperator,
+  USER_ATTRIBUTE_NAME_MAX_LENGTH,
   type UpdateFlagDto,
 } from '@jdevel/switchyard-common';
 import { z } from 'zod';
@@ -22,7 +23,8 @@ export const flagKeySchema = z
 const environmentKeySchema = z.string().trim().min(1).max(64);
 const flagValueSchema = z.union([z.boolean(), z.string().trim().min(1).max(500)]);
 const timeSchema = z.iso.datetime({ offset: true });
-const attributeSchema = z.string().trim().min(1).max(100);
+// Whether the project has the attribute is up to FlagsService, which can look.
+const attributeSchema = z.string().trim().min(1).max(USER_ATTRIBUTE_NAME_MAX_LENGTH);
 
 /** A variant flag's values: at least two, all different, control first. */
 const variantValuesSchema = z

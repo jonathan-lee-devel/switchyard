@@ -40,6 +40,8 @@ export class CheckoutComponent {
 
 The API the SDK will call exists. One instance serves any number of **projects**, and each has its own environments, flags and SDK keys. A new project starts with development, staging and production. The admin API keeps everything under `/api/projects/:project`.
 
+A project also lists its **user attributes**: what its app knows about each user, such as a JWT claim or a profile field. Its flags can only target and bucket by those, so a misspelt attribute is refused rather than quietly matching nobody. A new project starts with `userId`. The API stores the list alone: users' own values stay in the app.
+
 An app connects with an **SDK key**, `sysdk_<id>_<secret>`, which belongs to one environment of one project and reads only that environment's flags. Admins issue and revoke keys with `POST` and `DELETE` on `/api/projects/:project/environments/:environment/sdk-keys`. SDK keys ship inside apps, so they are public: the admin can see a key again at any time, and a key opens only the SDK routes, never the admin API. The key goes in `Authorization: Bearer`, so the SDK reads the stream with `fetch`, as the browser's `EventSource` cannot send that header.
 
 - `GET /api/sdk/v1/flags` answers a `FlagSnapshotDto`: every flag's config in the key's environment, for an app to start with. The project and environment come from the key, never the URL.

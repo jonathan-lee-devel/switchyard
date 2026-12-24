@@ -56,6 +56,7 @@ describe('Shell', () => {
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       'Overview',
       'Flags',
+      'User attributes',
       'Environments',
       'Projects',
       'Settings',

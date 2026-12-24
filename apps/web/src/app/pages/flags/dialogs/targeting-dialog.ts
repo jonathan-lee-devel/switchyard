@@ -1,4 +1,4 @@
-import { Component, computed, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   type FlagValue,
@@ -8,27 +8,31 @@ import {
   offValue,
   onValue,
 } from '@jdevel/switchyard-common';
-import { OPERATOR_LABELS, USER_ATTRIBUTES, formatValue } from '../../../flags/flag-serving';
+import { OPERATOR_LABELS, formatValue } from '../../../flags/flag-serving';
+import { ChipsInput, withValue } from '../../../ui/chips-input';
 import { Icon } from '../../../ui/icon';
 import { Modal } from '../../../ui/modal';
+import { UserAttributesStore } from '../../../user-attributes/user-attributes-store';
+import { AttributePicker } from './attribute-picker';
 import { FlagEditDialog } from './dialog-form';
 import { DialogHint, FlagContext } from './dialog-parts';
 
 /** A rule as the form holds it, with the value being typed before it becomes a chip. */
-interface RuleDraft extends TargetingRuleDto {
+interface RuleDraft extends Omit<TargetingRuleDto, 'values'> {
+  readonly values: readonly string[];
   readonly draft: string;
 }
 
 /** Serves values by user attributes: ordered rules, first match wins, then a fallback. */
 @Component({
   selector: 'app-targeting-dialog',
-  imports: [Modal, FormsModule, Icon, FlagContext, DialogHint],
+  imports: [Modal, FormsModule, Icon, FlagContext, DialogHint, AttributePicker, ChipsInput],
   templateUrl: './targeting-dialog.html',
   styleUrl: './targeting-dialog.scss',
 })
 export class TargetingDialog extends FlagEditDialog {
   protected readonly formatValue = formatValue;
-  protected readonly attributes = USER_ATTRIBUTES;
+  protected readonly attributes = inject(UserAttributesStore);
   protected readonly operators = Object.values(TargetingOperator).map((value) => ({
     value,
     label: OPERATOR_LABELS[value],
@@ -51,7 +55,7 @@ export class TargetingDialog extends FlagEditDialog {
   /** The rules with any half-typed value counted in, as they will be saved. */
   private readonly committedRules = computed((): TargetingRuleDto[] =>
     this.rules().map((rule) => ({
-      attribute: rule.attribute.trim(),
+      attribute: rule.attribute,
       operator: rule.operator,
       values: withValue(rule.values, rule.draft),
       serve: rule.serve,
@@ -83,27 +87,6 @@ export class TargetingDialog extends FlagEditDialog {
     this.rules.update((rules) =>
       rules.map((rule, i) => (i === index ? { ...rule, ...change } : rule)),
     );
-  }
-
-  /** Enter or a comma turns the typed value into a chip; Backspace on nothing removes the last. */
-  protected onValueKeydown(index: number, event: KeyboardEvent): void {
-    const rule = this.rules()[index];
-    if (!rule) {
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ',') {
-      event.preventDefault();
-      this.setRule(index, { values: withValue(rule.values, rule.draft), draft: '' });
-    } else if (event.key === 'Backspace' && !rule.draft && rule.values.length > 0) {
-      this.setRule(index, { values: rule.values.slice(0, -1) });
-    }
-  }
-
-  protected removeValue(index: number, valueIndex: number): void {
-    const rule = this.rules()[index];
-    if (rule) {
-      this.setRule(index, { values: rule.values.filter((_, i) => i !== valueIndex) });
-    }
   }
 
   protected addRule(): void {
@@ -158,10 +141,4 @@ function toDraft(rule: TargetingRuleDto): RuleDraft {
     serve: rule.serve,
     draft: '',
   };
-}
-
-/** `values` with `draft` added when it is new and not blank. */
-function withValue(values: readonly string[], draft: string): string[] {
-  const value = draft.trim();
-  return value && !values.includes(value) ? [...values, value] : [...values];
 }

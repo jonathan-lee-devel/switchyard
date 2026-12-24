@@ -1,0 +1,152 @@
+.attributes {
+  container: attributes / inline-size;
+}
+
+// Columns, shared by the header row and every attribute row.
+.attributes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px 150px 148px;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.attribute {
+  min-height: 72px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.attribute__about {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.attribute__name {
+  font-family: var(--font-code);
+  font-size: 15px;
+  font-variant-ligatures: none;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.attribute__description,
+.attribute__values,
+.attribute__usage {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-slate);
+}
+
+.attribute__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.attribute__value {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background-color: var(--color-raised);
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+}
+
+.attribute__usage {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.attribute__count {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.attribute__kinds {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.attribute__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.attribute__edit,
+.attribute__delete {
+  padding-inline: 0;
+}
+
+.attribute__edit {
+  width: 60px;
+}
+
+.attribute__delete {
+  width: 80px;
+}
+
+.footnote {
+  max-width: 700px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--color-slate);
+
+  code {
+    color: var(--color-ink);
+  }
+}
+
+// Without room for four columns, each attribute is a block: what it is, its values, then
+// what uses it beside the buttons. The head keeps only its rule for the eye.
+@container attributes (max-width: 900px) {
+  .attributes-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .table__head {
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .attribute {
+    padding-block: 18px;
+  }
+
+  .attribute__name {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .attribute__about,
+  .attribute__values {
+    grid-column: 1 / -1;
+  }
+
+  .attribute__values--any {
+    display: none;
+  }
+
+  .attribute__usage {
+    flex-flow: row wrap;
+    gap: 0;
+  }
+
+  .attribute__kinds {
+    font-size: 14px;
+    line-height: 20px;
+
+    &::before {
+      content: '·';
+      padding-inline: 4px;
+    }
+  }
+}

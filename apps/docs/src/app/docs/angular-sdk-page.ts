@@ -19,6 +19,7 @@ export const SDK_GROUPS: readonly DocGroup[] = [
     sections: [
       { id: 'typed-flags', title: 'Typed flags' },
       { id: 'current-user', title: 'The current user' },
+      { id: 'user-attributes', title: 'User attributes' },
       { id: 'loading', title: 'Loading and status' },
       { id: 'ssr', title: 'Server-side rendering' },
       { id: 'testing', title: 'Testing' },

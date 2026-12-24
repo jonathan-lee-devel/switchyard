@@ -79,6 +79,28 @@ describe('FlagsPage', () => {
     return open;
   }
 
+  /** The button that picks a rule's attribute, and the options of the open menu. */
+  const picker = (rule: number) =>
+    dialog()!.querySelector<HTMLButtonElement>(`button[aria-label="Rule ${rule} attribute"]`)!;
+  const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+  const option = (value: string) =>
+    options().find((el) => text(el.querySelector('.option__value')) === value)!;
+  const press = (target: HTMLElement, key: string) =>
+    act(() =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })),
+    );
+
+  /** What the open dialog buckets by, and could. */
+  const buckets = () => {
+    const select = dialog()!.querySelector<HTMLSelectElement>('.bucket__select')!;
+    return { value: select.value, options: [...select.options].map((el) => el.value) };
+  };
+
+  async function pickAttribute(rule: number, name: string): Promise<void> {
+    await act(() => picker(rule).click());
+    await act(() => option(name).click());
+  }
+
   async function submit(): Promise<void> {
     await act(() => dialog()?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click());
   }
@@ -335,7 +357,7 @@ describe('FlagsPage', () => {
       expect(text(dialog()!.querySelectorAll('.rule')[1])).toContain('acme.dev');
 
       await act(() => button('+ Add rule').click());
-      await act(() => type(input('input[aria-label="Rule 3 attribute"]'), 'country'));
+      await pickAttribute(3, 'country');
       // A value still being typed counts when saving.
       await act(() => type(input('input[aria-label="Rule 3 values"]'), 'NZ'));
       await submit();
@@ -352,7 +374,7 @@ describe('FlagsPage', () => {
       await submit();
       expect(hint()).toBe('Every rule needs an attribute.');
 
-      await act(() => type(input('input[aria-label="Rule 3 attribute"]'), 'plan'));
+      await pickAttribute(3, 'plan');
       await submit();
       expect(hint()).toBe('Every rule needs at least one value.');
     });
@@ -364,7 +386,101 @@ describe('FlagsPage', () => {
         dialog()?.querySelector<HTMLButtonElement>('[aria-label="Move rule 2 up"]')?.click(),
       );
 
-      expect(input('input[aria-label="Rule 1 attribute"]').value).toBe('email');
+      expect(text(picker(1))).toBe('email');
+    });
+
+    it("offers exactly the project's attributes, and says what each is", async () => {
+      await openFor('bulk-edit', 'Targeting');
+      await act(() => picker(1).click());
+
+      expect(options().map((el) => text(el.querySelector('.option__value')))).toEqual([
+        'userId',
+        'email',
+        'plan',
+        'country',
+        'betaTester',
+      ]);
+      expect(text(option('plan').querySelector('.option__detail'))).toBe(
+        'Billing plan, from the plan claim',
+      );
+      expect(option('plan').getAttribute('aria-selected')).toBe('true');
+      const manage = dialog()!.querySelector('a');
+      expect(text(manage)).toBe('Manage attributes ↗');
+      expect(manage?.getAttribute('href')).toBe('/projects/checkout-web/user-attributes');
+      expect(manage?.target).toBe('_blank');
+    });
+
+    it('picks an attribute with the keyboard, and Escape closes only the menu', async () => {
+      await openFor('bulk-edit', 'Targeting');
+
+      await press(picker(1), 'ArrowDown');
+      expect(picker(1).getAttribute('aria-activedescendant')).toBe(option('plan').id);
+      await press(picker(1), 'ArrowDown');
+      await press(picker(1), 'Enter');
+      expect(text(picker(1))).toBe('country');
+      expect(options()).toHaveLength(0);
+
+      await press(picker(1), 'ArrowDown');
+      await press(picker(1), 'b');
+      expect(picker(1).getAttribute('aria-activedescendant')).toBe(option('betaTester').id);
+      await press(picker(1), 'Escape');
+      expect(options()).toHaveLength(0);
+      expect(dialog()).not.toBeNull();
+      expect(text(picker(1))).toBe('country');
+    });
+
+    it("suggests an attribute's known values, and takes others", async () => {
+      await openFor('bulk-edit', 'Targeting');
+      const values = input('input[aria-label="Rule 1 values"]');
+      const chips = () =>
+        [...dialog()!.querySelectorAll('.rule')[0].querySelectorAll('.dialog-chip')].map(text);
+
+      await act(() => values.dispatchEvent(new Event('focus')));
+      expect(options().map(text)).toEqual(['free', 'pro', 'business', 'enterprise']);
+      expect(option('enterprise').getAttribute('aria-selected')).toBe('true');
+
+      await act(() => option('pro').click());
+      await act(() => option('business').click());
+      expect(chips()).toEqual(['enterprise', 'pro']);
+
+      await act(() => type(values, 'fr'));
+      expect(options().map(text)).toEqual(['free']);
+      // Enter adds what was typed unless the arrows moved to a suggestion.
+      await press(values, 'Enter');
+      expect(chips()).toEqual(['enterprise', 'pro', 'fr']);
+
+      await press(values, 'ArrowDown');
+      await press(values, 'Enter');
+      expect(chips()).toEqual(['enterprise', 'pro', 'fr', 'free']);
+    });
+
+    it('suggests nothing for an attribute that can be anything', async () => {
+      await openFor('bulk-edit', 'Targeting');
+
+      await act(() => input('input[aria-label="Rule 2 values"]').dispatchEvent(new Event('focus')));
+
+      expect(options()).toHaveLength(0);
+    });
+  });
+
+  describe('bucket by', () => {
+    it("offers the project's attributes, and starts on userId", async () => {
+      await render();
+      await openFor('search-backend-v2', 'Rollout');
+
+      expect(buckets()).toEqual({
+        value: 'userId',
+        options: ['userId', 'email', 'plan', 'country', 'betaTester'],
+      });
+    });
+
+    it('starts on the first attribute in a project without userId', async () => {
+      await render({
+        listUserAttributes: () => of([{ name: 'orgId', description: '', values: [] }]),
+      });
+      await openFor('search-backend-v2', 'A/B test');
+
+      expect(buckets()).toEqual({ value: 'orgId', options: ['orgId'] });
     });
   });
 

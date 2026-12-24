@@ -52,6 +52,13 @@ export const IDENTIFY = `provideSwitchyard({ sdkKey, baseUrl, context: { userId:
 // Later, after sign-in:
 inject(Switchyard).identify({ userId: user.id, plan: user.plan });`;
 
+export const USER_ATTRIBUTES = `inject(Switchyard).identify({
+  userId: claims.sub,
+  email: claims.email,
+  plan: claims.plan,
+  betaTester: profile.betaTester, // true matches a rule's "true"
+});`;
+
 export const EVALUATION = `sy.evaluation('new-checkout-flow')();
 // { value: true, reason: { kind: 'rollout', included: true } }`;
 
