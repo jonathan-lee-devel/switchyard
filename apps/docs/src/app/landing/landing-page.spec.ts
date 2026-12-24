@@ -57,6 +57,15 @@ describe('LandingPage', () => {
     expect(hrefs).toContain(SITE_LINKS.github);
   });
 
+  it('sends "Self-host it" to the self-hosting docs', () => {
+    httpTesting.expectOne('/api/health');
+
+    const button = host.querySelector(`#${SECTION_IDS.selfHost} .btn--primary`);
+
+    expect(button?.textContent).toContain('Self-host it');
+    expect(button?.getAttribute('href')).toBe('/docs/self-hosting');
+  });
+
   it('reports the self-hosted API status in the footer', async () => {
     httpTesting.expectOne('/api/health').flush(null, { status: 502, statusText: 'Bad Gateway' });
     await fixture.whenStable();

@@ -40,4 +40,17 @@ describe('routes', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Angular SDK');
     expect(TestBed.inject(Title).getTitle()).toBe('Angular SDK · Switchyard docs');
   });
+
+  it('serves the self-hosting docs, marked as the current page in the sidebar and header', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    await harness.navigateByUrl('/docs/self-hosting');
+    await harness.fixture.whenStable();
+
+    const host = harness.routeNativeElement;
+    expect(host?.querySelector('h1')?.textContent).toBe('Self-hosting');
+    expect(TestBed.inject(Title).getTitle()).toBe('Self-hosting · Switchyard docs');
+    const current = [...(host?.querySelectorAll('[aria-current="page"]') ?? [])];
+    expect(current.map((link) => link.textContent?.trim())).toEqual(['Docs', 'Self-hosting']);
+  });
 });

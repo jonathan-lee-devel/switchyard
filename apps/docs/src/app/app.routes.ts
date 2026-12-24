@@ -11,6 +11,11 @@ export const routes: Routes = [
     title: 'Angular SDK · Switchyard docs',
     loadComponent: () => import('./docs/angular-sdk-page').then((m) => m.AngularSdkPage),
   },
+  {
+    path: 'docs/self-hosting',
+    title: 'Self-hosting · Switchyard docs',
+    loadComponent: () => import('./docs/self-hosting-page').then((m) => m.SelfHostingPage),
+  },
   { path: 'docs', pathMatch: 'full', redirectTo: 'docs/angular' },
   { path: '**', redirectTo: '' },
 ];

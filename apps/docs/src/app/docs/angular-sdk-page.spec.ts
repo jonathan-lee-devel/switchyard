@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { version as sdkVersion } from '../../../../../packages/angular/package.json';
-import { AngularSdkPage, CONFIG_OPTIONS, DOC_GROUPS, SWITCHYARD_MEMBERS } from './angular-sdk-page';
+import { AngularSdkPage, CONFIG_OPTIONS, SDK_GROUPS, SWITCHYARD_MEMBERS } from './angular-sdk-page';
 
 /** An element's text with runs of whitespace collapsed. */
 function text(el: Element | null | undefined): string | undefined {
@@ -26,14 +26,14 @@ describe('AngularSdkPage', () => {
   // The footer's API status asks for the API's health.
   afterEach(() => TestBed.inject(HttpTestingController).match(() => true));
 
-  const sections = DOC_GROUPS.flatMap((group) => group.sections);
+  const sections = SDK_GROUPS.flatMap((group) => group.sections);
 
   it('titles the page', () => {
     expect(text(host.querySelector('h1'))).toBe('Angular SDK');
   });
 
   it("shows the SDK's version in the sidebar", () => {
-    expect(text(host.querySelector('.sidebar__sdk-meta'))).toBe(`v${sdkVersion}`);
+    expect(text(host.querySelector('.pages__version'))).toBe(`v${sdkVersion}`);
   });
 
   it('links each sidebar entry to its section, in page order', () => {
@@ -82,6 +82,6 @@ describe('AngularSdkPage', () => {
     expect(host.querySelector('.pager__edit a')?.getAttribute('href')).toContain(
       'apps/docs/src/app/docs/angular-sdk-page.html',
     );
-    expect(host.querySelector('.pager__next')?.getAttribute('href')).toBe('/#self-host');
+    expect(host.querySelector('.pager__next')?.getAttribute('href')).toBe('/docs/self-hosting');
   });
 });

@@ -1,4 +1,4 @@
-import { highlight } from './highlight';
+import { highlight, highlightEnv } from './highlight';
 
 describe('highlight', () => {
   it('tags keywords, strings, SDK calls and plain text on a line', () => {
@@ -47,6 +47,20 @@ describe('highlight', () => {
       { kind: 'plain', text: 'flag = ' },
       { kind: 'call', text: 'inject' },
       { kind: 'plain', text: '(X);' },
+    ]);
+  });
+});
+
+describe('highlightEnv', () => {
+  it("tags comments and variables' values, and leaves words inside them alone", () => {
+    expect(highlightEnv("# from: openssl\nADMIN_PASSWORD='a=b'\n\nEMPTY=")).toEqual([
+      [{ kind: 'comment', text: '# from: openssl' }],
+      [
+        { kind: 'plain', text: 'ADMIN_PASSWORD=' },
+        { kind: 'string', text: "'a=b'" },
+      ],
+      [],
+      [{ kind: 'plain', text: 'EMPTY=' }],
     ]);
   });
 });

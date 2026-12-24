@@ -1,0 +1,65 @@
+<app-site-header />
+
+<div class="container docs">
+  <div class="sidebar">
+    <div class="sidebar__inner">
+      <nav aria-label="Docs pages">
+        <ul class="pages">
+          @for (page of pages; track page.route) {
+            <li class="pages__item">
+              <a
+                class="pages__link"
+                [routerLink]="page.route"
+                routerLinkActive="pages__link--current"
+                ariaCurrentWhenActive="page"
+                >{{ page.title }}</a
+              >
+              @if (page.version) {
+                <span class="pages__version">v{{ page.version }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </nav>
+
+      <nav class="sidebar__sections" aria-label="On this page">
+        @for (group of groups(); track group.label) {
+          <div class="sidebar__group">
+            <h2 class="sidebar__heading">{{ group.label }}</h2>
+            <ul class="sidebar__list">
+              @for (section of group.sections; track section.id) {
+                <li>
+                  <a
+                    class="sidebar__link"
+                    [class.sidebar__link--current]="current() === section.id"
+                    [attr.aria-current]="current() === section.id ? 'location' : null"
+                    routerLink="."
+                    [fragment]="section.id"
+                  >
+                    {{ section.title }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </nav>
+    </div>
+  </div>
+
+  <main class="content">
+    <ng-content />
+
+    <footer class="pager">
+      <p class="pager__edit">
+        Found a mistake? <a [href]="source()">Edit this page on GitHub ↗</a>
+      </p>
+      <a class="pager__next" [routerLink]="next().route">
+        <span class="pager__next-label">Next</span>
+        <span class="pager__next-title">{{ next().title }} →</span>
+      </a>
+    </footer>
+  </main>
+</div>
+
+<app-site-footer />

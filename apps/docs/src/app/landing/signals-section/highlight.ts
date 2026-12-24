@@ -90,3 +90,18 @@ export function highlight(code: string): CodeLine[] {
   }
   return lines;
 }
+
+/** Highlights an .env file: its comments, and each variable's value as a string. */
+export function highlightEnv(code: string): CodeLine[] {
+  return code.split('\n').map((line): CodeLine => {
+    if (line.startsWith('#')) {
+      return [{ kind: 'comment', text: line }];
+    }
+    const value = line.indexOf('=') + 1;
+    const tokens: Token[] = [
+      { kind: 'plain', text: line.slice(0, value) },
+      { kind: 'string', text: line.slice(value) },
+    ];
+    return tokens.filter((token) => token.text !== '');
+  });
+}

@@ -1,0 +1,261 @@
+// What a docs page is made of, inside DocsLayout: its header, sections, prose, lists, notes and
+// tables. Values follow the "Docs — Angular SDK" and "Docs — Self-hosting" artboards in the
+// Switchyard Paper file.
+
+.page-header__package {
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-slate);
+}
+
+.page-header__title {
+  padding-top: 14px;
+  font-size: 48px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 52px;
+}
+
+.lede {
+  max-width: 760px;
+  padding-top: 14px;
+  font-size: 20px;
+  line-height: 31px;
+  color: var(--color-slate);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 56px;
+}
+
+.section__heading {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 34px;
+
+  // Reference headings name code as it is written.
+  code {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+
+.prose {
+  max-width: 720px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--color-slate);
+}
+
+.prose code,
+.facts code {
+  font-size: 14px;
+  color: var(--color-ink);
+}
+
+.prose a {
+  color: var(--color-link);
+
+  code {
+    color: inherit;
+  }
+
+  &:hover {
+    color: var(--color-ink);
+  }
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--color-slate);
+
+  li {
+    position: relative;
+    padding-left: 20px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 11px;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--color-coral);
+    }
+  }
+}
+
+.needs {
+  line-height: 26px;
+  color: var(--color-slate);
+
+  strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+}
+
+.callout {
+  display: flex;
+  gap: 16px;
+  padding: 18px 24px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-cobalt-soft);
+  line-height: 26px;
+}
+
+.callout__label {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--color-link);
+}
+
+.callout code,
+.table__description code {
+  font-size: 14px;
+}
+
+// A long URL wraps rather than widen the page.
+.prose code,
+.facts code,
+.callout code,
+.table__description code {
+  overflow-wrap: anywhere;
+}
+
+// Reference tables
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+.table__row {
+  display: flex;
+  gap: 20px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-rule);
+  line-height: 24px;
+}
+
+.table__row--head {
+  padding-block: 0 10px;
+  border-color: var(--color-rule-strong);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-slate);
+}
+
+.table__name,
+.table__member,
+.table__default {
+  flex-shrink: 0;
+  width: 170px;
+}
+
+.table__member {
+  width: 300px;
+}
+
+.table__row:not(.table__row--head) {
+  .table__name,
+  .table__member {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  // A name in words rather than code.
+  .table__name--label {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .table__default {
+    font-family: var(--font-code);
+    font-size: 14px;
+    color: var(--color-slate);
+  }
+
+  .table__default--required {
+    color: var(--color-coral);
+  }
+
+  .table__description {
+    color: var(--color-slate);
+  }
+}
+
+.table__description {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .page-header__package {
+    font-size: 12px;
+  }
+
+  .page-header__title {
+    padding-top: 8px;
+    font-size: 40px;
+    line-height: 44px;
+  }
+
+  .lede {
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .section__heading {
+    font-size: 26px;
+    line-height: 32px;
+
+    code {
+      font-size: 20px;
+      line-height: 28px;
+    }
+  }
+
+  .callout {
+    flex-direction: column;
+    gap: 2px;
+    padding-inline: 20px;
+  }
+
+  .table__row:not(.table__row--head) {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .table__row--head {
+    display: none;
+  }
+
+  .table__name,
+  .table__member,
+  .table__default {
+    width: auto;
+  }
+}
+
+// "provideSwitchyard(config)" within the margins.
+@media (max-width: 359px) {
+  .section__heading code {
+    font-size: 17px;
+  }
+}

@@ -3,10 +3,14 @@ const repository = 'https://github.com/jonathan-lee-devel/switchyard';
 /** Where the site links: its own docs, and the repository's pages. */
 export const SITE_LINKS = {
   github: repository,
-  /** The Angular SDK's docs, on this site. */
-  docs: '/docs/angular',
-  /** The docs page's source, for "Edit this page". */
-  docsSource: `${repository}/blob/main/apps/docs/src/app/docs/angular-sdk-page.html`,
+  /** The docs on this site, which open on the Angular SDK. */
+  docs: '/docs',
+  angularSdk: '/docs/angular',
+  selfHosting: '/docs/self-hosting',
+  /** The docs pages' sources, for "Edit this page". */
+  docsSource: `${repository}/blob/main/apps/docs/src/app/docs`,
+  /** The compose file that runs an instance. */
+  composeFile: `${repository}/blob/main/compose.production.yml`,
   changelog: `${repository}/releases`,
   license: `${repository}/blob/main/LICENSE`,
 } as const;

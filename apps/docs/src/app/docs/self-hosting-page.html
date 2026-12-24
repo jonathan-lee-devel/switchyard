@@ -1,0 +1,217 @@
+<app-docs-layout [groups]="groups" [source]="source" [next]="next">
+  <header class="page-header">
+    <p class="page-header__package">Docs · Docker and Postgres</p>
+    <h1 class="page-header__title">Self-hosting</h1>
+    <p class="lede">
+      Switchyard runs as Docker containers on your own infrastructure: an API and an admin portal,
+      with a Postgres database behind them. One server with Docker is enough to run it all.
+    </p>
+  </header>
+
+  <section id="what-you-need" class="section" aria-labelledby="what-you-need-title">
+    <h2 id="what-you-need-title" class="section__heading">What you need</h2>
+    <app-deployment-diagram />
+    <div class="table" role="table" aria-label="Infrastructure you provide">
+      <div class="table__row table__row--head" role="row">
+        <span class="table__name" role="columnheader">You provide</span>
+        <span class="table__description" role="columnheader">What it's for</span>
+      </div>
+      <div class="table__row" role="row">
+        <span class="table__name table__name--label" role="cell">Docker</span>
+        <span class="table__description" role="cell"
+          >Builds and runs the API and the admin portal. There are no published images yet, so you
+          build them from the repository. The quick start also uses Docker Compose.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <span class="table__name table__name--label" role="cell">Postgres 17</span>
+        <span class="table__description" role="cell"
+          >Holds everything: projects, flags, SDK keys, accounts and sessions. Run it as a
+          container, as the quick start does, or use a managed database.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <span class="table__name table__name--label" role="cell">A domain with HTTPS</span>
+        <span class="table__description" role="cell"
+          >A reverse proxy or load balancer that ends TLS in front of the admin portal. Signing in
+          needs HTTPS everywhere but localhost.</span
+        >
+      </div>
+    </div>
+    <p class="prose">That's all of it: no Redis, no message queue and no object storage.</p>
+  </section>
+
+  <section id="quick-start" class="section" aria-labelledby="quick-start-title">
+    <h2 id="quick-start-title" class="section__heading">Quick start</h2>
+    <p class="prose">Get the code. The images build from the root of the repository.</p>
+    <app-terminal [command]="samples.CLONE" label="Copy the commands to get the code" />
+    <p class="prose">
+      There, put your secrets in <code>.env</code>, which git ignores. The database password goes
+      into a URL, so keep it to letters and digits.
+    </p>
+    <app-code-panel
+      file=".env"
+      language="env"
+      [code]="samples.ENV_FILE"
+      copyLabel="Copy the .env file"
+    />
+    <p class="prose">
+      Then build the images and start everything. The repository's
+      <a [href]="links.composeFile"><code>compose.production.yml</code></a> runs Postgres, the API
+      and the admin portal.
+    </p>
+    <app-terminal [command]="samples.START" label="Copy the start command" />
+    <p class="prose">
+      Open <code>http://localhost:8080</code> on that machine and sign in with the admin email and
+      password. Create a project, issue an SDK key for one of its environments, and your app can
+      connect.
+    </p>
+  </section>
+
+  <section id="api-variables" class="section" aria-labelledby="api-variables-title">
+    <h2 id="api-variables-title" class="section__heading">API environment variables</h2>
+    <p class="prose">
+      Set these on the API's container, as <code>compose.production.yml</code> does. After changing
+      one, run the <code>up</code> command again: a plain restart keeps the old values.
+    </p>
+    <div class="table" role="table" aria-label="API environment variables">
+      <div class="table__row table__row--head" role="row">
+        <span class="table__name" role="columnheader">Variable</span>
+        <span class="table__default" role="columnheader">Default</span>
+        <span class="table__description" role="columnheader">What it does</span>
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">DATABASE_URL</code>
+        <span class="table__default table__default--required" role="cell">required</span>
+        <span class="table__description" role="cell"
+          >The Postgres to use, as
+          <code>postgres://user:password&#64;host:5432/database</code>.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">ADMIN_EMAIL</code>
+        <span class="table__default table__default--required" role="cell">for first start</span>
+        <span class="table__description" role="cell"
+          >The first admin's email. Without it and the password, no one can sign in.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">ADMIN_PASSWORD</code>
+        <span class="table__default table__default--required" role="cell">for first start</span>
+        <span class="table__description" role="cell"
+          >The first admin's password, 12 characters or more. The API stops with an error if it is
+          shorter.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">TRUST_PROXY</code>
+        <span class="table__default" role="cell">none</span>
+        <span class="table__description" role="cell"
+          >The proxies whose <code>X-Forwarded-For</code> to believe: addresses or subnets,
+          separated by commas. <code>loopback</code>, <code>linklocal</code> and
+          <code>uniquelocal</code> cover private networks, Docker's included.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">PORT</code>
+        <span class="table__default" role="cell">3000</span>
+        <span class="table__description" role="cell">The port the API listens on.</span>
+      </div>
+    </div>
+    <p class="prose">
+      The two admin variables count only while the database has no accounts. After the first start
+      you can remove them; changing them does not change the account.
+    </p>
+    <aside class="callout">
+      <span class="callout__label">Note</span>
+      <p>
+        Don't skip <code>TRUST_PROXY</code>. Without it, every visitor seems to come from nginx's
+        address and they share one rate limit: a few wrong passwords lock the whole team out of
+        signing in for five minutes.
+      </p>
+    </aside>
+  </section>
+
+  <section
+    id="admin-portal-variables"
+    class="section"
+    aria-labelledby="admin-portal-variables-title"
+  >
+    <h2 id="admin-portal-variables-title" class="section__heading">
+      Admin portal environment variables
+    </h2>
+    <div class="table" role="table" aria-label="Admin portal environment variables">
+      <div class="table__row table__row--head" role="row">
+        <span class="table__name" role="columnheader">Variable</span>
+        <span class="table__default" role="columnheader">Default</span>
+        <span class="table__description" role="columnheader">What it does</span>
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">API_URL</code>
+        <span class="table__default" role="cell">http://api:3000</span>
+        <span class="table__description" role="cell"
+          >Where nginx finds the API, with no trailing slash. Its port must be the API's
+          <code>PORT</code>, or every request to the API answers 502.</span
+        >
+      </div>
+      <div class="table__row" role="row">
+        <code class="table__name" role="cell">PORT</code>
+        <span class="table__default" role="cell">8080</span>
+        <span class="table__description" role="cell">The port nginx listens on.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="https" class="section" aria-labelledby="https-title">
+    <h2 id="https-title" class="section__heading">HTTPS</h2>
+    <p class="prose">
+      Put a reverse proxy that ends TLS in front of the admin portal. The session cookie is marked
+      Secure, so over plain HTTP browsers drop it and no one stays signed in. With Caddy on the same
+      machine, this is the whole configuration:
+    </p>
+    <app-code-panel file="Caddyfile" [code]="samples.CADDYFILE" />
+    <ul class="facts">
+      <li>
+        Your apps use the same address: set the SDK's <code>baseUrl</code> to
+        <code>https://flags.example.com</code>. nginx passes <code>/api</code> on to the API, which
+        needs no public port of its own.
+      </li>
+      <li>
+        Flags stream over a connection that stays open, with a keep-alive every 25 seconds. With
+        another proxy, turn off response buffering and allow idle connections longer than that.
+      </li>
+    </ul>
+  </section>
+
+  <section id="upgrades-and-backups" class="section" aria-labelledby="upgrades-and-backups-title">
+    <h2 id="upgrades-and-backups-title" class="section__heading">Upgrades and backups</h2>
+    <p class="prose">
+      Postgres holds all of an instance's data, so a database dump is a full backup. Take one before
+      each upgrade:
+    </p>
+    <app-terminal [command]="samples.BACKUP" label="Copy the backup command" />
+    <p class="prose">
+      Then pull the new version and rebuild. The API updates the database's schema as it starts, so
+      there is no migration step to run.
+    </p>
+    <app-terminal [command]="samples.UPGRADE" label="Copy the upgrade commands" />
+  </section>
+
+  <section id="health-and-limits" class="section" aria-labelledby="health-and-limits-title">
+    <h2 id="health-and-limits-title" class="section__heading">Health and limits</h2>
+    <ul class="facts">
+      <li>
+        <code>GET /api/health</code> answers 200 while the API is up, with no sign-in. Point your
+        monitoring at it. It doesn't check the database.
+      </li>
+      <li>
+        Run one API container. It tells connected apps about flag changes from its own memory, so
+        with a second one some apps would miss them.
+      </li>
+      <li>
+        Each client address may make 600 requests a minute to each SDK route, 120 to each other
+        route, and 5 sign-in attempts.
+      </li>
+    </ul>
+  </section>
+</app-docs-layout>
