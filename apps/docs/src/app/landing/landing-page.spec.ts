@@ -57,13 +57,19 @@ describe('LandingPage', () => {
     expect(hrefs).toContain(SITE_LINKS.github);
   });
 
-  it('sends "Self-host it" to the self-hosting docs', () => {
+  it('sends its self-host buttons to the self-hosting docs', () => {
     httpTesting.expectOne('/api/health');
 
-    const button = host.querySelector(`#${SECTION_IDS.selfHost} .btn--primary`);
+    const buttons = [...host.querySelectorAll('main .btn--primary')].filter((button) =>
+      button.textContent?.includes('Self-host'),
+    );
 
-    expect(button?.textContent).toContain('Self-host it');
-    expect(button?.getAttribute('href')).toBe('/docs/self-hosting');
+    expect(
+      buttons.map((button) => [button.textContent?.trim(), button.getAttribute('href')]),
+    ).toEqual([
+      ['Self-host for free', '/docs/self-hosting'],
+      ['Self-host it', '/docs/self-hosting'],
+    ]);
   });
 
   it('reports the self-hosted API status in the footer', async () => {

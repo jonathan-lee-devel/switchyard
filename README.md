@@ -171,6 +171,27 @@ Versions used by more than one package (Vitest, oxlint, TypeScript, RxJS, Pretti
 
 ## Deploying with Docker
 
+[`compose.production.yml`](compose.production.yml) runs a whole instance: Postgres, the API and the admin portal. Put its secrets in `.env` at the repository root, which git ignores:
+
+```sh
+# Letters and digits only, as it goes into a URL. For example, from: openssl rand -hex 24
+POSTGRES_PASSWORD=…
+# The first admin. The password needs 12 characters or more.
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD='…'
+```
+
+Then build the images and start it:
+
+```sh
+docker compose -f compose.production.yml up -d --build
+# admin portal: http://localhost:8080
+```
+
+**Sign-in needs HTTPS** everywhere but localhost: the session cookie is marked `Secure`, so over plain HTTP browsers drop it. The compose file therefore publishes the admin portal on localhost only, for a reverse proxy that ends TLS on the same machine. The docs site's [self-hosting page](https://switchyard.jonathanlee.io/docs/self-hosting) covers that, every environment variable, upgrades and backups.
+
+### The images
+
 Each app has its own image, built with the repository root as the context so it can include `@jdevel/switchyard-common`:
 
 ```sh

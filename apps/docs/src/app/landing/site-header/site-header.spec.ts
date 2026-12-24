@@ -78,6 +78,15 @@ describe('SiteHeader', () => {
     expect(document.activeElement).toBe(menuButton());
   });
 
+  it('ends the menu with a button to the self-hosting docs', async () => {
+    await openMenu();
+
+    const button = host.querySelector('.menu__footer .btn');
+
+    expect(button?.textContent?.trim()).toBe('Self-host for free');
+    expect(button?.getAttribute('href')).toBe('/docs/self-hosting');
+  });
+
   it('closes when an item is chosen', async () => {
     await openMenu();
 
